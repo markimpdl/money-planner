@@ -1,0 +1,166 @@
+<?php
+// =============================================================
+// Money Planner v2 — Model: Expense
+// Schema v2: sem coluna active — excluir para remover
+// =============================================================
+
+class Expense
+{
+    private PDO $pdo;
+
+    public function __construct()
+    {
+        $this->pdo = db();
+    }
+
+    // ----------------------------------------------------------
+    // Categorias
+    // ----------------------------------------------------------
+
+    public static function categories(): array
+    {
+        return [
+            'housing'   => 'expense.cat.housing',
+            'food'      => 'expense.cat.food',
+            'transport' => 'expense.cat.transport',
+            'health'    => 'expense.cat.health',
+            'education' => 'expense.cat.education',
+            'leisure'   => 'expense.cat.leisure',
+            'clothing'  => 'expense.cat.clothing',
+            'utilities' => 'expense.cat.utilities',
+            'insurance' => 'expense.cat.insurance',
+            'other'     => 'expense.cat.other',
+        ];
+    }
+
+    // ----------------------------------------------------------
+    // Consultas
+    // ----------------------------------------------------------
+
+    /** Todas as despesas do usuário. */
+    public function all(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT e.*, p.name AS person_name
+             FROM expenses e
+             LEFT JOIN people p ON p.id = e.person_id
+             WHERE e.user_id = ?
+             ORDER BY e.start_date DESC, e.description'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    /** Despesas manuais (não auto-geradas) do usuário. */
+    public function manual(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT e.*, p.name AS person_name
+             FROM expenses e
+             LEFT JOIN people p ON p.id = e.person_id
+             WHERE e.user_id = ? AND e.auto_generated = 0
+             ORDER BY e.start_date DESC, e.description'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    /** Busca despesa por ID validando que pertence ao usuário. */
+    public function find(int $id, int $userId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT e.*, p.name AS person_name
+             FROM expenses e
+             LEFT JOIN people p ON p.id = e.person_id
+             WHERE e.id = ? AND e.user_id = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$id, $userId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    /** Despesas para cálculo de projeções. */
+    public function forProjection(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM expenses
+             WHERE user_id = ?
+             ORDER BY start_date'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    // ----------------------------------------------------------
+    // Escrita
+    // ----------------------------------------------------------
+
+    public function create(int $userId, array $data): int
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO expenses
+                (user_id, person_id, description, amount, currency, category,
+                 entry_type, start_date, end_date, auto_generated, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())'
+        );
+        $stmt->execute([
+            $userId,
+            $data['person_id'] ?: null,
+            $data['description'],
+            $data['amount'],
+            $data['currency'],
+            $data['category'],
+            $data['entry_type'],
+            $data['start_date'],
+            $data['end_date'] ?: null,
+        ]);
+        return (int)$this->pdo->lastInsertId();
+    }
+
+    public function update(int $id, int $userId, array $data): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE expenses
+             SET person_id   = ?,
+                 description = ?,
+                 amount      = ?,
+                 currency    = ?,
+                 category    = ?,
+                 entry_type  = ?,
+                 start_date  = ?,
+                 end_date    = ?,
+                 updated_at  = NOW()
+             WHERE id = ? AND user_id = ? AND auto_generated = 0'
+        );
+        return $stmt->execute([
+            $data['person_id'] ?: null,
+            $data['description'],
+            $data['amount'],
+            $data['currency'],
+            $data['category'],
+            $data['entry_type'],
+            $data['start_date'],
+            $data['end_date'] ?: null,
+            $id,
+            $userId,
+        ]);
+    }
+
+    /** Exclui despesa manual (protege auto_generated). */
+    public function delete(int $id, int $userId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM expenses WHERE id = ? AND user_id = ? AND auto_generated = 0'
+        );
+        return $stmt->execute([$id, $userId]);
+    }
+
+    /** Vincula movimentação de reserva após criação (usado em transações de reserva). */
+    public function updateReserveMovementId(int $id, int $movementId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE expenses SET reserve_movement_id = ? WHERE id = ?'
+        );
+        return $stmt->execute([$movementId, $id]);
+    }
+}

@@ -1,0 +1,468 @@
+<?php
+// =============================================================
+// Money Planner v2 — Translations: English (en)
+// =============================================================
+
+return [
+
+    // =========================================================
+    // Navigation
+    // =========================================================
+    'nav.dashboard'   => 'Dashboard',
+    'nav.people'      => 'People',
+    'nav.incomes'     => 'Incomes',
+    'nav.expenses'    => 'Expenses',
+    'nav.reserves'    => 'Reserves',
+    'nav.btc'         => 'BTC',
+    'nav.assets'      => 'Assets',
+    'nav.rates'       => 'Exchange Rates',
+    'nav.projections' => 'Projections',
+    'nav.logout'      => 'Logout',
+    'nav.toggle_lang' => 'Português',
+
+    // =========================================================
+    // Authentication
+    // =========================================================
+    'auth.login'               => 'Sign in',
+    'auth.register'            => 'Create account',
+    'auth.logout'              => 'Logout',
+    'auth.forgot_password'     => 'Forgot my password',
+    'auth.reset_password'      => 'Reset password',
+    'auth.email'               => 'Email',
+    'auth.password'            => 'Password',
+    'auth.confirm_password'    => 'Confirm password',
+    'auth.name'                => 'Full name',
+    'auth.phone'               => 'Phone',
+    'auth.language'            => 'Language',
+    'auth.no_account'          => "Don't have an account?",
+    'auth.have_account'        => 'Already have an account?',
+    'auth.remember_password'   => 'Remember your password?',
+    'auth.send_reset_link'     => 'Send recovery link',
+    'auth.reset_your_password' => 'Create a new password',
+    'auth.new_password'        => 'New password',
+    'auth.confirm_new_password'=> 'Confirm new password',
+    'auth.save_password'       => 'Save new password',
+    'auth.subtitle'            => 'Personal financial planning',
+    'auth.password_hint'       => 'At least 8 characters.',
+    'auth.phone_optional'      => '(optional)',
+    'auth.forgot_hint'         => 'Enter your email to receive a recovery link.',
+    'auth.lang_pt'             => '🇧🇷 Português',
+    'auth.lang_en'             => '🇺🇸 English',
+
+    // =========================================================
+    // Validation
+    // =========================================================
+    'validation.required'            => 'The :field field is required.',
+    'validation.email'               => 'Please enter a valid email.',
+    'validation.password_min'        => 'Password must be at least 8 characters.',
+    'validation.password_confirm'    => 'Passwords do not match.',
+    'validation.email_taken'         => 'This email is already registered.',
+    'validation.invalid_credentials' => 'Incorrect email or password.',
+    'validation.account_inactive'    => 'Account inactive. Please contact support.',
+    'validation.token_invalid'       => 'Invalid or expired link. Please request a new one.',
+
+    // =========================================================
+    // Auth messages
+    // =========================================================
+    'msg.registered'          => 'Account created successfully! Please sign in.',
+    'msg.password_reset_sent' => 'If the email is registered, you will receive a link shortly.',
+    'msg.password_reset_ok'   => 'Password reset successfully! Please sign in.',
+    'msg.logged_out'          => 'You have been signed out.',
+    'msg.lang_changed'        => 'Language changed successfully.',
+
+    // =========================================================
+    // Common (buttons, labels, status)
+    // =========================================================
+    'btn.save'        => 'Save Changes',
+    'btn.create'      => 'Register',
+    'btn.cancel'      => 'Cancel',
+    'btn.edit'        => 'Edit',
+    'btn.delete'      => 'Delete',
+    'btn.deactivate'  => 'Deactivate',
+    'btn.reactivate'  => 'Reactivate',
+    'btn.refresh'     => 'Refresh',
+    'btn.confirm'     => 'Confirm',
+
+    'status.active'     => 'Active',
+    'status.inactive'   => 'Inactive',
+    'status.active_f'   => 'Active',
+    'status.inactive_f' => 'Inactive',
+
+    'lbl.id'          => '#',
+    'lbl.name'        => 'Name',
+    'lbl.description' => 'Description',
+    'lbl.amount'      => 'Amount',
+    'lbl.currency'    => 'Currency',
+    'lbl.type'        => 'Type',
+    'lbl.status'      => 'Status',
+    'lbl.actions'     => 'Actions',
+    'lbl.created'     => 'Registered',
+    'lbl.date'        => 'Date',
+    'lbl.start_date'  => 'Start Date',
+    'lbl.end_date'    => 'End Date',
+    'lbl.notes'       => 'Notes',
+    'lbl.optional'    => '(optional)',
+    'lbl.equiv_aed'   => 'Equiv. AED',
+    'lbl.total_aed'   => 'Total in AED (active)',
+    'lbl.rate_used'   => 'Rate used',
+    'lbl.none'        => '— None —',
+    'lbl.none_f'      => '— None —',
+    'lbl.origin'      => 'Origin',
+    'lbl.variation'   => 'Change',
+
+    'confirm.deactivate' => 'Deactivate ":name"?',
+    'confirm.delete'     => 'Delete ":name"?',
+    'empty.first'        => 'Register the first one.',
+    'empty.first_f'      => 'Register the first one.',
+
+    // =========================================================
+    // People
+    // =========================================================
+    'people.title'           => 'People',
+    'people.subtitle'        => 'Manage people linked to incomes and expenses',
+    'people.new'             => 'New Person',
+    'people.edit'            => 'Edit Person',
+    'people.empty'           => 'No people registered.',
+    'people.name_placeholder'=> 'Full name',
+    'people.name_hint'       => 'Maximum 100 characters.',
+
+    'flash.person.created'    => 'Person registered.',
+    'flash.person.updated'    => 'Person updated.',
+    'flash.person.deactivated'=> 'Person deactivated.',
+    'flash.person.reactivated'=> 'Person reactivated.',
+    'flash.person.not_found'  => 'Person not found.',
+
+    'err.person.name_required' => 'Name is required.',
+    'err.person.name_max'      => 'Name must be at most 100 characters.',
+
+    // =========================================================
+    // Incomes
+    // =========================================================
+    'income.title'            => 'Incomes',
+    'income.subtitle'         => 'Unique and recurring incomes',
+    'income.new'              => 'New Income',
+    'income.edit'             => 'Edit Income',
+    'income.empty'            => 'No incomes registered.',
+    'income.col_person'       => 'Person',
+    'income.col_type'         => 'Type',
+    'income.col_start'        => 'Start',
+    'income.col_end'          => 'End',
+    'income.person_label'     => 'Person',
+    'income.entry_type'       => 'Entry Type',
+    'income.type_unique'      => 'One-time',
+    'income.type_recurring'   => 'Recurring (monthly)',
+    'income.end_hint'         => 'Only for recurring incomes.',
+    'income.no_people'        => 'No active people found.',
+    'income.no_people_link'   => 'Register a person',
+    'income.no_people_suffix' => 'before adding incomes.',
+    'income.desc_placeholder' => 'e.g.: Salary, Freelance, Rent...',
+
+    'flash.income.created'       => 'Income registered.',
+    'flash.income.updated'       => 'Income updated.',
+    'flash.income.deleted'       => 'Income deleted.',
+    'flash.income.not_found'     => 'Income not found.',
+    'flash.income.auto_generated'=> 'Auto-generated incomes cannot be edited.',
+    'flash.income.cannot_delete' => 'Cannot delete this income.',
+
+    'err.income.person_invalid'  => 'Invalid person.',
+    'err.income.desc_required'   => 'Description is required.',
+    'err.income.desc_max'        => 'Description must be at most 255 characters.',
+    'err.income.amount_invalid'  => 'Amount must be a positive number.',
+    'err.income.currency_invalid'=> 'Invalid currency.',
+    'err.income.start_required'  => 'Start date is required.',
+    'err.income.end_required'    => 'End date is required for recurring incomes.',
+    'err.income.end_invalid'     => 'End date must be equal to or after the start date.',
+
+    // =========================================================
+    // Expenses
+    // =========================================================
+    'expense.title'           => 'Expenses',
+    'expense.subtitle'        => 'Unique and recurring expenses',
+    'expense.new'             => 'New Expense',
+    'expense.edit'            => 'Edit Expense',
+    'expense.empty'           => 'No expenses registered.',
+    'expense.col_category'    => 'Category',
+    'expense.col_type'        => 'Type',
+    'expense.col_start'       => 'Start',
+    'expense.col_end'         => 'End',
+    'expense.category_label'  => 'Category',
+    'expense.entry_type'      => 'Entry Type',
+    'expense.type_unique'     => 'One-time',
+    'expense.type_recurring'  => 'Recurring (monthly)',
+    'expense.end_hint'        => 'Only for recurring expenses.',
+    'expense.desc_placeholder'=> 'e.g.: Rent, Supermarket, Gym...',
+
+    'expense.cat.housing'   => 'Housing',
+    'expense.cat.food'      => 'Food',
+    'expense.cat.transport' => 'Transport',
+    'expense.cat.health'    => 'Health',
+    'expense.cat.education' => 'Education',
+    'expense.cat.leisure'   => 'Leisure',
+    'expense.cat.clothing'  => 'Clothing',
+    'expense.cat.utilities' => 'Utilities',
+    'expense.cat.insurance' => 'Insurance',
+    'expense.cat.other'     => 'Other',
+
+    'flash.expense.created'       => 'Expense registered.',
+    'flash.expense.updated'       => 'Expense updated.',
+    'flash.expense.deleted'       => 'Expense deleted.',
+    'flash.expense.not_found'     => 'Expense not found.',
+    'flash.expense.auto_generated'=> 'Auto-generated expenses cannot be edited.',
+    'flash.expense.cannot_delete' => 'Cannot delete this expense.',
+
+    'err.expense.person_invalid'  => 'Invalid person.',
+    'err.expense.desc_required'   => 'Description is required.',
+    'err.expense.desc_max'        => 'Description must be at most 255 characters.',
+    'err.expense.cat_invalid'     => 'Invalid category.',
+    'err.expense.amount_invalid'  => 'Amount must be a positive number.',
+    'err.expense.currency_invalid'=> 'Invalid currency.',
+    'err.expense.start_required'  => 'Start date is required.',
+    'err.expense.end_required'    => 'End date is required for recurring expenses.',
+    'err.expense.end_invalid'     => 'End date must be equal to or after the start date.',
+
+    // =========================================================
+    // Reserves
+    // =========================================================
+    'reserve.title'              => 'Reserves',
+    'reserve.subtitle'           => 'Current balance of your financial reserves',
+    'reserve.new'                => 'New Reserve',
+    'reserve.edit'               => 'Edit Reserve',
+    'reserve.empty'              => 'No reserves registered.',
+    'reserve.col_original'       => 'Original Balance',
+    'reserve.col_current'        => 'Current Balance',
+    'reserve.col_origin'         => 'Origin',
+    'reserve.balance_label'      => 'Initial balance',
+    'reserve.balance_hint'       => 'Amount available at registration.',
+    'reserve.from_balance_title' => 'Origin of initial balance',
+    'reserve.from_balance_no'    => 'Extra deposit',
+    'reserve.from_balance_no_hint'  => '(new resource)',
+    'reserve.from_balance_yes'   => 'From current balance',
+    'reserve.from_balance_yes_hint' => '(set aside from balance)',
+    'reserve.from_balance_hint'  => 'Indicates if the initial balance came from existing incomes.',
+    'reserve.edit_balance_info'  => 'The balance is managed by :link. To change the balance, register a deposit or withdrawal.',
+    'reserve.edit_balance_link'  => 'movements',
+    'reserve.origin_balance'     => 'From balance',
+    'reserve.origin_extra'       => 'Extra',
+
+    'reserve.type.emergency'  => 'Emergency',
+    'reserve.type.savings'    => 'Savings',
+    'reserve.type.investment' => 'Investment',
+    'reserve.type.travel'     => 'Travel',
+    'reserve.type.other'      => 'Other',
+
+    'flash.reserve.created'    => 'Reserve registered.',
+    'flash.reserve.updated'    => 'Reserve updated.',
+    'flash.reserve.deactivated'=> 'Reserve deactivated.',
+    'flash.reserve.reactivated'=> 'Reserve reactivated.',
+    'flash.reserve.not_found'  => 'Reserve not found.',
+    'flash.reserve.inactive'   => 'Reserve not found or inactive.',
+
+    'err.reserve.name_required'   => 'Name is required.',
+    'err.reserve.name_max'        => 'Name must be at most 100 characters.',
+    'err.reserve.type_invalid'    => 'Invalid reserve type.',
+    'err.reserve.currency_invalid'=> 'Invalid currency.',
+    'err.reserve.balance_invalid' => 'Balance must be a number greater than or equal to zero.',
+
+    // =========================================================
+    // Reserve Movements
+    // =========================================================
+    'movement.title'           => 'Movements — :name',
+    'movement.col_date'        => 'Date',
+    'movement.col_type'        => 'Type',
+    'movement.col_amount'      => 'Amount',
+    'movement.col_link'        => 'Link',
+    'movement.col_notes'       => 'Notes',
+    'movement.empty'           => 'No movements registered.',
+    'movement.available'       => 'Available: :amount :currency',
+
+    'movement.btn_deposit'  => 'Deposit',
+    'movement.btn_withdraw' => 'Withdraw to balance',
+    'movement.btn_pay'      => 'Pay with reserve',
+
+    'movement.type.deposit'             => 'Deposit',
+    'movement.type.withdraw_to_balance' => 'Withdrawal to balance',
+    'movement.type.pay_with_reserve'    => 'Payment with reserve',
+
+    'movement.deposit.title'    => 'Register Deposit',
+    'movement.deposit.confirm'  => 'Confirm Deposit',
+    'movement.withdraw.title'   => 'Withdraw to Balance',
+    'movement.withdraw.confirm' => 'Confirm Withdrawal',
+    'movement.withdraw.warning' => 'An <strong>income</strong> will be created automatically for the withdrawn amount.',
+    'movement.pay.title'        => 'Pay with Reserve',
+    'movement.pay.confirm'      => 'Confirm Payment',
+    'movement.pay.warning'      => 'An <strong>income</strong> and an <strong>expense</strong> will be created automatically.',
+    'movement.pay.desc_label'   => 'Payment description',
+    'movement.pay.desc_placeholder' => 'e.g.: Flight ticket, car repair...',
+
+    'flash.movement.deposit_ok'  => 'Deposit registered successfully.',
+    'flash.movement.withdraw_ok' => 'Withdrawal registered. Income created automatically.',
+    'flash.movement.pay_ok'      => 'Payment registered. Income and expense created automatically.',
+    'flash.movement.amount_zero' => 'Amount must be greater than zero.',
+    'flash.movement.insufficient'=> 'Insufficient reserve balance.',
+    'flash.movement.desc_req'    => 'Payment description is required.',
+    'flash.movement.error'       => 'Error registering operation.',
+
+    // =========================================================
+    // BTC
+    // =========================================================
+    'btc.title'           => 'BTC Holdings',
+    'btc.subtitle'        => 'Your bitcoins and real-time appreciation',
+    'btc.new'             => 'New Record',
+    'btc.edit'            => 'Edit BTC Record',
+    'btc.form_new'        => 'New BTC Record',
+    'btc.empty'           => 'No BTC records.',
+    'btc.add_first'       => 'Add the first one.',
+    'btc.col_notes'       => 'Notes',
+    'btc.col_qty'         => 'BTC Amount',
+    'btc.col_buy_price'   => 'Purchase price (USD)',
+    'btc.col_current_usd' => 'Current value (USD)',
+    'btc.col_current_aed' => 'Current value (AED)',
+    'btc.col_buy_date'    => 'Purchase date',
+    'btc.summary_btc'     => 'Total BTC',
+    'btc.summary_usd'     => 'Value in USD',
+    'btc.summary_aed'     => 'Value in AED',
+    'btc.summary_rate'    => 'BTC Rate',
+    'btc.amount_label'    => 'BTC Amount',
+    'btc.amount_hint'     => 'Use up to 8 decimal places (e.g.: 0.00500000).',
+    'btc.buy_price_label' => 'Purchase price (USD/BTC)',
+    'btc.buy_price_hint'  => 'Unit price of BTC at purchase time.',
+    'btc.buy_date_label'  => 'Purchase date',
+    'btc.notes_placeholder'=> 'e.g.: Binance, Cold Wallet, Monthly purchase...',
+    'btc.confirm_delete'  => 'Delete this BTC record?',
+
+    'flash.btc.created'   => 'Record registered.',
+    'flash.btc.updated'   => 'Record updated.',
+    'flash.btc.deleted'   => 'Record deleted.',
+    'flash.btc.not_found' => 'Record not found.',
+
+    'err.btc.qty_invalid'   => 'BTC amount must be a positive number.',
+    'err.btc.price_invalid' => 'Purchase price must be a number greater than or equal to zero.',
+    'err.btc.date_required' => 'Purchase date is required.',
+
+    // =========================================================
+    // Assets
+    // =========================================================
+    'asset.title'           => 'Assets',
+    'asset.subtitle'        => 'Registered properties and assets',
+    'asset.new'             => 'New Asset',
+    'asset.edit'            => 'Edit Asset',
+    'asset.form_new'        => 'New Asset',
+    'asset.empty'           => 'No assets registered.',
+    'asset.col_value'       => 'Value',
+    'asset.col_description' => 'Description',
+    'asset.value_label'     => 'Value',
+    'asset.value_hint'      => 'Current estimated market value.',
+    'asset.name_placeholder'=> 'e.g.: Dubai Apartment, Honda Civic...',
+    'asset.desc_placeholder'=> 'Additional details about the asset...',
+
+    'asset.type.imovel'    => 'Property',
+    'asset.type.automovel' => 'Vehicle',
+    'asset.type.outro'     => 'Other',
+
+    'flash.asset.created'    => 'Asset registered.',
+    'flash.asset.updated'    => 'Asset updated.',
+    'flash.asset.deactivated'=> 'Asset deactivated.',
+    'flash.asset.reactivated'=> 'Asset reactivated.',
+    'flash.asset.not_found'  => 'Asset not found.',
+
+    'err.asset.name_required'   => 'Name is required.',
+    'err.asset.name_max'        => 'Name must be at most 100 characters.',
+    'err.asset.type_invalid'    => 'Invalid asset type.',
+    'err.asset.amount_invalid'  => 'Value must be a number greater than or equal to zero.',
+    'err.asset.currency_invalid'=> 'Invalid currency.',
+
+    // =========================================================
+    // Dashboard
+    // =========================================================
+    'dashboard.title'         => 'Dashboard',
+    'dashboard.welcome'       => 'Welcome, :name!',
+    'dashboard.stage1'        => 'Authentication configured. More features coming soon.',
+    'dashboard.month_income'  => "This month's income",
+    'dashboard.month_expense' => "This month's expenses",
+    'dashboard.month_balance' => "This month's balance",
+    'dashboard.reserves'      => 'Reserves',
+    'dashboard.btc'           => 'BTC in AED',
+    'dashboard.assets'        => 'Assets',
+    'dashboard.assets_hint'   => 'Properties, vehicles and others',
+    'dashboard.total'         => 'Total Net Worth',
+    'dashboard.total_hint'    => 'Reserves + BTC + Assets',
+    'dashboard.rates_title'   => "Today's rates",
+    'dashboard.rates_history' => 'View history',
+    'dashboard.rates_empty'   => 'No rate registered.',
+    'dashboard.rates_fetch'   => 'Fetch now',
+    'dashboard.chart_title'   => 'Monthly overview',
+    'dashboard.quick_links'   => 'Quick links',
+    'dashboard.new_income'    => 'New Income',
+    'dashboard.new_expense'   => 'New Expense',
+    'dashboard.new_reserve'   => 'New Reserve',
+    'dashboard.new_asset'     => 'New Asset',
+    'dashboard.see_projections'=> 'View Projections',
+
+    // =========================================================
+    // Projections
+    // =========================================================
+    'projection.title'          => 'Financial Projections',
+    'projection.subtitle'       => 'All in AED · Rate from :date',
+    'projection.subtitle_nodate'=> 'All in AED',
+    'projection.period'         => ':months months',
+    'projection.total_income'   => 'Total Income',
+    'projection.total_expense'  => 'Total Expenses',
+    'projection.total_balance'  => 'Accumulated Balance',
+    'projection.final_patrimony'=> 'Final Net Worth',
+    'projection.final_hint'     => 'balance + reserves + BTC + assets',
+    'projection.in_months'      => 'in :months months',
+    'projection.at_end'         => 'at the end of :months months',
+    'projection.col_month'      => 'Month',
+    'projection.col_income'     => 'Income',
+    'projection.col_expense'    => 'Expenses',
+    'projection.col_saldo'      => 'Month Balance',
+    'projection.col_accumulated'=> 'Accum. Balance',
+    'projection.col_reserves'   => 'Reserves',
+    'projection.col_btc'        => 'BTC',
+    'projection.col_assets'     => 'Assets',
+    'projection.col_total'      => 'Grand Total',
+    'projection.evolution'      => ':months months evolution',
+    'projection.table_title'    => 'Monthly breakdown (AED)',
+    'projection.values_aed'     => 'Values in AED',
+    'projection.chart_y1'       => 'Income / Expenses (AED)',
+    'projection.chart_y2'       => 'Accumulated / Net Worth (AED)',
+    'projection.chart_income'   => 'Income',
+    'projection.chart_expense'  => 'Expenses',
+    'projection.chart_accum'    => 'Accumulated Balance',
+    'projection.chart_total'    => 'Total Net Worth',
+
+    // =========================================================
+    // Exchange Rates
+    // =========================================================
+    'rates.title'      => "Today's Rates",
+    'rates.subtitle'   => 'Exchange rates used in projections',
+    'rates.update'     => 'Update Rates',
+    'rates.no_rates'   => 'No rates found.',
+    'rates.fetch_now'  => 'Click here to fetch rates now.',
+    'rates.history'    => 'Recent History',
+    'rates.date'       => 'Rate date:',
+    'rates.saved'      => 'Saved at:',
+    'rates.col_date'   => 'Date',
+    'rates.fetch_ok'   => 'Rates updated successfully at :datetime.',
+    'rates.fetch_error'=> 'Could not fetch rates. Check your connection and try again.',
+
+    'reserve.movements_btn' => 'Movements',
+    'movement.history'      => 'Movement History',
+
+    // =========================================================
+    // Months (abbreviations)
+    // =========================================================
+    'month.short.1'  => 'Jan',
+    'month.short.2'  => 'Feb',
+    'month.short.3'  => 'Mar',
+    'month.short.4'  => 'Apr',
+    'month.short.5'  => 'May',
+    'month.short.6'  => 'Jun',
+    'month.short.7'  => 'Jul',
+    'month.short.8'  => 'Aug',
+    'month.short.9'  => 'Sep',
+    'month.short.10' => 'Oct',
+    'month.short.11' => 'Nov',
+    'month.short.12' => 'Dec',
+
+];

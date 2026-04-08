@@ -1,0 +1,281 @@
+<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+
+<?php
+function aed(float $v): string {
+    return number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">AED</span>';
+}
+?>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h4 class="mb-0 fw-bold"><i class="bi bi-speedometer2 me-2 text-primary"></i><?= __t('dashboard.title') ?></h4>
+    <p class="text-muted mb-0 small"><?= date('d \d\e F \d\e Y') ?></p>
+  </div>
+  <?php if ($rate): ?>
+    <span class="badge bg-light text-dark border small py-2 px-3">
+      <i class="bi bi-clock me-1"></i>
+      <?= __t('rates.date') ?> <?= date('d/m/Y', strtotime($rate['rate_date'])) ?>
+      <a href="<?= APP_URL ?>/rates.php?action=refresh" class="ms-2 text-decoration-none text-primary" title="<?= __t('btn.refresh') ?>">
+        <i class="bi bi-arrow-clockwise"></i>
+      </a>
+    </span>
+  <?php endif; ?>
+</div>
+
+<!-- ================================================================
+     LINHA 1 — Mês atual
+     ================================================================ -->
+<div class="row g-3 mb-3">
+
+  <div class="col-sm-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle bg-success bg-opacity-10 p-3">
+          <i class="bi bi-arrow-up-circle-fill text-success fs-3"></i>
+        </div>
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_income') ?></div>
+          <div class="fw-bold fs-5"><?= aed($month['income']) ?></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle bg-danger bg-opacity-10 p-3">
+          <i class="bi bi-arrow-down-circle-fill text-danger fs-3"></i>
+        </div>
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_expense') ?></div>
+          <div class="fw-bold fs-5"><?= aed($month['expense']) ?></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm <?= $month['saldo'] >= 0 ? 'border-start border-4 border-success' : 'border-start border-4 border-danger' ?>">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle p-3 <?= $month['saldo'] >= 0 ? 'bg-success bg-opacity-10' : 'bg-danger bg-opacity-10' ?>">
+          <i class="bi bi-wallet2 fs-3 <?= $month['saldo'] >= 0 ? 'text-success' : 'text-danger' ?>"></i>
+        </div>
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_balance') ?></div>
+          <div class="fw-bold fs-5 <?= $month['saldo'] >= 0 ? 'text-success' : 'text-danger' ?>">
+            <?= $month['saldo'] >= 0 ? '+' : '' ?><?= aed($month['saldo']) ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================================================================
+     LINHA 2 — Patrimônio (Reservas + BTC + Assets)
+     ================================================================ -->
+<div class="row g-3 mb-4">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle bg-primary bg-opacity-10 p-3">
+          <i class="bi bi-piggy-bank-fill text-primary fs-3"></i>
+        </div>
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.reserves') ?></div>
+          <div class="fw-bold fs-5"><?= aed($reservesAed) ?></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle bg-warning bg-opacity-10 p-3">
+          <i class="bi bi-currency-bitcoin text-warning fs-3"></i>
+        </div>
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.btc') ?></div>
+          <div class="fw-bold fs-5"><?= aed($btcAed) ?></div>
+          <div class="text-muted small">
+            <?= number_format($btcQty, 8) ?> BTC
+            &nbsp;·&nbsp;
+            $<?= number_format($btcUsd, 2, ',', '.') ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle bg-info bg-opacity-10 p-3">
+          <i class="bi bi-building text-info fs-3"></i>
+        </div>
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.assets') ?></div>
+          <div class="fw-bold fs-5"><?= aed($assetsAed) ?></div>
+          <div class="text-muted small"><?= __t('dashboard.assets_hint') ?></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100 border-0 shadow-sm bg-dark text-white">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle bg-white bg-opacity-10 p-3">
+          <i class="bi bi-bank2 text-white fs-3"></i>
+        </div>
+        <div>
+          <div class="text-white-50 small text-uppercase fw-semibold mb-1"><?= __t('dashboard.total') ?></div>
+          <div class="fw-bold fs-5"><?= number_format($patrimonio, 2, ',', '.') ?> AED</div>
+          <div class="text-white-50 small"><?= __t('dashboard.total_hint') ?></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================================================================
+     LINHA 3 — Cotações + Gráfico do mês
+     ================================================================ -->
+<div class="row g-3 mb-3">
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-graph-up me-2"></i><?= __t('dashboard.rates_title') ?></span>
+        <?php if ($rate): ?>
+          <a href="<?= APP_URL ?>/rates.php" class="btn btn-sm btn-outline-secondary"><?= __t('dashboard.rates_history') ?></a>
+        <?php endif; ?>
+      </div>
+      <div class="card-body p-0">
+        <?php if (!$rate): ?>
+          <div class="p-3 text-muted small">
+            <?= __t('dashboard.rates_empty') ?>
+            <a href="<?= APP_URL ?>/rates.php?action=refresh"><?= __t('dashboard.rates_fetch') ?></a>
+          </div>
+        <?php else: ?>
+          <table class="table table-sm align-middle mb-0">
+            <tbody>
+              <tr>
+                <td class="ps-3 text-muted">🇺🇸 USD → AED</td>
+                <td class="fw-bold"><?= number_format((float)$rate['usd_to_aed'], 4) ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">🇧🇷 BRL → AED</td>
+                <td class="fw-bold"><?= number_format((float)$rate['brl_to_aed'], 4) ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">₿ BTC → USD</td>
+                <td class="fw-bold">$&nbsp;<?= number_format((float)$rate['btc_to_usd'], 2, ',', '.') ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">₿ BTC → AED</td>
+                <td class="fw-bold"><?= number_format((float)$rate['btc_to_aed'], 2, ',', '.') ?></td>
+              </tr>
+            </tbody>
+          </table>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent fw-semibold">
+        <i class="bi bi-bar-chart-line me-2"></i><?= __t('dashboard.chart_title') ?>
+      </div>
+      <div class="card-body">
+        <canvas id="monthChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================================================================
+     Atalhos rápidos
+     ================================================================ -->
+<div class="row g-3">
+  <div class="col-12">
+    <div class="d-flex flex-wrap gap-2">
+      <a href="<?= APP_URL ?>/incomes.php?action=form"  class="btn btn-outline-success btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> <?= __t('dashboard.new_income') ?>
+      </a>
+      <a href="<?= APP_URL ?>/expenses.php?action=form" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> <?= __t('dashboard.new_expense') ?>
+      </a>
+      <a href="<?= APP_URL ?>/reserves.php?action=form" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> <?= __t('dashboard.new_reserve') ?>
+      </a>
+      <a href="<?= APP_URL ?>/assets.php?action=form" class="btn btn-outline-info btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> <?= __t('dashboard.new_asset') ?>
+      </a>
+      <a href="<?= APP_URL ?>/projections.php" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-bar-chart-line me-1"></i> <?= __t('dashboard.see_projections') ?>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const ctx = document.getElementById('monthChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['<?= date('M/Y') ?>'],
+            datasets: [
+                {
+                    label: '<?= addslashes(__t('projection.chart_income')) ?>',
+                    data: [<?= $month['income'] ?>],
+                    backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                    borderColor: 'rgba(25, 135, 84, 1)',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                },
+                {
+                    label: '<?= addslashes(__t('projection.chart_expense')) ?>',
+                    data: [<?= $month['expense'] ?>],
+                    backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                    borderColor: 'rgba(220, 53, 69, 1)',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ctx.dataset.label + ': ' +
+                            new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2}).format(ctx.parsed.y) + ' AED',
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) + ' AED'
+                    }
+                }
+            }
+        }
+    });
+})();
+</script>
+
+<?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

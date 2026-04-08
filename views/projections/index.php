@@ -1,0 +1,251 @@
+<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+
+<?php
+function fmt(float $v): string    { return number_format($v, 2, ',', '.'); }
+function fmtAed(float $v): string { return number_format($v, 2, ',', '.') . ' AED'; }
+$saldoClass = fn(float $v) => $v >= 0 ? 'text-success' : 'text-danger';
+$saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
+?>
+
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h4 class="mb-0 fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary"></i><?= __t('projection.title') ?></h4>
+    <p class="text-muted mb-0 small">
+      <?= $rate
+          ? __t('projection.subtitle', ['date' => date('d/m/Y', strtotime($rate['rate_date']))])
+          : __t('projection.subtitle_nodate') ?>
+    </p>
+  </div>
+  <div class="btn-group" role="group">
+    <?php foreach ([12, 24, 36] as $p): ?>
+      <a href="<?= APP_URL ?>/projections.php?months=<?= $p ?>"
+         class="btn <?= $months === $p ? 'btn-primary' : 'btn-outline-primary' ?>">
+        <?= __t('projection.period', ['months' => $p]) ?>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</div>
+
+<!-- Cards de resumo -->
+<div class="row g-3 mb-4">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase fw-semibold mb-2">
+          <i class="bi bi-arrow-up-circle-fill text-success me-1"></i><?= __t('projection.total_income') ?>
+        </div>
+        <div class="fw-bold fs-5"><?= fmtAed($totalIncome) ?></div>
+        <div class="text-muted small"><?= __t('projection.in_months', ['months' => $months]) ?></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase fw-semibold mb-2">
+          <i class="bi bi-arrow-down-circle-fill text-danger me-1"></i><?= __t('projection.total_expense') ?>
+        </div>
+        <div class="fw-bold fs-5"><?= fmtAed($totalExpense) ?></div>
+        <div class="text-muted small"><?= __t('projection.in_months', ['months' => $months]) ?></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase fw-semibold mb-2">
+          <i class="bi bi-wallet2 me-1"></i><?= __t('projection.total_balance') ?>
+        </div>
+        <div class="fw-bold fs-5 <?= ($saldoClass)($totalSaldo) ?>">
+          <?= ($saldoSign)($totalSaldo) . fmtAed($totalSaldo) ?>
+        </div>
+        <div class="text-muted small"><?= __t('projection.at_end', ['months' => $months]) ?></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100 bg-dark text-white">
+      <div class="card-body">
+        <div class="text-white-50 small text-uppercase fw-semibold mb-2">
+          <i class="bi bi-bank2 me-1"></i><?= __t('projection.final_patrimony') ?>
+        </div>
+        <div class="fw-bold fs-5"><?= fmt($patrimonioFinal) ?> AED</div>
+        <div class="text-white-50 small"><?= __t('projection.final_hint') ?></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Gráfico combinado -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-bar-chart-line me-2"></i><?= __t('projection.evolution', ['months' => $months]) ?></span>
+    <span class="text-muted small"><?= __t('projection.values_aed') ?></span>
+  </div>
+  <div class="card-body">
+    <canvas id="projectionChart" style="max-height:380px;"></canvas>
+  </div>
+</div>
+
+<!-- Tabela detalhada -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-transparent fw-semibold">
+    <i class="bi bi-table me-2"></i><?= __t('projection.table_title') ?>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th class="ps-3"><?= __t('projection.col_month') ?></th>
+            <th class="text-end"><?= __t('projection.col_income') ?></th>
+            <th class="text-end"><?= __t('projection.col_expense') ?></th>
+            <th class="text-end"><?= __t('projection.col_saldo') ?></th>
+            <th class="text-end"><?= __t('projection.col_accumulated') ?></th>
+            <th class="text-end"><?= __t('projection.col_reserves') ?></th>
+            <th class="text-end"><?= __t('projection.col_btc') ?></th>
+            <th class="text-end"><?= __t('projection.col_assets') ?></th>
+            <th class="text-end pe-3"><?= __t('projection.col_total') ?></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($projection as $i => $row): ?>
+            <tr class="<?= $i % 2 === 0 ? '' : 'table-light' ?>">
+              <td class="ps-3 fw-semibold small"><?= $row['label'] ?></td>
+              <td class="text-end small text-success"><?= fmt($row['income']) ?></td>
+              <td class="text-end small text-danger"><?= fmt($row['expense']) ?></td>
+              <td class="text-end small fw-semibold <?= ($saldoClass)($row['saldo']) ?>">
+                <?= ($saldoSign)($row['saldo']) . fmt($row['saldo']) ?>
+              </td>
+              <td class="text-end small fw-semibold <?= ($saldoClass)($row['accumulated']) ?>">
+                <?= ($saldoSign)($row['accumulated']) . fmt($row['accumulated']) ?>
+              </td>
+              <td class="text-end small text-muted"><?= fmt($row['reserves']) ?></td>
+              <td class="text-end small text-muted"><?= fmt($row['btc']) ?></td>
+              <td class="text-end small text-muted"><?= fmt($row['assets']) ?></td>
+              <td class="text-end small fw-bold pe-3 <?= ($saldoClass)($row['total']) ?>">
+                <?= fmt($row['total']) ?>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+        <tfoot class="table-dark">
+          <tr>
+            <th class="ps-3">Total</th>
+            <th class="text-end text-success"><?= fmt($totalIncome) ?></th>
+            <th class="text-end text-danger"><?= fmt($totalExpense) ?></th>
+            <th class="text-end <?= ($saldoClass)($totalSaldo) ?>"><?= ($saldoSign)($totalSaldo) . fmt($totalSaldo) ?></th>
+            <th colspan="4"></th>
+            <th class="text-end pe-3 <?= ($saldoClass)($patrimonioFinal) ?>"><?= fmt($patrimonioFinal) ?></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const labels      = <?= $chartLabels ?>;
+    const incomes     = <?= $chartIncomes ?>;
+    const expenses    = <?= $chartExpenses ?>;
+    const accumulated = <?= $chartAccumulated ?>;
+    const totals      = <?= $chartTotal ?>;
+
+    const fmtAed = v => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(v) + ' AED';
+
+    new Chart(document.getElementById('projectionChart'), {
+        data: {
+            labels,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: '<?= addslashes(__t('projection.chart_income')) ?>',
+                    data: incomes,
+                    backgroundColor: 'rgba(25, 135, 84, 0.6)',
+                    borderColor: 'rgba(25, 135, 84, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    yAxisID: 'yBar',
+                    order: 2,
+                },
+                {
+                    type: 'bar',
+                    label: '<?= addslashes(__t('projection.chart_expense')) ?>',
+                    data: expenses,
+                    backgroundColor: 'rgba(220, 53, 69, 0.6)',
+                    borderColor: 'rgba(220, 53, 69, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    yAxisID: 'yBar',
+                    order: 3,
+                },
+                {
+                    type: 'line',
+                    label: '<?= addslashes(__t('projection.chart_accum')) ?>',
+                    data: accumulated,
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    borderWidth: 2.5,
+                    pointRadius: labels.length > 24 ? 2 : 4,
+                    fill: true,
+                    tension: 0.35,
+                    yAxisID: 'yLine',
+                    order: 1,
+                },
+                {
+                    type: 'line',
+                    label: '<?= addslashes(__t('projection.chart_total')) ?>',
+                    data: totals,
+                    borderColor: 'rgba(255, 193, 7, 1)',
+                    backgroundColor: 'rgba(255, 193, 7, 0)',
+                    borderWidth: 2.5,
+                    borderDash: [6, 3],
+                    pointRadius: labels.length > 24 ? 2 : 4,
+                    tension: 0.35,
+                    yAxisID: 'yLine',
+                    order: 0,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
+                tooltip: {
+                    callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmtAed(ctx.parsed.y) }
+                }
+            },
+            scales: {
+                yBar: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) },
+                    title: { display: true, text: '<?= addslashes(__t('projection.chart_y1')) ?>' },
+                },
+                yLine: {
+                    type: 'linear',
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    ticks: { callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) },
+                    title: { display: true, text: '<?= addslashes(__t('projection.chart_y2')) ?>' },
+                },
+                x: {
+                    ticks: { maxRotation: labels.length > 18 ? 45 : 0, font: { size: 11 } }
+                }
+            }
+        }
+    });
+})();
+</script>
+
+<?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

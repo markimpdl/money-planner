@@ -1,0 +1,212 @@
+<?php
+// =============================================================
+// Money Planner v2 — ExchangeRateService
+// Schema v2: exchange_rates com pares (base_currency, target_currency, rate, rate_date)
+// Interface pública mantém compatibilidade: retorna array com
+//   [usd_to_aed, brl_to_aed, btc_to_usd, btc_to_aed, rate_date]
+// =============================================================
+
+class ExchangeRateService
+{
+    private PDO $pdo;
+
+    private const EXCHANGE_URL = 'https://open.er-api.com/v6/latest/USD';
+    private const BTC_URL      = 'https://api.coingecko.com/api/v3/simple/price'
+                               . '?ids=bitcoin&vs_currencies=usd,aed';
+
+    // Fallbacks quando a API falha e não há registro no banco
+    private const FALLBACK = [
+        'usd_to_aed' => 3.6725,
+        'brl_to_aed' => 0.6700,
+        'btc_to_usd' => 0.0,
+        'btc_to_aed' => 0.0,
+    ];
+
+    public function __construct()
+    {
+        $this->pdo = db();
+    }
+
+    // ----------------------------------------------------------
+    // Interface pública
+    // ----------------------------------------------------------
+
+    /**
+     * Retorna a cotação do dia; se não existir, busca da API.
+     * Retorna array: [usd_to_aed, brl_to_aed, btc_to_usd, btc_to_aed, rate_date]
+     */
+    public function getOrFetch(): array
+    {
+        $latest = $this->getLatest();
+
+        if ($latest && $latest['rate_date'] === date('Y-m-d')) {
+            return $latest;
+        }
+
+        $fetched = $this->fetchAndSave();
+        return $fetched ?? $latest ?? $this->fallback();
+    }
+
+    /**
+     * Força nova consulta à API e salva no banco.
+     */
+    public function fetchAndSave(): ?array
+    {
+        $exchangeData = $this->httpGet(self::EXCHANGE_URL);
+        $btcData      = $this->httpGet(self::BTC_URL);
+
+        if (!$exchangeData || !$btcData) {
+            error_log('[ExchangeRateService] Falha ao buscar cotações da API.');
+            return null;
+        }
+
+        $rates    = $exchangeData['rates'] ?? [];
+        $btc      = $btcData['bitcoin']    ?? [];
+        $today    = date('Y-m-d');
+
+        $usdToAed = (float)($rates['AED']  ?? self::FALLBACK['usd_to_aed']);
+        $usdToBrl = (float)($rates['BRL']  ?? 1);
+        $brlToAed = $usdToBrl > 0 ? round($usdToAed / $usdToBrl, 6) : self::FALLBACK['brl_to_aed'];
+        $btcToUsd = (float)($btc['usd']    ?? self::FALLBACK['btc_to_usd']);
+        $btcToAed = (float)($btc['aed']    ?? ($btcToUsd * $usdToAed));
+
+        $pairs = [
+            ['USD', 'AED', $usdToAed],
+            ['BRL', 'AED', $brlToAed],
+            ['BTC', 'USD', $btcToUsd],
+            ['BTC', 'AED', $btcToAed],
+        ];
+
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO exchange_rates (base_currency, target_currency, rate, rate_date, created_at)
+             VALUES (?, ?, ?, ?, NOW())
+             ON DUPLICATE KEY UPDATE rate = VALUES(rate)'
+        );
+
+        foreach ($pairs as [$base, $target, $rate]) {
+            $stmt->execute([$base, $target, $rate, $today]);
+        }
+
+        return $this->getLatest();
+    }
+
+    /**
+     * Retorna o registro mais recente do banco sem chamar a API.
+     */
+    public function getLatest(): ?array
+    {
+        $stmt = $this->pdo->query(
+            'SELECT base_currency, target_currency, rate, rate_date
+             FROM exchange_rates
+             WHERE rate_date = (SELECT MAX(rate_date) FROM exchange_rates)'
+        );
+        $rows = $stmt->fetchAll();
+
+        if (empty($rows)) {
+            return null;
+        }
+
+        return $this->buildRateArray($rows);
+    }
+
+    /**
+     * Histórico dos últimos N dias — retorna array de [rate_date, usd_to_aed, ...]
+     */
+    public function history(int $days = 30): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT base_currency, target_currency, rate, rate_date
+             FROM exchange_rates
+             WHERE rate_date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+             ORDER BY rate_date DESC, base_currency'
+        );
+        $stmt->execute([$days]);
+        $rows = $stmt->fetchAll();
+
+        // Agrupa por data
+        $byDate = [];
+        foreach ($rows as $row) {
+            $byDate[$row['rate_date']][] = $row;
+        }
+
+        $result = [];
+        foreach ($byDate as $date => $dateRows) {
+            $result[] = $this->buildRateArray($dateRows);
+        }
+
+        return $result;
+    }
+
+    // ----------------------------------------------------------
+    // Conversão
+    // ----------------------------------------------------------
+
+    /**
+     * Converte valor de qualquer moeda suportada para AED.
+     */
+    public function toAed(float $amount, string $currency, array $rate): float
+    {
+        return match ($currency) {
+            'AED'   => $amount,
+            'USD'   => $amount * (float)($rate['usd_to_aed'] ?? 0),
+            'BRL'   => $amount * (float)($rate['brl_to_aed'] ?? 0),
+            default => $amount,
+        };
+    }
+
+    // ----------------------------------------------------------
+    // Helpers privados
+    // ----------------------------------------------------------
+
+    /**
+     * Transforma array de linhas (base/target/rate/date) no formato consolidado.
+     */
+    private function buildRateArray(array $rows): array
+    {
+        $result = ['rate_date' => null] + self::FALLBACK;
+
+        foreach ($rows as $row) {
+            $key = strtolower($row['base_currency']) . '_to_' . strtolower($row['target_currency']);
+            $result[$key] = (float)$row['rate'];
+            $result['rate_date'] = $result['rate_date'] ?? $row['rate_date'];
+        }
+
+        // Garante que rate_date está preenchido
+        if (!$result['rate_date']) {
+            $result['rate_date'] = date('Y-m-d');
+        }
+
+        return $result;
+    }
+
+    private function httpGet(string $url): ?array
+    {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_USERAGENT      => 'MoneyPlanner/2.0',
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+        ]);
+
+        $body     = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error    = curl_error($ch);
+        curl_close($ch);
+
+        if ($body === false || $httpCode !== 200) {
+            error_log("[ExchangeRateService] GET {$url} → HTTP {$httpCode} | {$error}");
+            return null;
+        }
+
+        $decoded = json_decode($body, true);
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    private function fallback(): array
+    {
+        return array_merge(self::FALLBACK, ['rate_date' => date('Y-m-d')]);
+    }
+}
