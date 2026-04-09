@@ -160,7 +160,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
   <div class="card-body">
     <div class="row g-3">
 
-      <div class="col-sm-6 col-xl-3">
+      <div class="col-sm-6 col-xl-4">
         <div class="card h-100 border-0 bg-light">
           <div class="card-body d-flex align-items-center gap-3">
             <div class="flex-shrink-0 rounded-circle bg-primary bg-opacity-10 p-3">
@@ -174,7 +174,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
         </div>
       </div>
 
-      <div class="col-sm-6 col-xl-3">
+      <div class="col-sm-6 col-xl-4">
         <div class="card h-100 border-0 bg-light">
           <div class="card-body d-flex align-items-center gap-3">
             <div class="flex-shrink-0 rounded-circle bg-warning bg-opacity-10 p-3">
@@ -188,7 +188,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
         </div>
       </div>
 
-      <div class="col-sm-6 col-xl-3">
+      <div class="col-sm-6 col-xl-4">
         <div class="card h-100 border-0 bg-light">
           <div class="card-body d-flex align-items-center gap-3">
             <div class="flex-shrink-0 rounded-circle bg-info bg-opacity-10 p-3">
@@ -197,21 +197,6 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
             <div>
               <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.assets') ?></div>
               <div class="fw-bold fs-6"><?= fmtAed($wAssets) ?></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-sm-6 col-xl-3">
-        <div class="card h-100 border-0 bg-dark text-white">
-          <div class="card-body d-flex align-items-center gap-3">
-            <div class="flex-shrink-0 rounded-circle bg-white bg-opacity-10 p-3">
-              <i class="bi bi-bank2 text-white fs-4"></i>
-            </div>
-            <div>
-              <div class="text-white-50 small text-uppercase fw-semibold mb-1"><?= __t('dashboard.total') ?></div>
-              <div class="fw-bold fs-6"><?= fmt($patrimonioFinal) ?> AED</div>
-              <div class="text-white-50 small"><?= __t('dashboard.total_hint') ?></div>
             </div>
           </div>
         </div>
