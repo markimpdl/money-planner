@@ -19,8 +19,9 @@ class IncomeController
 
     public function index(): void
     {
-        $userId     = auth_id();
-        $incomes    = $this->model->manual($userId);
+        $userId    = auth_id();
+        $showAuto  = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
+        $incomes   = $showAuto ? $this->model->all($userId) : $this->model->manual($userId);
         $activePage = 'incomes';
         $pageTitle  = __t('income.title');
         require ROOT_PATH . '/views/incomes/index.php';

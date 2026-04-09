@@ -190,6 +190,25 @@
         </div>
         <div class="modal-body">
           <div class="mb-3">
+            <label class="form-label fw-semibold"><?= __t('movement.deposit.source_label') ?></label>
+            <div class="d-flex flex-column gap-2">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="deposit_source"
+                       id="srcExtra" value="extra" checked>
+                <label class="form-check-label" for="srcExtra">
+                  <?= __t('movement.deposit.source_extra') ?>
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="deposit_source"
+                       id="srcBalance" value="from_balance">
+                <label class="form-check-label" for="srcBalance">
+                  <?= __t('movement.deposit.source_balance') ?>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
             <label class="form-label fw-semibold"><?= __t('lbl.amount') ?> (<?= $reserve['currency'] ?>) <span class="text-danger">*</span></label>
             <input type="number" name="amount" class="form-control"
                    placeholder="0.00" min="0.01" step="0.01" required>
@@ -274,7 +293,7 @@
         </div>
         <div class="modal-body">
           <div class="alert alert-danger py-2 small">
-            <?= __t('movement.pay.warning') ?>
+            <i class="bi bi-info-circle me-1"></i><?= __t('movement.pay.warning') ?>
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold"><?= __t('movement.pay.desc_label') ?> <span class="text-danger">*</span></label>

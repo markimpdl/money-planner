@@ -1,18 +1,30 @@
 <?php
 // =============================================================
 // Money Planner v2 — ProjectionService
-// Etapa 6: rótulos de mês i18n, lógica completa de consolidação
 //
 // Regras de projeção:
-//  - entry_type = 'unique'    → entra apenas no mês do start_date
-//  - entry_type = 'recurring' → entra em todo mês entre start_date e end_date (inclusive)
-//  - Tudo convertido para AED via cotação mais recente
+//  - entry_type = 'unique'
+//      → incide apenas no mês do start_date (1×)
+//
+//  - entry_type = 'recurring', unit = 'month'
+//      → incide 1× a cada N meses contados a partir de start_date
+//      → interval=1 preserva o comportamento original (todo mês)
+//
+//  - entry_type = 'recurring', unit = 'week'
+//      → conta quantas ocorrências semanais caem dentro do mês (0–5)
+//      → o valor é multiplicado pelo número de ocorrências
+//
+//  - budgets (planejamento variável)
+//      → entram na projeção de um mês SE não houver nenhuma despesa
+//        real/recorrente já cobrindo aquela categoria naquele mês
+//      → isso evita dupla contagem em qualquer cenário
 //
 // Patrimônio total = saldo acumulado + reservas + BTC + ativos
 // =============================================================
 
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
+require_once ROOT_PATH . '/models/Budget.php';
 require_once ROOT_PATH . '/models/Reserve.php';
 require_once ROOT_PATH . '/models/BtcHolding.php';
 require_once ROOT_PATH . '/models/Asset.php';
@@ -22,6 +34,7 @@ class ProjectionService
 {
     private Income              $incomeModel;
     private Expense             $expenseModel;
+    private Budget              $budgetModel;
     private Reserve             $reserveModel;
     private BtcHolding          $btcModel;
     private Asset               $assetModel;
@@ -32,6 +45,7 @@ class ProjectionService
     {
         $this->incomeModel  = new Income();
         $this->expenseModel = new Expense();
+        $this->budgetModel  = new Budget();
         $this->reserveModel = new Reserve();
         $this->btcModel     = new BtcHolding();
         $this->assetModel   = new Asset();
@@ -40,7 +54,7 @@ class ProjectionService
     }
 
     // ----------------------------------------------------------------
-    // Acesso à cotação
+    // Acesso à cotação e conversão
     // ----------------------------------------------------------------
 
     public function getRate(): array
@@ -48,8 +62,14 @@ class ProjectionService
         return $this->rate;
     }
 
+    /** Converte qualquer valor para AED usando a cotação atual. */
+    public function toAed(float $amount, string $currency): float
+    {
+        return $this->rateService->toAed($amount, $currency, $this->rate);
+    }
+
     // ----------------------------------------------------------------
-    // Totais do mês atual (Dashboard)
+    // Totais do mês atual (Dashboard — despesas reais, sem budget)
     // ----------------------------------------------------------------
 
     public function currentMonthTotals(int $userId): array
@@ -65,16 +85,18 @@ class ProjectionService
         $totalExpense = 0.0;
 
         foreach ($incomes as $inc) {
-            if ($this->appliesInMonth($inc, $monthStart, $monthEnd)) {
-                $totalIncome += $this->rateService->toAed(
+            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $totalIncome += $occ * $this->rateService->toAed(
                     (float)$inc['amount'], $inc['currency'], $this->rate
                 );
             }
         }
 
         foreach ($expenses as $exp) {
-            if ($this->appliesInMonth($exp, $monthStart, $monthEnd)) {
-                $totalExpense += $this->rateService->toAed(
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $totalExpense += $occ * $this->rateService->toAed(
                     (float)$exp['amount'], $exp['currency'], $this->rate
                 );
             }
@@ -85,6 +107,35 @@ class ProjectionService
             'expense' => round($totalExpense, 2),
             'saldo'   => round($totalIncome - $totalExpense, 2),
         ];
+    }
+
+    /**
+     * Retorna o total de despesas reais do mês atual por categoria, em AED.
+     * Usado pelo dashboard e pela tela de orçamentos para comparar budget vs real.
+     *
+     * Exemplo: ['food' => 412.50, 'transport' => 180.00]
+     */
+    public function currentMonthExpenseByCategory(int $userId): array
+    {
+        $now        = new DateTime();
+        $monthStart = $now->format('Y-m-01');
+        $monthEnd   = $now->format('Y-m-t');
+
+        $expenses   = $this->expenseModel->forProjection($userId);
+        $byCategory = [];
+
+        foreach ($expenses as $exp) {
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $cat = $exp['category'];
+                $byCategory[$cat] = ($byCategory[$cat] ?? 0.0)
+                    + $occ * $this->rateService->toAed(
+                        (float)$exp['amount'], $exp['currency'], $this->rate
+                    );
+            }
+        }
+
+        return array_map(fn($v) => round($v, 2), $byCategory);
     }
 
     // ----------------------------------------------------------------
@@ -142,18 +193,25 @@ class ProjectionService
      *   month       : 'YYYY-MM'
      *   label       : 'Jan/2025'   (traduzido via __t)
      *   income      : receitas do mês em AED
-     *   expense     : despesas do mês em AED
+     *   expense     : despesas do mês em AED (real + budget sem cobertura)
      *   saldo       : receitas - despesas
      *   accumulated : saldo cumulativo desde o primeiro mês
      *   reserves    : reservas ativas em AED (fixo, saldo atual)
      *   btc         : BTC em AED (fixo, cotação atual)
      *   assets      : ativos patrimoniais em AED (fixo, valor atual)
      *   total       : accumulated + reserves + btc + assets
+     *
+     * Regra de budget:
+     *   Para cada categoria com budget cadastrado, se nenhuma despesa
+     *   (real, única ou recorrente) cobrir aquela categoria no mês,
+     *   o valor do budget é adicionado à projeção de despesas.
+     *   Isso evita dupla contagem e mantém projeções realistas.
      */
     public function generate(int $userId, int $months): array
     {
         $incomes  = $this->incomeModel->forProjection($userId);
         $expenses = $this->expenseModel->forProjection($userId);
+        $budgets  = $this->budgetModel->indexedByCategory($userId);
 
         $reservesAed = $this->reservesAed($userId);
         $btcAed      = $this->btcAed($userId);
@@ -170,18 +228,35 @@ class ProjectionService
             $monthIncome  = 0.0;
             $monthExpense = 0.0;
 
+            // ── Receitas ────────────────────────────────────────────
             foreach ($incomes as $inc) {
-                if ($this->appliesInMonth($inc, $monthStart, $monthEnd)) {
-                    $monthIncome += $this->rateService->toAed(
+                $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+                if ($occ > 0) {
+                    $monthIncome += $occ * $this->rateService->toAed(
                         (float)$inc['amount'], $inc['currency'], $this->rate
                     );
                 }
             }
 
+            // ── Despesas reais/recorrentes ───────────────────────────
+            // Acumula e registra quais categorias já estão cobertas
+            $coveredCategories = [];
             foreach ($expenses as $exp) {
-                if ($this->appliesInMonth($exp, $monthStart, $monthEnd)) {
-                    $monthExpense += $this->rateService->toAed(
+                $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+                if ($occ > 0) {
+                    $monthExpense += $occ * $this->rateService->toAed(
                         (float)$exp['amount'], $exp['currency'], $this->rate
+                    );
+                    $coveredCategories[$exp['category']] = true;
+                }
+            }
+
+            // ── Budget como baseline para categorias descobertas ─────
+            // Só entra se nenhuma despesa real cobre a categoria no mês
+            foreach ($budgets as $category => $budget) {
+                if (!isset($coveredCategories[$category])) {
+                    $monthExpense += $this->rateService->toAed(
+                        (float)$budget['amount'], $budget['currency'], $this->rate
                     );
                 }
             }
@@ -221,23 +296,67 @@ class ProjectionService
     }
 
     /**
-     * Verifica se um lançamento (receita ou despesa) incide no intervalo
-     * [monthStart, monthEnd] conforme seu tipo de entrada.
+     * Retorna quantas vezes um lançamento incide no mês [monthStart, monthEnd].
      *
-     * - unique    : incide apenas se start_date cair dentro do mês
-     * - recurring : incide em todo mês que sobreponha [start_date, end_date]
+     * - unique               → 0 ou 1 (start_date dentro do mês)
+     * - recurring / month    → 0 ou 1 (apenas nos meses alinhados ao intervalo)
+     * - recurring / week     → 0–5 (conta ocorrências semanais reais no mês)
+     *
+     * Retrocompatível: registros antigos com interval=1, unit='month'
+     * se comportam exatamente como antes.
      */
-    private function appliesInMonth(array $entry, string $monthStart, string $monthEnd): bool
+    private function occurrencesInMonth(array $entry, string $monthStart, string $monthEnd): int
     {
         $startDate = $entry['start_date'];
         $endDate   = $entry['end_date'] ?: null;
 
+        // ── Unique ──────────────────────────────────────────────────
         if ($entry['entry_type'] === 'unique') {
-            return $startDate >= $monthStart && $startDate <= $monthEnd;
+            return ($startDate >= $monthStart && $startDate <= $monthEnd) ? 1 : 0;
         }
 
-        // recurring: mês se sobrepõe ao intervalo do lançamento
-        return $startDate <= $monthEnd
-            && ($endDate === null || $endDate >= $monthStart);
+        // ── Recurring ───────────────────────────────────────────────
+        if ($startDate > $monthEnd) {
+            return 0;
+        }
+        if ($endDate !== null && $endDate < $monthStart) {
+            return 0;
+        }
+
+        $interval = max(1, (int)($entry['recurrence_interval'] ?? 1));
+        $unit     = $entry['recurrence_unit'] ?? 'month';
+
+        // ── Mensal (interval de meses) ───────────────────────────────
+        if ($unit === 'month') {
+            $startDT    = new DateTime($startDate);
+            $monthDT    = new DateTime($monthStart);
+            $diffMonths = ((int)$monthDT->format('Y') - (int)$startDT->format('Y')) * 12
+                        + ((int)$monthDT->format('n')  - (int)$startDT->format('n'));
+
+            if ($diffMonths < 0 || $diffMonths % $interval !== 0) {
+                return 0;
+            }
+            return 1;
+        }
+
+        // ── Semanal (interval de semanas) ────────────────────────────
+        $current      = new DateTime($startDate);
+        $monthStartDT = new DateTime($monthStart);
+        $monthEndDT   = new DateTime($monthEnd);
+        $endDT        = $endDate ? new DateTime($endDate) : null;
+
+        while ($current < $monthStartDT) {
+            $current->modify("+{$interval} weeks");
+        }
+
+        $count = 0;
+        while ($current <= $monthEndDT) {
+            if ($endDT === null || $current <= $endDT) {
+                $count++;
+            }
+            $current->modify("+{$interval} weeks");
+        }
+
+        return $count;
     }
 }

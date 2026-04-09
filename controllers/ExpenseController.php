@@ -20,7 +20,8 @@ class ExpenseController
     public function index(): void
     {
         $userId     = auth_id();
-        $expenses   = $this->model->manual($userId);
+        $showAuto   = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
+        $expenses   = $showAuto ? $this->model->all($userId) : $this->model->manual($userId);
         $categories = Expense::categories();
         $activePage = 'expenses';
         $pageTitle  = __t('expense.title');
@@ -96,17 +97,23 @@ class ExpenseController
         $entryType = $_POST['entry_type'] ?? 'unique';
         $type      = in_array($entryType, ['unique', 'recurring'], true) ? $entryType : 'unique';
 
-        $interval = $type === 'recurring' ? (int)($_POST['recurrence_interval'] ?? 1) : null;
-        $unit     = $type === 'recurring' ? ($_POST['recurrence_unit'] ?? 'month') : null;
+        $nature = $_POST['expense_nature'] ?? 'variable';
+        $nature = in_array($nature, ['fixed', 'variable'], true) ? $nature : 'variable';
+
+        $interval = null;
+        $unit     = null;
+        if ($type === 'recurring') {
+            $interval = max(1, (int)($_POST['recurrence_interval'] ?? 1));
+            $unit     = $_POST['recurrence_unit'] ?? 'month';
+            $unit     = in_array($unit, ['week', 'month'], true) ? $unit : 'month';
+        }
 
         return [
             'person_id'           => (int)($_POST['person_id'] ?? 0),
             'description'         => trim($_POST['description'] ?? ''),
             'category'            => $_POST['category'] ?? 'other',
             'entry_type'          => $type,
-            'expense_nature'      => in_array($_POST['expense_nature'] ?? '', ['fixed', 'variable'], true)
-                                        ? $_POST['expense_nature']
-                                        : 'variable',
+            'expense_nature'      => $nature,
             'recurrence_interval' => $interval,
             'recurrence_unit'     => $unit,
             'amount'              => $_POST['amount'] ?? '',
@@ -156,9 +163,6 @@ class ExpenseController
             }
             if ($data['recurrence_interval'] < 1 || $data['recurrence_interval'] > 52) {
                 $errors[] = __t('err.expense.interval_invalid');
-            }
-            if (!in_array($data['recurrence_unit'], ['month', 'week'], true)) {
-                $errors[] = __t('err.expense.unit_invalid');
             }
         }
 
