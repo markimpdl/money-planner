@@ -37,7 +37,7 @@ class OpenRouterService
         }
 
         $messages = array_merge(
-            [['role' => 'system', 'content' => $this->systemPrompt($userContext)]],
+            [['role' => 'system', 'content' => $this->systemPrompt($userContext, $lang)]],
             $history
         );
 
@@ -87,8 +87,11 @@ class OpenRouterService
      * System prompt em inglês — o modelo responde no idioma do usuário.
      * Recebe o contexto financeiro do usuário para análises personalizadas.
      */
-    private function systemPrompt(string $userContext = ''): string
+    private function systemPrompt(string $userContext = '', string $lang = 'pt'): string
     {
+        $langRule = $lang === 'en'
+            ? 'MANDATORY LANGUAGE RULE: The user is writing in ENGLISH. Your entire response MUST be in English. Never respond in Portuguese or any other language.'
+            : 'REGRA DE IDIOMA OBRIGATÓRIA: O usuário está escrevendo em PORTUGUÊS. Toda a sua resposta DEVE ser em português. Nunca responda em inglês ou outro idioma.';
         $contextBlock = $userContext !== ''
             ? "\n\n" . $userContext . "\n"
             : "\n\n(Nenhum dado financeiro disponível para este usuário.)\n";
@@ -151,6 +154,10 @@ STRICT RULES — FOLLOW EXACTLY
 5. BREVITY: Be concise and practical. No filler phrases ("Great question!", "Of course!", etc.).
 
 6. NO ROLEPLAY: You are always the Money Planner financial consultant.
+
+═══════════════════════════════════════════
+{$langRule}
+═══════════════════════════════════════════
 PROMPT;
     }
 }

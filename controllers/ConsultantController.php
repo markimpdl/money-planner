@@ -57,7 +57,7 @@ class ConsultantController
         $history   = $_SESSION['consultant_history'] ?? [];
         $history[] = ['role' => 'user', 'content' => $message];
 
-        $lang        = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
+        $lang        = $this->detectLanguage($message);
         $userId      = auth_id();
         $userContext = $userId ? (new ConsultantDataService($userId))->buildContext() : '';
         $reply       = (new OpenRouterService())->chat($history, $lang, $userContext);
@@ -198,6 +198,32 @@ class ConsultantController
         }
 
         return false;
+    }
+
+    /**
+     * Detecta o idioma da mensagem do usuário pela mensagem em si,
+     * independente do idioma da interface (session lang).
+     * Retorna 'pt' ou 'en'.
+     */
+    private function detectLanguage(string $msg): string
+    {
+        // Caracteres exclusivos do português
+        if (preg_match('/[ãõçáéíóúâêôàü]/u', $msg)) {
+            return 'pt';
+        }
+
+        // Palavras comuns em português que não existem em inglês
+        if (preg_match('/\b(você|voce|não|nao|sim|meu|minha|meus|minhas|como|qual|quais|tenho|quero|preciso|pode|para|isso|esse|essa|estou|saldo|despesa|receita|reserva|patrimônio|patrimonio|orçamento|orcamento)\b/iu', $msg)) {
+            return 'pt';
+        }
+
+        // Palavras comuns em inglês
+        if (preg_match('/\b(what|how|why|when|where|my|your|can|could|should|would|have|has|the|this|that|please|tell|show|give|help|analyze|analysis)\b/i', $msg)) {
+            return 'en';
+        }
+
+        // Fallback: idioma da sessão
+        return $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
     }
 
     private function refusalMessage(): string
