@@ -1,25 +1,34 @@
 <?php require ROOT_PATH . '/views/layouts/header.php'; ?>
 
 <?php
-function aed(float $v): string {
-    return number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">AED</span>';
-}
+$fmtCur = fn(float $v): string =>
+    number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">' . $displayCurrency . '</span>';
 ?>
 
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
   <div>
     <h4 class="mb-0 fw-bold"><i class="bi bi-speedometer2 me-2 text-primary"></i><?= __t('dashboard.title') ?></h4>
     <p class="text-muted mb-0 small"><?= date('d \d\e F \d\e Y') ?></p>
   </div>
-  <?php if ($rate): ?>
-    <span class="badge bg-light text-dark border small py-2 px-3">
-      <i class="bi bi-clock me-1"></i>
-      <?= __t('rates.date') ?> <?= date('d/m/Y', strtotime($rate['rate_date'])) ?>
-      <a href="<?= APP_URL ?>/rates.php?action=refresh" class="ms-2 text-decoration-none text-primary" title="<?= __t('btn.refresh') ?>">
-        <i class="bi bi-arrow-clockwise"></i>
-      </a>
-    </span>
-  <?php endif; ?>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="btn-group btn-group-sm" role="group" aria-label="<?= __t('display.currency') ?>">
+      <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
+        <a href="<?= APP_URL ?>/currency.php?currency=<?= $cur ?>&redirect=/dashboard.php"
+           class="btn <?= $displayCurrency === $cur ? 'btn-primary' : 'btn-outline-secondary' ?>">
+          <?= $cur ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
+    <?php if ($rate): ?>
+      <span class="badge bg-light text-dark border small py-2 px-3">
+        <i class="bi bi-clock me-1"></i>
+        <?= __t('rates.date') ?> <?= date('d/m/Y', strtotime($rate['rate_date'])) ?>
+        <a href="<?= APP_URL ?>/rates.php?action=refresh" class="ms-2 text-decoration-none text-primary" title="<?= __t('btn.refresh') ?>">
+          <i class="bi bi-arrow-clockwise"></i>
+        </a>
+      </span>
+    <?php endif; ?>
+  </div>
 </div>
 
 <!-- ================================================================
@@ -35,7 +44,7 @@ function aed(float $v): string {
         </div>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_income') ?></div>
-          <div class="fw-bold fs-5"><?= aed($month['income']) ?></div>
+          <div class="fw-bold fs-5"><?= $fmtCur($month['income']) ?></div>
         </div>
       </div>
     </div>
@@ -49,7 +58,7 @@ function aed(float $v): string {
         </div>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_expense') ?></div>
-          <div class="fw-bold fs-5"><?= aed($month['expense']) ?></div>
+          <div class="fw-bold fs-5"><?= $fmtCur($month['expense']) ?></div>
         </div>
       </div>
     </div>
@@ -64,7 +73,7 @@ function aed(float $v): string {
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_balance') ?></div>
           <div class="fw-bold fs-5 <?= $month['saldo'] >= 0 ? 'text-success' : 'text-danger' ?>">
-            <?= $month['saldo'] >= 0 ? '+' : '' ?><?= aed($month['saldo']) ?>
+            <?= $month['saldo'] >= 0 ? '+' : '' ?><?= $fmtCur($month['saldo']) ?>
           </div>
         </div>
       </div>
@@ -86,7 +95,7 @@ function aed(float $v): string {
         </div>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.reserves') ?></div>
-          <div class="fw-bold fs-5"><?= aed($reservesAed) ?></div>
+          <div class="fw-bold fs-5"><?= $fmtCur($reservesAed) ?></div>
         </div>
       </div>
     </div>
@@ -100,7 +109,7 @@ function aed(float $v): string {
         </div>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.btc') ?></div>
-          <div class="fw-bold fs-5"><?= aed($btcAed) ?></div>
+          <div class="fw-bold fs-5"><?= $fmtCur($btcAed) ?></div>
           <div class="text-muted small">
             <?= number_format($btcQty, 8) ?> BTC
             &nbsp;·&nbsp;
@@ -119,7 +128,7 @@ function aed(float $v): string {
         </div>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.assets') ?></div>
-          <div class="fw-bold fs-5"><?= aed($assetsAed) ?></div>
+          <div class="fw-bold fs-5"><?= $fmtCur($assetsAed) ?></div>
           <div class="text-muted small"><?= __t('dashboard.assets_hint') ?></div>
         </div>
       </div>
@@ -134,7 +143,7 @@ function aed(float $v): string {
         </div>
         <div>
           <div class="text-white-50 small text-uppercase fw-semibold mb-1"><?= __t('dashboard.total') ?></div>
-          <div class="fw-bold fs-5"><?= number_format($patrimonio, 2, ',', '.') ?> AED</div>
+          <div class="fw-bold fs-5"><?= number_format($patrimonio, 2, ',', '.') ?> <?= $displayCurrency ?></div>
           <div class="text-white-50 small"><?= __t('dashboard.total_hint') ?></div>
         </div>
       </div>
@@ -183,7 +192,7 @@ function aed(float $v): string {
               </div>
               <div class="d-flex justify-content-between">
                 <span class="small text-muted">
-                  <?= number_format($bs['actual_aed'], 0, ',', '.') ?> AED
+                  <?= number_format($bs['actual_aed'], 0, ',', '.') ?> <?= $displayCurrency ?>
                 </span>
                 <span class="small text-muted">
                   <?= number_format($bs['amount'], 0, ',', '.') ?> <?= $bs['currency'] ?>
@@ -328,7 +337,7 @@ function aed(float $v): string {
                 tooltip: {
                     callbacks: {
                         label: ctx => ctx.dataset.label + ': ' +
-                            new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2}).format(ctx.parsed.y) + ' AED',
+                            new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2}).format(ctx.parsed.y) + ' <?= $displayCurrency ?>',
                     }
                 }
             },
@@ -336,7 +345,7 @@ function aed(float $v): string {
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) + ' AED'
+                        callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) + ' <?= $displayCurrency ?>'
                     }
                 }
             }

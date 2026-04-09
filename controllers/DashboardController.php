@@ -56,6 +56,26 @@ class DashboardController
             ];
         }
 
+        // Display currency (session-based, default AED; values stay stored in AED)
+        $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
+
+        if ($displayCurrency !== 'AED') {
+            $exchSvc = new ExchangeRateService();
+            $cvt = fn(float $v): float => round($exchSvc->fromAed($v, $displayCurrency, $rate), 2);
+            $month['income']  = $cvt($month['income']);
+            $month['expense'] = $cvt($month['expense']);
+            $month['saldo']   = $cvt($month['saldo']);
+            $reservesAed      = $cvt($reservesAed);
+            $btcAed           = $cvt($btcAed);
+            $assetsAed        = $cvt($assetsAed);
+            $patrimonio       = $cvt($patrimonio);
+            foreach ($budgetSummary as &$bs) {
+                $bs['actual_aed'] = $cvt($bs['actual_aed']);
+                $bs['budget_aed'] = $cvt($bs['budget_aed']);
+            }
+            unset($bs);
+        }
+
         $activePage = 'dashboard';
         $pageTitle  = __t('dashboard.title');
         require ROOT_PATH . '/views/dashboard/index.php';
