@@ -12,6 +12,7 @@ return [
     'nav.people'      => 'People',
     'nav.incomes'     => 'Incomes',
     'nav.expenses'    => 'Expenses',
+    'nav.budgets'     => 'Budgets',
     'nav.reserves'    => 'Reserves',
     'nav.btc'         => 'BTC',
     'nav.assets'      => 'Assets',
@@ -231,6 +232,39 @@ return [
     'err.expense.end_required'     => 'End date is required for recurring expenses.',
     'err.expense.end_invalid'      => 'End date must be equal to or after the start date.',
     'err.expense.interval_invalid' => 'Repeat interval must be between 1 and 52.',
+
+    // =========================================================
+    // Budgets
+    // =========================================================
+    'budget.title'           => 'Budgets',
+    'budget.subtitle'        => 'Monthly variable expense planning by category',
+    'budget.new'             => 'New Budget',
+    'budget.edit'            => 'Edit Budget',
+    'budget.empty'           => 'No budgets registered.',
+    'budget.add_another'     => 'Add another category',
+    'budget.all_used'        => 'All categories already have a budget.',
+    'budget.col_category'    => 'Category',
+    'budget.col_amount'      => 'Monthly Budget',
+    'budget.col_actual'      => 'Spent this month (AED)',
+    'budget.col_usage'       => 'Usage',
+    'budget.category_label'  => 'Category',
+    'budget.category_fixed'  => 'cannot be changed',
+    'budget.amount_label'    => 'Planned monthly amount',
+    'budget.projection_note' => 'Budgets are used in projections as a baseline for variable categories with no recurring expense. They do not represent real expenses.',
+    'budget.form_hint'       => 'The budget substitutes the variable recurring expense in projections when no expense is registered for the category in a given month.',
+
+    'flash.budget.created'   => 'Budget registered.',
+    'flash.budget.updated'   => 'Budget updated.',
+    'flash.budget.deleted'   => 'Budget deleted.',
+    'flash.budget.not_found' => 'Budget not found.',
+
+    'err.budget.category_invalid' => 'Invalid category.',
+    'err.budget.category_exists'  => 'A budget for this category already exists.',
+    'err.budget.amount_invalid'   => 'Amount must be a positive number.',
+    'err.budget.currency_invalid' => 'Invalid currency.',
+
+    'dashboard.budget_title'  => 'Monthly Budget',
+    'dashboard.budget_manage' => 'Manage',
 
     // =========================================================
     // Reserves
