@@ -8,4 +8,4 @@
 // ── OpenRouter ───────────────────────────────────────────────
 // Obtenha sua chave em https://openrouter.ai/keys
 define('OPENROUTER_API_KEY', $_ENV['OPENROUTER_API_KEY'] ?? getenv('OPENROUTER_API_KEY') ?: '');
-define('OPENROUTER_MODEL',   $_ENV['OPENROUTER_MODEL']   ?? getenv('OPENROUTER_MODEL')   ?: 'meta-llama/llama-3.3-70b-instruct:free');
+define('OPENROUTER_MODEL',   $_ENV['OPENROUTER_MODEL']   ?? getenv('OPENROUTER_MODEL')   ?: 'openai/gpt-oss-120b:free');
