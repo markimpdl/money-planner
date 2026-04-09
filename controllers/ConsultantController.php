@@ -71,6 +71,58 @@ class ConsultantController
         $this->jsonResponse(['reply' => $reply, 'csrf' => csrf_token()]);
     }
 
+    /**
+     * GET action=debug — diagnóstico da integração (apenas usuário autenticado).
+     * Remover ou restringir após resolver problemas de produção.
+     */
+    public function debug(): void
+    {
+        $key    = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : '(constante não definida)';
+        $model  = defined('OPENROUTER_MODEL')   ? OPENROUTER_MODEL   : '(constante não definida)';
+        $keyOk  = strlen($key) > 10;
+
+        $result = [
+            'api_key_defined'  => $keyOk,
+            'api_key_preview'  => $keyOk ? substr($key, 0, 12) . '...' : $key,
+            'model'            => $model,
+            'curl_available'   => function_exists('curl_init'),
+        ];
+
+        // Faz chamada mínima à API para verificar conectividade
+        if ($keyOk && function_exists('curl_init')) {
+            $payload = json_encode([
+                'model'      => $model,
+                'messages'   => [
+                    ['role' => 'user', 'content' => 'Hi'],
+                ],
+                'max_tokens' => 5,
+            ]);
+
+            $ch = curl_init('https://openrouter.ai/api/v1/chat/completions');
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => $payload,
+                CURLOPT_TIMEOUT        => 15,
+                CURLOPT_HTTPHEADER     => [
+                    'Content-Type: application/json',
+                    'Authorization: Bearer ' . $key,
+                ],
+            ]);
+
+            $body     = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr  = curl_error($ch);
+            curl_close($ch);
+
+            $result['http_code']  = $httpCode;
+            $result['curl_error'] = $curlErr ?: null;
+            $result['response']   = $body ? json_decode($body, true) : null;
+        }
+
+        $this->jsonResponse($result);
+    }
+
     /** POST action=clear — limpa o histórico e redireciona */
     public function clear(): void
     {
