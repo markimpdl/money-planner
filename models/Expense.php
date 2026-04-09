@@ -20,16 +20,18 @@ class Expense
     public static function categories(): array
     {
         return [
-            'housing'   => 'expense.cat.housing',
-            'food'      => 'expense.cat.food',
-            'transport' => 'expense.cat.transport',
-            'health'    => 'expense.cat.health',
-            'education' => 'expense.cat.education',
-            'leisure'   => 'expense.cat.leisure',
-            'clothing'  => 'expense.cat.clothing',
-            'utilities' => 'expense.cat.utilities',
-            'insurance' => 'expense.cat.insurance',
-            'other'     => 'expense.cat.other',
+            'housing'        => 'expense.cat.housing',
+            'food'           => 'expense.cat.food',
+            'transport'      => 'expense.cat.transport',
+            'health'         => 'expense.cat.health',
+            'education'      => 'expense.cat.education',
+            'leisure'        => 'expense.cat.leisure',
+            'clothing'       => 'expense.cat.clothing',
+            'utilities'      => 'expense.cat.utilities',
+            'insurance'      => 'expense.cat.insurance',
+            'credit_card'    => 'expense.cat.credit_card',
+            'family_support' => 'expense.cat.family_support',
+            'other'          => 'expense.cat.other',
         ];
     }
 
