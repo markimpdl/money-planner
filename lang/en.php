@@ -372,6 +372,11 @@ return [
     'err.asset.currency_invalid'=> 'Invalid currency.',
 
     // =========================================================
+    // Display Currency
+    // =========================================================
+    'display.currency' => 'Display currency',
+
+    // =========================================================
     // Dashboard
     // =========================================================
     'dashboard.title'         => 'Dashboard',
@@ -402,8 +407,8 @@ return [
     // Projections
     // =========================================================
     'projection.title'          => 'Financial Projections',
-    'projection.subtitle'       => 'All in AED · Rate from :date',
-    'projection.subtitle_nodate'=> 'All in AED',
+    'projection.subtitle'       => 'Showing in :currency · Rate from :date',
+    'projection.subtitle_nodate'=> 'Showing in :currency',
     'projection.period'         => ':months months',
     'projection.total_income'   => 'Total Income',
     'projection.total_expense'  => 'Total Expenses',
@@ -422,10 +427,10 @@ return [
     'projection.col_assets'     => 'Assets',
     'projection.col_total'      => 'Grand Total',
     'projection.evolution'      => ':months months evolution',
-    'projection.table_title'    => 'Monthly breakdown (AED)',
-    'projection.values_aed'     => 'Values in AED',
-    'projection.chart_y1'       => 'Income / Expenses (AED)',
-    'projection.chart_y2'       => 'Accumulated / Net Worth (AED)',
+    'projection.table_title'    => 'Monthly breakdown',
+    'projection.values_in'      => 'Values in :currency',
+    'projection.chart_y1'       => 'Income / Expenses (:currency)',
+    'projection.chart_y2'       => 'Accumulated / Net Worth (:currency)',
     'projection.chart_income'   => 'Income',
     'projection.chart_expense'  => 'Expenses',
     'projection.chart_accum'    => 'Accumulated Balance',

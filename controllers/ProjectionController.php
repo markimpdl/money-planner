@@ -21,11 +21,34 @@ class ProjectionController
             $months = 12;
         }
 
-        $userId     = auth_id();
-        $rate       = $this->projService->getRate();
+        $userId = auth_id();
+        $rate   = $this->projService->getRate();
+
+        // Moeda de exibição escolhida pelo usuário (padrão AED)
+        $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
+
+        // Gera projeção em AED
         $projection = $this->projService->generate($userId, $months);
 
-        // Totais acumulados para os cards de resumo
+        // Conversão para moeda de exibição (apenas para view; dados originais intactos)
+        if ($displayCurrency !== 'AED') {
+            $exchSvc = new ExchangeRateService();
+            $cvt = fn(float $v): float => round($exchSvc->fromAed($v, $displayCurrency, $rate), 2);
+
+            foreach ($projection as &$row) {
+                $row['income']      = $cvt($row['income']);
+                $row['expense']     = $cvt($row['expense']);
+                $row['saldo']       = $cvt($row['saldo']);
+                $row['accumulated'] = $cvt($row['accumulated']);
+                $row['reserves']    = $cvt($row['reserves']);
+                $row['btc']         = $cvt($row['btc']);
+                $row['assets']      = $cvt($row['assets']);
+                $row['total']       = $cvt($row['total']);
+            }
+            unset($row);
+        }
+
+        // Totais acumulados para os cards de resumo (calculados após conversão)
         $totalIncome  = round(array_sum(array_column($projection, 'income')), 2);
         $totalExpense = round(array_sum(array_column($projection, 'expense')), 2);
         $totalSaldo   = round(array_sum(array_column($projection, 'saldo')), 2);

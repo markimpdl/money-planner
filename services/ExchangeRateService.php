@@ -18,6 +18,9 @@ class ExchangeRateService
     private const FALLBACK = [
         'usd_to_aed' => 3.6725,
         'brl_to_aed' => 0.6700,
+        'eur_to_aed' => 4.0300,
+        'gbp_to_aed' => 4.7400,
+        'inr_to_aed' => 0.0440,
         'btc_to_usd' => 0.0,
         'btc_to_aed' => 0.0,
     ];
@@ -66,13 +69,22 @@ class ExchangeRateService
 
         $usdToAed = (float)($rates['AED']  ?? self::FALLBACK['usd_to_aed']);
         $usdToBrl = (float)($rates['BRL']  ?? 1);
+        $usdToEur = (float)($rates['EUR']  ?? 0);
+        $usdToGbp = (float)($rates['GBP']  ?? 0);
+        $usdToInr = (float)($rates['INR']  ?? 0);
         $brlToAed = $usdToBrl > 0 ? round($usdToAed / $usdToBrl, 6) : self::FALLBACK['brl_to_aed'];
+        $eurToAed = $usdToEur > 0 ? round($usdToAed / $usdToEur, 6) : self::FALLBACK['eur_to_aed'];
+        $gbpToAed = $usdToGbp > 0 ? round($usdToAed / $usdToGbp, 6) : self::FALLBACK['gbp_to_aed'];
+        $inrToAed = $usdToInr > 0 ? round($usdToAed / $usdToInr, 6) : self::FALLBACK['inr_to_aed'];
         $btcToUsd = (float)($btc['usd']    ?? self::FALLBACK['btc_to_usd']);
         $btcToAed = (float)($btc['aed']    ?? ($btcToUsd * $usdToAed));
 
         $pairs = [
             ['USD', 'AED', $usdToAed],
             ['BRL', 'AED', $brlToAed],
+            ['EUR', 'AED', $eurToAed],
+            ['GBP', 'AED', $gbpToAed],
+            ['INR', 'AED', $inrToAed],
             ['BTC', 'USD', $btcToUsd],
             ['BTC', 'AED', $btcToAed],
         ];
@@ -152,6 +164,23 @@ class ExchangeRateService
             'BRL'   => $amount * (float)($rate['brl_to_aed'] ?? 0),
             default => $amount,
         };
+    }
+
+    /**
+     * Converte valor de AED para a moeda de exibição escolhida.
+     * Usado para exibição; não altera os dados originais.
+     */
+    public function fromAed(float $amount, string $currency, array $rate): float
+    {
+        $divisor = match ($currency) {
+            'USD'   => (float)($rate['usd_to_aed'] ?? self::FALLBACK['usd_to_aed']),
+            'BRL'   => (float)($rate['brl_to_aed'] ?? self::FALLBACK['brl_to_aed']),
+            'EUR'   => (float)($rate['eur_to_aed'] ?? self::FALLBACK['eur_to_aed']),
+            'GBP'   => (float)($rate['gbp_to_aed'] ?? self::FALLBACK['gbp_to_aed']),
+            'INR'   => (float)($rate['inr_to_aed'] ?? self::FALLBACK['inr_to_aed']),
+            default => 1.0,  // AED → AED ou fallback
+        };
+        return $divisor > 0 ? $amount / $divisor : $amount;
     }
 
     // ----------------------------------------------------------
