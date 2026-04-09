@@ -78,7 +78,7 @@
                 <?= __t('lbl.currency') ?> <span class="text-danger">*</span>
               </label>
               <select id="currency" name="currency" class="form-select" required>
-                <?php foreach (['AED', 'BRL', 'USD'] as $cur): ?>
+                <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
                   <option value="<?= $cur ?>"
                     <?= ($budget['currency'] ?? 'AED') === $cur ? 'selected' : '' ?>>
                     <?= $cur ?>
