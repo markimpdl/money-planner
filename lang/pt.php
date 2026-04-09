@@ -27,13 +27,13 @@ return [
     // Consultor Financeiro
     // =========================================================
     'consultant.title'              => 'Consultor Financeiro',
-    'consultant.subtitle'           => 'Tire dúvidas sobre como usar o Money Planner',
-    'consultant.welcome'            => 'Olá! Sou o consultor do Money Planner. Pergunte qualquer coisa sobre o sistema — como cadastrar receitas e despesas, como funcionam as projeções, como usar reservas, orçamentos, BTC e muito mais.',
+    'consultant.subtitle'           => 'Análises financeiras e dúvidas sobre o Money Planner',
+    'consultant.welcome'            => 'Olá! Sou seu consultor financeiro. Tenho acesso aos seus dados e posso analisar seu orçamento, responder dúvidas sobre finanças e ajudar com o Money Planner. Como posso ajudar?',
     'consultant.placeholder'        => 'Digite sua dúvida...',
     'consultant.send'               => 'Enviar',
     'consultant.clear'              => 'Nova conversa',
-    'consultant.scope_hint'         => 'O consultor responde apenas dúvidas sobre o Money Planner.',
-    'consultant.off_topic'          => 'Só posso responder dúvidas sobre o Money Planner.',
+    'consultant.scope_hint'         => 'O consultor responde sobre finanças, seus dados e o Money Planner.',
+    'consultant.off_topic'          => 'Só posso responder sobre finanças e o Money Planner.',
     'consultant.api_error'          => 'Não foi possível obter uma resposta agora. Tente novamente.',
     'consultant.api_not_configured' => 'O consultor ainda não está configurado. Contate o administrador.',
     'consultant.network_error'      => 'Erro de conexão. Tente novamente.',
