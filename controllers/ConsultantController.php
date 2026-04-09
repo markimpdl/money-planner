@@ -77,48 +77,78 @@ class ConsultantController
      */
     public function debug(): void
     {
-        $key    = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : '(constante não definida)';
-        $model  = defined('OPENROUTER_MODEL')   ? OPENROUTER_MODEL   : '(constante não definida)';
-        $keyOk  = strlen($key) > 10;
+        $key   = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : '';
+        $keyOk = strlen($key) > 10;
 
         $result = [
-            'api_key_defined'  => $keyOk,
-            'api_key_preview'  => $keyOk ? substr($key, 0, 12) . '...' : $key,
-            'model'            => $model,
-            'curl_available'   => function_exists('curl_init'),
+            'api_key_defined' => $keyOk,
+            'api_key_preview' => $keyOk ? substr($key, 0, 12) . '...' : '(vazio)',
+            'model_configured'=> defined('OPENROUTER_MODEL') ? OPENROUTER_MODEL : '(não definido)',
+            'curl_available'  => function_exists('curl_init'),
+            'free_models'     => [],
+            'chat_test'       => null,
         ];
 
-        // Faz chamada mínima à API para verificar conectividade
-        if ($keyOk && function_exists('curl_init')) {
-            $payload = json_encode([
-                'model'      => $model,
-                'messages'   => [
-                    ['role' => 'user', 'content' => 'Hi'],
-                ],
-                'max_tokens' => 5,
-            ]);
-
-            $ch = curl_init('https://openrouter.ai/api/v1/chat/completions');
-            curl_setopt_array($ch, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_POST           => true,
-                CURLOPT_POSTFIELDS     => $payload,
-                CURLOPT_TIMEOUT        => 15,
-                CURLOPT_HTTPHEADER     => [
-                    'Content-Type: application/json',
-                    'Authorization: Bearer ' . $key,
-                ],
-            ]);
-
-            $body     = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $curlErr  = curl_error($ch);
-            curl_close($ch);
-
-            $result['http_code']  = $httpCode;
-            $result['curl_error'] = $curlErr ?: null;
-            $result['response']   = $body ? json_decode($body, true) : null;
+        if (!$keyOk || !function_exists('curl_init')) {
+            $this->jsonResponse($result);
         }
+
+        // ── 1. Lista modelos gratuitos disponíveis ────────────
+        $ch = curl_init('https://openrouter.ai/api/v1/models');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $key],
+        ]);
+        $body = curl_exec($ch);
+        curl_close($ch);
+
+        if ($body) {
+            $models = json_decode($body, true)['data'] ?? [];
+            $free   = [];
+            foreach ($models as $m) {
+                $id = $m['id'] ?? '';
+                // Modelos gratuitos: têm ":free" no id OU pricing zero
+                $pricingFree = isset($m['pricing']['prompt']) && (float)$m['pricing']['prompt'] === 0.0;
+                if (str_ends_with($id, ':free') || $pricingFree) {
+                    $free[] = $id;
+                }
+            }
+            sort($free);
+            $result['free_models'] = $free;
+        }
+
+        // ── 2. Testa o modelo configurado ────────────────────
+        $model   = defined('OPENROUTER_MODEL') ? OPENROUTER_MODEL : '';
+        $payload = json_encode([
+            'model'      => $model,
+            'messages'   => [['role' => 'user', 'content' => 'Hi']],
+            'max_tokens' => 5,
+        ]);
+
+        $ch = curl_init('https://openrouter.ai/api/v1/chat/completions');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_HTTPHEADER     => [
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . $key,
+            ],
+        ]);
+        $body     = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr  = curl_error($ch);
+        curl_close($ch);
+
+        $result['chat_test'] = [
+            'model'      => $model,
+            'http_code'  => $httpCode,
+            'curl_error' => $curlErr ?: null,
+            'ok'         => $httpCode === 200,
+            'error'      => $httpCode !== 200 ? (json_decode($body, true)['error']['message'] ?? $body) : null,
+        ];
 
         $this->jsonResponse($result);
     }
