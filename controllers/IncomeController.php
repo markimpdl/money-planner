@@ -19,8 +19,9 @@ class IncomeController
 
     public function index(): void
     {
-        $userId     = auth_id();
-        $incomes    = $this->model->manual($userId);
+        $userId    = auth_id();
+        $showAuto  = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
+        $incomes   = $showAuto ? $this->model->all($userId) : $this->model->manual($userId);
         $activePage = 'incomes';
         $pageTitle  = __t('income.title');
         require ROOT_PATH . '/views/incomes/index.php';
@@ -125,7 +126,7 @@ class IncomeController
             $errors[] = __t('err.income.amount_invalid');
         }
 
-        if (!in_array($data['currency'], ['AED', 'BRL', 'USD'], true)) {
+        if (!in_array($data['currency'], ['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'], true)) {
             $errors[] = __t('err.income.currency_invalid');
         }
 

@@ -144,7 +144,62 @@ function aed(float $v): string {
 </div>
 
 <!-- ================================================================
-     LINHA 3 — Cotações + Gráfico do mês
+     LINHA 3 — Budget do Mês (só exibe se houver orçamentos)
+     ================================================================ -->
+<?php if (!empty($budgetSummary)): ?>
+<div class="row g-3 mb-3">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clipboard-data me-2 text-primary"></i><?= __t('dashboard.budget_title') ?></span>
+        <a href="<?= APP_URL ?>/budgets.php" class="btn btn-sm btn-outline-secondary">
+          <?= __t('dashboard.budget_manage') ?>
+        </a>
+      </div>
+      <div class="card-body pb-2">
+        <div class="row g-3">
+          <?php foreach ($budgetSummary as $bs): ?>
+            <?php
+              $barColor = $bs['pct'] >= 100 ? 'bg-danger'
+                        : ($bs['pct'] >= 80  ? 'bg-warning'
+                        : 'bg-success');
+            ?>
+            <div class="col-sm-6 col-xl-4">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-semibold text-muted text-uppercase">
+                  <?= __t($categories[$bs['category']] ?? $bs['category']) ?>
+                </span>
+                <span class="small <?= $bs['pct'] >= 100 ? 'text-danger fw-bold' : 'text-muted' ?>">
+                  <?= $bs['pct'] ?>%
+                </span>
+              </div>
+              <div class="progress mb-1" style="height:6px">
+                <div class="progress-bar <?= $barColor ?>"
+                     role="progressbar"
+                     style="width:<?= $bs['pct'] ?>%"
+                     aria-valuenow="<?= $bs['pct'] ?>"
+                     aria-valuemin="0" aria-valuemax="100">
+                </div>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="small text-muted">
+                  <?= number_format($bs['actual_aed'], 0, ',', '.') ?> AED
+                </span>
+                <span class="small text-muted">
+                  <?= number_format($bs['amount'], 0, ',', '.') ?> <?= $bs['currency'] ?>
+                </span>
+              </div>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
+<!-- ================================================================
+     LINHA 4 — Cotações + Gráfico do mês
      ================================================================ -->
 <div class="row g-3 mb-3">
 
@@ -172,6 +227,18 @@ function aed(float $v): string {
               <tr>
                 <td class="ps-3 text-muted">🇧🇷 BRL → AED</td>
                 <td class="fw-bold"><?= number_format((float)$rate['brl_to_aed'], 4) ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">🇮🇳 INR → AED</td>
+                <td class="fw-bold"><?= number_format((float)($rate['inr_to_aed'] ?? 0), 4) ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">🇪🇺 EUR → AED</td>
+                <td class="fw-bold"><?= number_format((float)($rate['eur_to_aed'] ?? 0), 4) ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">🇬🇧 GBP → AED</td>
+                <td class="fw-bold"><?= number_format((float)($rate['gbp_to_aed'] ?? 0), 4) ?></td>
               </tr>
               <tr>
                 <td class="ps-3 text-muted">₿ BTC → USD</td>

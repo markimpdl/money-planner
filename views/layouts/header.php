@@ -55,6 +55,12 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       </a>
     </li>
     <li class="nav-item">
+      <a href="<?= APP_URL ?>/budgets.php"
+         class="nav-link <?= ($activePage ?? '') === 'budgets' ? 'active' : '' ?>">
+        <i class="bi bi-clipboard-data"></i> <?= __t('nav.budgets') ?>
+      </a>
+    </li>
+    <li class="nav-item">
       <a href="<?= APP_URL ?>/reserves.php"
          class="nav-link <?= ($activePage ?? '') === 'reserves' ? 'active' : '' ?>">
         <i class="bi bi-piggy-bank"></i> <?= __t('nav.reserves') ?>

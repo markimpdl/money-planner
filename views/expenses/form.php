@@ -73,6 +73,31 @@
             </select>
           </div>
 
+          <!-- Natureza da despesa: Fixed / Variable -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              <?= __t('expense.nature_label') ?> <span class="text-danger">*</span>
+            </label>
+            <div class="d-flex gap-4">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="expense_nature"
+                       id="natureFixed" value="fixed"
+                       <?= ($expense['expense_nature'] ?? 'variable') === 'fixed' ? 'checked' : '' ?>>
+                <label class="form-check-label" for="natureFixed">
+                  <i class="bi bi-lock text-primary me-1"></i> <?= __t('expense.nature_fixed') ?>
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="expense_nature"
+                       id="natureVariable" value="variable"
+                       <?= ($expense['expense_nature'] ?? 'variable') === 'variable' ? 'checked' : '' ?>>
+                <label class="form-check-label" for="natureVariable">
+                  <i class="bi bi-arrows-collapse-vertical text-info me-1"></i> <?= __t('expense.nature_variable') ?>
+                </label>
+              </div>
+            </div>
+          </div>
+
           <!-- Tipo de lançamento -->
           <div class="mb-3">
             <label class="form-label fw-semibold">
@@ -98,6 +123,27 @@
             </div>
           </div>
 
+          <!-- Opções de recorrência (visível apenas quando recurring) -->
+          <div id="recurringOptionsWrapper" class="mb-3 ps-1" style="display:none">
+            <label class="form-label fw-semibold">
+              <?= __t('expense.recurrence_label') ?> <span class="text-danger">*</span>
+            </label>
+            <div class="d-flex align-items-center gap-2" style="max-width:300px">
+              <input type="number" id="recurrence_interval" name="recurrence_interval"
+                     class="form-control" style="width:90px"
+                     min="1" max="52"
+                     value="<?= (int)($expense['recurrence_interval'] ?? 1) ?: 1 ?>">
+              <select id="recurrence_unit" name="recurrence_unit" class="form-select">
+                <option value="month" <?= ($expense['recurrence_unit'] ?? 'month') === 'month' ? 'selected' : '' ?>>
+                  <?= __t('expense.recurrence_months') ?>
+                </option>
+                <option value="week" <?= ($expense['recurrence_unit'] ?? '') === 'week' ? 'selected' : '' ?>>
+                  <?= __t('expense.recurrence_weeks') ?>
+                </option>
+              </select>
+            </div>
+          </div>
+
           <!-- Valor e Moeda -->
           <div class="row g-3 mb-3">
             <div class="col-sm-7">
@@ -113,7 +159,7 @@
                 <?= __t('lbl.currency') ?> <span class="text-danger">*</span>
               </label>
               <select id="currency" name="currency" class="form-select" required>
-                <?php foreach (['AED', 'BRL', 'USD'] as $cur): ?>
+                <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
                   <option value="<?= $cur ?>"
                     <?= ($expense['currency'] ?? 'AED') === $cur ? 'selected' : '' ?>>
                     <?= $cur ?>
@@ -160,16 +206,27 @@
 
 <script>
 (function () {
-    const radios   = document.querySelectorAll('input[name="entry_type"]');
-    const wrapper  = document.getElementById('endDateWrapper');
-    const endInput = document.getElementById('end_date');
+    const radios          = document.querySelectorAll('input[name="entry_type"]');
+    const endDateWrapper  = document.getElementById('endDateWrapper');
+    const endInput        = document.getElementById('end_date');
+    const recurringOpts   = document.getElementById('recurringOptionsWrapper');
+    const intervalInput   = document.getElementById('recurrence_interval');
+    const unitSelect      = document.getElementById('recurrence_unit');
 
     function toggle() {
-        const rec = document.getElementById('typeRecurring').checked;
-        wrapper.style.display = rec ? '' : 'none';
-        endInput.required     = rec;
-        if (!rec) endInput.value = '';
+        const isRecurring = document.getElementById('typeRecurring').checked;
+
+        endDateWrapper.style.display  = isRecurring ? '' : 'none';
+        endInput.required             = isRecurring;
+        recurringOpts.style.display   = isRecurring ? '' : 'none';
+        intervalInput.required        = isRecurring;
+        unitSelect.required           = isRecurring;
+
+        if (!isRecurring) {
+            endInput.value = '';
+        }
     }
+
     radios.forEach(r => r.addEventListener('change', toggle));
     toggle();
 })();

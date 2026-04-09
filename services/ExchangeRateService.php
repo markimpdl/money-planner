@@ -3,7 +3,8 @@
 // Money Planner v2 — ExchangeRateService
 // Schema v2: exchange_rates com pares (base_currency, target_currency, rate, rate_date)
 // Interface pública mantém compatibilidade: retorna array com
-//   [usd_to_aed, brl_to_aed, btc_to_usd, btc_to_aed, rate_date]
+//   [usd_to_aed, brl_to_aed, inr_to_aed, eur_to_aed, gbp_to_aed,
+//    btc_to_usd, btc_to_aed, rate_date]
 // =============================================================
 
 class ExchangeRateService
@@ -18,6 +19,9 @@ class ExchangeRateService
     private const FALLBACK = [
         'usd_to_aed' => 3.6725,
         'brl_to_aed' => 0.6700,
+        'inr_to_aed' => 0.0440,
+        'eur_to_aed' => 3.9700,
+        'gbp_to_aed' => 4.6500,
         'btc_to_usd' => 0.0,
         'btc_to_aed' => 0.0,
     ];
@@ -66,13 +70,22 @@ class ExchangeRateService
 
         $usdToAed = (float)($rates['AED']  ?? self::FALLBACK['usd_to_aed']);
         $usdToBrl = (float)($rates['BRL']  ?? 1);
+        $usdToInr = (float)($rates['INR']  ?? 1);
+        $usdToEur = (float)($rates['EUR']  ?? 1);
+        $usdToGbp = (float)($rates['GBP']  ?? 1);
         $brlToAed = $usdToBrl > 0 ? round($usdToAed / $usdToBrl, 6) : self::FALLBACK['brl_to_aed'];
+        $inrToAed = $usdToInr > 0 ? round($usdToAed / $usdToInr, 6) : self::FALLBACK['inr_to_aed'];
+        $eurToAed = $usdToEur > 0 ? round($usdToAed / $usdToEur, 6) : self::FALLBACK['eur_to_aed'];
+        $gbpToAed = $usdToGbp > 0 ? round($usdToAed / $usdToGbp, 6) : self::FALLBACK['gbp_to_aed'];
         $btcToUsd = (float)($btc['usd']    ?? self::FALLBACK['btc_to_usd']);
         $btcToAed = (float)($btc['aed']    ?? ($btcToUsd * $usdToAed));
 
         $pairs = [
             ['USD', 'AED', $usdToAed],
             ['BRL', 'AED', $brlToAed],
+            ['INR', 'AED', $inrToAed],
+            ['EUR', 'AED', $eurToAed],
+            ['GBP', 'AED', $gbpToAed],
             ['BTC', 'USD', $btcToUsd],
             ['BTC', 'AED', $btcToAed],
         ];
@@ -150,6 +163,9 @@ class ExchangeRateService
             'AED'   => $amount,
             'USD'   => $amount * (float)($rate['usd_to_aed'] ?? 0),
             'BRL'   => $amount * (float)($rate['brl_to_aed'] ?? 0),
+            'INR'   => $amount * (float)($rate['inr_to_aed'] ?? 0),
+            'EUR'   => $amount * (float)($rate['eur_to_aed'] ?? 0),
+            'GBP'   => $amount * (float)($rate['gbp_to_aed'] ?? 0),
             default => $amount,
         };
     }
