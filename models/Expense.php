@@ -100,8 +100,9 @@ class Expense
         $stmt = $this->pdo->prepare(
             'INSERT INTO expenses
                 (user_id, person_id, description, amount, currency, category,
-                 entry_type, start_date, end_date, auto_generated, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())'
+                 entry_type, expense_nature, recurrence_interval, recurrence_unit,
+                 start_date, end_date, auto_generated, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())'
         );
         $stmt->execute([
             $userId,
@@ -111,6 +112,9 @@ class Expense
             $data['currency'],
             $data['category'],
             $data['entry_type'],
+            $data['expense_nature'],
+            $data['recurrence_interval'],
+            $data['recurrence_unit'],
             $data['start_date'],
             $data['end_date'] ?: null,
         ]);
@@ -121,15 +125,18 @@ class Expense
     {
         $stmt = $this->pdo->prepare(
             'UPDATE expenses
-             SET person_id   = ?,
-                 description = ?,
-                 amount      = ?,
-                 currency    = ?,
-                 category    = ?,
-                 entry_type  = ?,
-                 start_date  = ?,
-                 end_date    = ?,
-                 updated_at  = NOW()
+             SET person_id            = ?,
+                 description          = ?,
+                 amount               = ?,
+                 currency             = ?,
+                 category             = ?,
+                 entry_type           = ?,
+                 expense_nature       = ?,
+                 recurrence_interval  = ?,
+                 recurrence_unit      = ?,
+                 start_date           = ?,
+                 end_date             = ?,
+                 updated_at           = NOW()
              WHERE id = ? AND user_id = ? AND auto_generated = 0'
         );
         return $stmt->execute([
@@ -139,6 +146,9 @@ class Expense
             $data['currency'],
             $data['category'],
             $data['entry_type'],
+            $data['expense_nature'],
+            $data['recurrence_interval'],
+            $data['recurrence_unit'],
             $data['start_date'],
             $data['end_date'] ?: null,
             $id,
