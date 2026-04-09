@@ -456,9 +456,11 @@ return [
     // =========================================================
     // Projeções
     // =========================================================
+    'display.currency'           => 'Moeda de Exibição',
+
     'projection.title'          => 'Projeções Financeiras',
-    'projection.subtitle'       => 'Tudo em AED · Cotação de :date',
-    'projection.subtitle_nodate'=> 'Tudo em AED',
+    'projection.subtitle'       => 'Tudo em :currency · Cotação de :date',
+    'projection.subtitle_nodate'=> 'Tudo em :currency',
     'projection.period'         => ':months meses',
     'projection.total_income'   => 'Total Receitas',
     'projection.total_expense'  => 'Total Despesas',
@@ -477,12 +479,13 @@ return [
     'projection.col_assets'     => 'Patrimônio',
     'projection.col_total'      => 'Total Geral',
     'projection.evolution'      => 'Evolução :months meses',
-    'projection.table_title'    => 'Fluxo Mensal (AED)',
+    'projection.table_title'    => 'Fluxo Mensal (:currency)',
     'projection.wealth_title'   => 'Patrimônio Atual',
     'projection.wealth_note'    => 'Saldos atuais em AED. Variam conforme reservas, cotações e ativos são atualizados.',
     'projection.values_aed'     => 'Valores em AED',
-    'projection.chart_y1'       => 'Receitas / Despesas (AED)',
-    'projection.chart_y2'       => 'Acumulado / Patrimônio (AED)',
+    'projection.values_in'      => 'Valores em :currency',
+    'projection.chart_y1'       => 'Receitas / Despesas (:currency)',
+    'projection.chart_y2'       => 'Acumulado / Patrimônio (:currency)',
     'projection.chart_income'   => 'Receitas',
     'projection.chart_expense'  => 'Despesas',
     'projection.chart_accum'    => 'Saldo Acumulado',

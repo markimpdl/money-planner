@@ -170,6 +170,22 @@ class ExchangeRateService
         };
     }
 
+    /**
+     * Converte valor de AED para qualquer moeda suportada (display only).
+     */
+    public function fromAed(float $amount, string $currency, array $rate): float
+    {
+        $divisor = match ($currency) {
+            'USD'   => (float)($rate['usd_to_aed'] ?? self::FALLBACK['usd_to_aed']),
+            'BRL'   => (float)($rate['brl_to_aed'] ?? self::FALLBACK['brl_to_aed']),
+            'EUR'   => (float)($rate['eur_to_aed'] ?? self::FALLBACK['eur_to_aed']),
+            'GBP'   => (float)($rate['gbp_to_aed'] ?? self::FALLBACK['gbp_to_aed']),
+            'INR'   => (float)($rate['inr_to_aed'] ?? self::FALLBACK['inr_to_aed']),
+            default => 1.0,
+        };
+        return $divisor > 0 ? $amount / $divisor : $amount;
+    }
+
     // ----------------------------------------------------------
     // Helpers privados
     // ----------------------------------------------------------

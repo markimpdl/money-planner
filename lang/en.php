@@ -456,9 +456,11 @@ return [
     // =========================================================
     // Projections
     // =========================================================
+    'display.currency'           => 'Display Currency',
+
     'projection.title'          => 'Financial Projections',
-    'projection.subtitle'       => 'All in AED · Rate from :date',
-    'projection.subtitle_nodate'=> 'All in AED',
+    'projection.subtitle'       => 'All in :currency · Rate from :date',
+    'projection.subtitle_nodate'=> 'All in :currency',
     'projection.period'         => ':months months',
     'projection.total_income'   => 'Total Income',
     'projection.total_expense'  => 'Total Expenses',
@@ -477,12 +479,13 @@ return [
     'projection.col_assets'     => 'Assets',
     'projection.col_total'      => 'Grand Total',
     'projection.evolution'      => ':months months evolution',
-    'projection.table_title'    => 'Monthly Cash Flow (AED)',
+    'projection.table_title'    => 'Monthly Cash Flow (:currency)',
     'projection.wealth_title'   => 'Current Wealth',
     'projection.wealth_note'    => 'Current balances in AED. They vary as reserves, rates and assets are updated.',
     'projection.values_aed'     => 'Values in AED',
-    'projection.chart_y1'       => 'Income / Expenses (AED)',
-    'projection.chart_y2'       => 'Accumulated / Net Worth (AED)',
+    'projection.values_in'      => 'Values in :currency',
+    'projection.chart_y1'       => 'Income / Expenses (:currency)',
+    'projection.chart_y2'       => 'Accumulated / Net Worth (:currency)',
     'projection.chart_income'   => 'Income',
     'projection.chart_expense'  => 'Expenses',
     'projection.chart_accum'    => 'Accumulated Balance',

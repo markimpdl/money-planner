@@ -33,6 +33,31 @@ class ProjectionController
         $lastRow         = end($projection);
         $patrimonioFinal = $lastRow ? $lastRow['total'] : 0.0;
 
+        // Display currency (session-based, default AED; values stay stored in AED)
+        $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
+
+        if ($displayCurrency !== 'AED') {
+            $exchSvc = new ExchangeRateService();
+            $cvt = fn(float $v): float => round($exchSvc->fromAed($v, $displayCurrency, $rate), 2);
+            foreach ($projection as &$row) {
+                $row['income']      = $cvt($row['income']);
+                $row['expense']     = $cvt($row['expense']);
+                $row['saldo']       = $cvt($row['saldo']);
+                $row['accumulated'] = $cvt($row['accumulated']);
+                $row['reserves']    = $cvt($row['reserves']);
+                $row['btc']         = $cvt($row['btc']);
+                $row['assets']      = $cvt($row['assets']);
+                $row['total']       = $cvt($row['total']);
+            }
+            unset($row);
+            // Recalculate totals and summary after conversion
+            $totalIncome     = round(array_sum(array_column($projection, 'income')), 2);
+            $totalExpense    = round(array_sum(array_column($projection, 'expense')), 2);
+            $totalSaldo      = round(array_sum(array_column($projection, 'saldo')), 2);
+            $lastRow         = end($projection);
+            $patrimonioFinal = $lastRow ? $lastRow['total'] : 0.0;
+        }
+
         // Dados serializados para Chart.js
         $chartLabels      = json_encode(array_column($projection, 'label'));
         $chartIncomes     = json_encode(array_column($projection, 'income'));

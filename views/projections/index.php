@@ -1,8 +1,8 @@
 <?php require ROOT_PATH . '/views/layouts/header.php'; ?>
 
 <?php
-function fmt(float $v): string    { return number_format($v, 2, ',', '.'); }
-function fmtAed(float $v): string { return number_format($v, 2, ',', '.') . ' AED'; }
+function fmt(float $v): string { return number_format($v, 2, ',', '.'); }
+$fmtCur     = fn(float $v): string => number_format($v, 2, ',', '.') . ' ' . $displayCurrency;
 $saldoClass = fn(float $v) => $v >= 0 ? 'text-success' : 'text-danger';
 $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
 
@@ -17,17 +17,27 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
     <h4 class="mb-0 fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary"></i><?= __t('projection.title') ?></h4>
     <p class="text-muted mb-0 small">
       <?= $rate
-          ? __t('projection.subtitle', ['date' => date('d/m/Y', strtotime($rate['rate_date']))])
-          : __t('projection.subtitle_nodate') ?>
+          ? __t('projection.subtitle', ['currency' => $displayCurrency, 'date' => date('d/m/Y', strtotime($rate['rate_date']))])
+          : __t('projection.subtitle_nodate', ['currency' => $displayCurrency]) ?>
     </p>
   </div>
-  <div class="btn-group" role="group">
-    <?php foreach ([12, 24, 36] as $p): ?>
-      <a href="<?= APP_URL ?>/projections.php?months=<?= $p ?>"
-         class="btn <?= $months === $p ? 'btn-primary' : 'btn-outline-primary' ?>">
-        <?= __t('projection.period', ['months' => $p]) ?>
-      </a>
-    <?php endforeach; ?>
+  <div class="d-flex flex-wrap gap-2">
+    <div class="btn-group btn-group-sm" role="group" aria-label="<?= __t('display.currency') ?>">
+      <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
+        <a href="<?= APP_URL ?>/currency.php?currency=<?= $cur ?>&redirect=/projections.php<?= $months !== 12 ? '?months=' . $months : '' ?>"
+           class="btn <?= $displayCurrency === $cur ? 'btn-primary' : 'btn-outline-secondary' ?>">
+          <?= $cur ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <?php foreach ([12, 24, 36] as $p): ?>
+        <a href="<?= APP_URL ?>/projections.php?months=<?= $p ?>"
+           class="btn <?= $months === $p ? 'btn-primary' : 'btn-outline-primary' ?>">
+          <?= __t('projection.period', ['months' => $p]) ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
   </div>
 </div>
 
@@ -42,7 +52,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
         <div class="text-muted small text-uppercase fw-semibold mb-2">
           <i class="bi bi-arrow-up-circle-fill text-success me-1"></i><?= __t('projection.total_income') ?>
         </div>
-        <div class="fw-bold fs-5"><?= fmtAed($totalIncome) ?></div>
+        <div class="fw-bold fs-5"><?= $fmtCur($totalIncome) ?></div>
         <div class="text-muted small"><?= __t('projection.in_months', ['months' => $months]) ?></div>
       </div>
     </div>
@@ -54,7 +64,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
         <div class="text-muted small text-uppercase fw-semibold mb-2">
           <i class="bi bi-arrow-down-circle-fill text-danger me-1"></i><?= __t('projection.total_expense') ?>
         </div>
-        <div class="fw-bold fs-5"><?= fmtAed($totalExpense) ?></div>
+        <div class="fw-bold fs-5"><?= $fmtCur($totalExpense) ?></div>
         <div class="text-muted small"><?= __t('projection.in_months', ['months' => $months]) ?></div>
       </div>
     </div>
@@ -67,7 +77,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
           <i class="bi bi-wallet2 me-1"></i><?= __t('projection.total_balance') ?>
         </div>
         <div class="fw-bold fs-5 <?= ($saldoClass)($totalSaldo) ?>">
-          <?= ($saldoSign)($totalSaldo) . fmtAed($totalSaldo) ?>
+          <?= ($saldoSign)($totalSaldo) . $fmtCur($totalSaldo) ?>
         </div>
         <div class="text-muted small"><?= __t('projection.at_end', ['months' => $months]) ?></div>
       </div>
@@ -80,7 +90,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
         <div class="text-white-50 small text-uppercase fw-semibold mb-2">
           <i class="bi bi-bank2 me-1"></i><?= __t('projection.final_patrimony') ?>
         </div>
-        <div class="fw-bold fs-5"><?= fmt($patrimonioFinal) ?> AED</div>
+        <div class="fw-bold fs-5"><?= fmt($patrimonioFinal) ?> <?= $displayCurrency ?></div>
         <div class="text-white-50 small"><?= __t('projection.final_hint') ?></div>
       </div>
     </div>
@@ -94,7 +104,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
     <span><i class="bi bi-bar-chart-line me-2"></i><?= __t('projection.evolution', ['months' => $months]) ?></span>
-    <span class="text-muted small"><?= __t('projection.values_aed') ?></span>
+    <span class="text-muted small"><?= __t('projection.values_in', ['currency' => $displayCurrency]) ?></span>
   </div>
   <div class="card-body">
     <canvas id="projectionChart" style="max-height:380px;"></canvas>
@@ -106,7 +116,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
      ================================================================ -->
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-header bg-transparent fw-semibold">
-    <i class="bi bi-table me-2"></i><?= __t('projection.table_title') ?>
+    <i class="bi bi-table me-2"></i><?= __t('projection.table_title', ['currency' => $displayCurrency]) ?>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">
@@ -168,7 +178,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
             </div>
             <div>
               <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.reserves') ?></div>
-              <div class="fw-bold fs-6"><?= fmtAed($wReserves) ?></div>
+              <div class="fw-bold fs-6"><?= $fmtCur($wReserves) ?></div>
             </div>
           </div>
         </div>
@@ -182,7 +192,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
             </div>
             <div>
               <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.btc') ?></div>
-              <div class="fw-bold fs-6"><?= fmtAed($wBtc) ?></div>
+              <div class="fw-bold fs-6"><?= $fmtCur($wBtc) ?></div>
             </div>
           </div>
         </div>
@@ -196,7 +206,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
             </div>
             <div>
               <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.assets') ?></div>
-              <div class="fw-bold fs-6"><?= fmtAed($wAssets) ?></div>
+              <div class="fw-bold fs-6"><?= $fmtCur($wAssets) ?></div>
             </div>
           </div>
         </div>
@@ -215,7 +225,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
     const accumulated = <?= $chartAccumulated ?>;
     const totals      = <?= $chartTotal ?>;
 
-    const fmtAed = v => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(v) + ' AED';
+    const fmtAed = v => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(v) + ' <?= $displayCurrency ?>';
 
     new Chart(document.getElementById('projectionChart'), {
         data: {
@@ -277,7 +287,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
             plugins: {
                 legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
                 tooltip: {
-                    callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmtAed(ctx.parsed.y) }
+                    callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + $fmtCur(ctx.parsed.y) }
                 }
             },
             scales: {
