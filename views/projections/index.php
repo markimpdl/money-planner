@@ -5,6 +5,11 @@ function fmt(float $v): string    { return number_format($v, 2, ',', '.'); }
 function fmtAed(float $v): string { return number_format($v, 2, ',', '.') . ' AED'; }
 $saldoClass = fn(float $v) => $v >= 0 ? 'text-success' : 'text-danger';
 $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
+
+// Componentes do patrimônio (mesmos em todas as linhas — saldos atuais)
+$wReserves = $lastRow ? $lastRow['reserves'] : 0.0;
+$wBtc      = $lastRow ? $lastRow['btc']      : 0.0;
+$wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
 ?>
 
 <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -26,7 +31,9 @@ $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
   </div>
 </div>
 
-<!-- Cards de resumo -->
+<!-- ================================================================
+     Cards de resumo do fluxo
+     ================================================================ -->
 <div class="row g-3 mb-4">
 
   <div class="col-sm-6 col-xl-3">
@@ -81,7 +88,9 @@ $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
 
 </div>
 
-<!-- Gráfico combinado -->
+<!-- ================================================================
+     Gráfico do fluxo mensal
+     ================================================================ -->
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
     <span><i class="bi bi-bar-chart-line me-2"></i><?= __t('projection.evolution', ['months' => $months]) ?></span>
@@ -92,8 +101,10 @@ $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
   </div>
 </div>
 
-<!-- Tabela detalhada -->
-<div class="card border-0 shadow-sm">
+<!-- ================================================================
+     Tabela mensal — apenas fluxo de caixa
+     ================================================================ -->
+<div class="card border-0 shadow-sm mb-4">
   <div class="card-header bg-transparent fw-semibold">
     <i class="bi bi-table me-2"></i><?= __t('projection.table_title') ?>
   </div>
@@ -106,11 +117,7 @@ $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
             <th class="text-end"><?= __t('projection.col_income') ?></th>
             <th class="text-end"><?= __t('projection.col_expense') ?></th>
             <th class="text-end"><?= __t('projection.col_saldo') ?></th>
-            <th class="text-end"><?= __t('projection.col_accumulated') ?></th>
-            <th class="text-end"><?= __t('projection.col_reserves') ?></th>
-            <th class="text-end"><?= __t('projection.col_btc') ?></th>
-            <th class="text-end"><?= __t('projection.col_assets') ?></th>
-            <th class="text-end pe-3"><?= __t('projection.col_total') ?></th>
+            <th class="text-end pe-3"><?= __t('projection.col_accumulated') ?></th>
           </tr>
         </thead>
         <tbody>
@@ -122,14 +129,8 @@ $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
               <td class="text-end small fw-semibold <?= ($saldoClass)($row['saldo']) ?>">
                 <?= ($saldoSign)($row['saldo']) . fmt($row['saldo']) ?>
               </td>
-              <td class="text-end small fw-semibold <?= ($saldoClass)($row['accumulated']) ?>">
+              <td class="text-end small fw-semibold pe-3 <?= ($saldoClass)($row['accumulated']) ?>">
                 <?= ($saldoSign)($row['accumulated']) . fmt($row['accumulated']) ?>
-              </td>
-              <td class="text-end small text-muted"><?= fmt($row['reserves']) ?></td>
-              <td class="text-end small text-muted"><?= fmt($row['btc']) ?></td>
-              <td class="text-end small text-muted"><?= fmt($row['assets']) ?></td>
-              <td class="text-end small fw-bold pe-3 <?= ($saldoClass)($row['total']) ?>">
-                <?= fmt($row['total']) ?>
               </td>
             </tr>
           <?php endforeach; ?>
@@ -140,11 +141,67 @@ $saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
             <th class="text-end text-success"><?= fmt($totalIncome) ?></th>
             <th class="text-end text-danger"><?= fmt($totalExpense) ?></th>
             <th class="text-end <?= ($saldoClass)($totalSaldo) ?>"><?= ($saldoSign)($totalSaldo) . fmt($totalSaldo) ?></th>
-            <th colspan="4"></th>
-            <th class="text-end pe-3 <?= ($saldoClass)($patrimonioFinal) ?>"><?= fmt($patrimonioFinal) ?></th>
+            <th class="pe-3"></th>
           </tr>
         </tfoot>
       </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     Patrimônio atual — bloco separado
+     ================================================================ -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-bank2 me-2 text-warning"></i><?= __t('projection.wealth_title') ?></span>
+    <span class="text-muted small"><i class="bi bi-info-circle me-1"></i><?= __t('projection.wealth_note') ?></span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card h-100 border-0 bg-light">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="flex-shrink-0 rounded-circle bg-primary bg-opacity-10 p-3">
+              <i class="bi bi-piggy-bank-fill text-primary fs-4"></i>
+            </div>
+            <div>
+              <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.reserves') ?></div>
+              <div class="fw-bold fs-6"><?= fmtAed($wReserves) ?></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card h-100 border-0 bg-light">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="flex-shrink-0 rounded-circle bg-warning bg-opacity-10 p-3">
+              <i class="bi bi-currency-bitcoin text-warning fs-4"></i>
+            </div>
+            <div>
+              <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.btc') ?></div>
+              <div class="fw-bold fs-6"><?= fmtAed($wBtc) ?></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card h-100 border-0 bg-light">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="flex-shrink-0 rounded-circle bg-info bg-opacity-10 p-3">
+              <i class="bi bi-building text-info fs-4"></i>
+            </div>
+            <div>
+              <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.assets') ?></div>
+              <div class="fw-bold fs-6"><?= fmtAed($wAssets) ?></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>

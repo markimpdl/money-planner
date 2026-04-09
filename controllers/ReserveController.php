@@ -116,7 +116,7 @@ class ReserveController
     }
 
     // ----------------------------------------------------------
-    // Depósito extra (sem vínculo com receita/despesa)
+    // Depósito (extra: sem despesa / from_balance: cria despesa auto_generated)
     // ----------------------------------------------------------
 
     public function deposit(int $id): void
@@ -131,9 +131,10 @@ class ReserveController
             redirect('/reserves.php');
         }
 
-        $amount       = (float)($_POST['amount'] ?? 0);
-        $movementDate = trim($_POST['movement_date'] ?? date('Y-m-d'));
-        $notes        = trim($_POST['notes'] ?? '');
+        $amount        = (float)($_POST['amount'] ?? 0);
+        $movementDate  = trim($_POST['movement_date'] ?? date('Y-m-d'));
+        $notes         = trim($_POST['notes'] ?? '');
+        $depositSource = trim($_POST['deposit_source'] ?? 'extra');
 
         if ($amount <= 0) {
             flash('danger', __t('flash.movement.amount_zero'));
@@ -144,10 +145,32 @@ class ReserveController
         try {
             $pdo->beginTransaction();
 
+            $expenseId = null;
+            if ($depositSource === 'from_balance') {
+                $expenseId = $this->expenseModel->create($userId, [
+                    'person_id'           => null,
+                    'description'         => __t('movement.deposit.transfer_desc', ['name' => $reserve['name']]),
+                    'amount'              => $amount,
+                    'currency'            => $reserve['currency'],
+                    'category'            => 'other',
+                    'entry_type'          => 'unique',
+                    'expense_nature'      => 'variable',
+                    'recurrence_interval' => null,
+                    'recurrence_unit'     => null,
+                    'start_date'          => $movementDate,
+                    'end_date'            => null,
+                ]);
+                db()->prepare('UPDATE expenses SET auto_generated = 1 WHERE id = ?')->execute([$expenseId]);
+            }
+
             $movId = $this->movModel->create(
                 $id, $userId, 'deposit', $amount, 0,
-                $movementDate, $notes ?: null
+                $movementDate, $notes ?: null, null, $expenseId
             );
+
+            if ($expenseId) {
+                $this->expenseModel->updateReserveMovementId($expenseId, $movId);
+            }
 
             $newBalance = (float)$reserve['balance'] + $amount;
             $this->model->updateBalance($id, $userId, $newBalance);
@@ -233,7 +256,7 @@ class ReserveController
     }
 
     // ----------------------------------------------------------
-    // Pagamento com reserva (cria receita + despesa auto_generated)
+    // Pagamento com reserva (cria apenas despesa auto_generated, sem receita)
     // ----------------------------------------------------------
 
     public function payWithReserve(int $id): void
@@ -272,42 +295,32 @@ class ReserveController
         try {
             $pdo->beginTransaction();
 
-            // 1. Cria receita auto_generated (entrada da reserva)
-            $incomeId = $this->incomeModel->create($userId, [
-                'person_id'   => null,
-                'description' => 'Reserva para pagamento: ' . $reserve['name'],
-                'amount'      => $amount,
-                'currency'    => $reserve['currency'],
-                'entry_type'  => 'unique',
-                'start_date'  => $movementDate,
-                'end_date'    => null,
-            ]);
-            db()->prepare('UPDATE incomes SET auto_generated = 1 WHERE id = ?')->execute([$incomeId]);
-
-            // 2. Cria despesa auto_generated (saída do saldo)
+            // 1. Cria despesa auto_generated
             $expenseId = $this->expenseModel->create($userId, [
-                'person_id'   => null,
-                'description' => $description,
-                'amount'      => $amount,
-                'currency'    => $reserve['currency'],
-                'category'    => 'other',
-                'entry_type'  => 'unique',
-                'start_date'  => $movementDate,
-                'end_date'    => null,
+                'person_id'           => null,
+                'description'         => $description,
+                'amount'              => $amount,
+                'currency'            => $reserve['currency'],
+                'category'            => 'other',
+                'entry_type'          => 'unique',
+                'expense_nature'      => 'variable',
+                'recurrence_interval' => null,
+                'recurrence_unit'     => null,
+                'start_date'          => $movementDate,
+                'end_date'            => null,
             ]);
             db()->prepare('UPDATE expenses SET auto_generated = 1 WHERE id = ?')->execute([$expenseId]);
 
-            // 3. Cria movimento
+            // 2. Cria movimento
             $movId = $this->movModel->create(
                 $id, $userId, 'pay_with_reserve', $amount, 0,
-                $movementDate, $notes ?: null, $incomeId, $expenseId
+                $movementDate, $notes ?: null, null, $expenseId
             );
 
-            // 4. Vincula income e expense ao movimento
-            $this->incomeModel->updateReserveMovementId($incomeId, $movId);
+            // 3. Vincula despesa ao movimento
             $this->expenseModel->updateReserveMovementId($expenseId, $movId);
 
-            // 5. Atualiza saldo da reserva
+            // 4. Atualiza saldo da reserva
             $newBalance = (float)$reserve['balance'] - $amount;
             $this->model->updateBalance($id, $userId, $newBalance);
 
