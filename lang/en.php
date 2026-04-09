@@ -20,6 +20,23 @@ return [
     'nav.projections' => 'Projections',
     'nav.logout'      => 'Logout',
     'nav.toggle_lang' => 'Português',
+    'nav.tools'       => 'Tools',
+    'nav.consultant'  => 'Consultant',
+
+    // =========================================================
+    // Financial Consultant
+    // =========================================================
+    'consultant.title'              => 'Financial Consultant',
+    'consultant.subtitle'           => 'Ask questions about how to use Money Planner',
+    'consultant.welcome'            => "Hello! I'm your Money Planner consultant. Ask me anything about the system — how to register incomes and expenses, how projections work, how to use reserves, budgets, BTC, and more.",
+    'consultant.placeholder'        => 'Type your question...',
+    'consultant.send'               => 'Send',
+    'consultant.clear'              => 'New conversation',
+    'consultant.scope_hint'         => 'The consultant answers questions about Money Planner only.',
+    'consultant.off_topic'          => 'I can only answer questions about Money Planner.',
+    'consultant.api_error'          => 'Could not get a response right now. Please try again.',
+    'consultant.api_not_configured' => 'The consultant is not configured yet. Contact the administrator.',
+    'consultant.network_error'      => 'Connection error. Please try again.',
 
     // =========================================================
     // Authentication

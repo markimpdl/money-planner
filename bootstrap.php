@@ -14,4 +14,5 @@ define('ROOT_PATH', __DIR__);
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/mail.php';
+require_once __DIR__ . '/config/services.php';
 require_once __DIR__ . '/helpers.php';
