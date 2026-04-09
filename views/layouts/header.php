@@ -90,6 +90,18 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
         <i class="bi bi-bar-chart-line"></i> <?= __t('nav.projections') ?>
       </a>
     </li>
+
+    <li class="nav-item mt-2">
+      <div class="px-3 pb-1" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35)">
+        <?= __t('nav.tools') ?>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="<?= APP_URL ?>/consultant.php"
+         class="nav-link <?= ($activePage ?? '') === 'consultant' ? 'active' : '' ?>">
+        <i class="bi bi-robot"></i> <?= __t('nav.consultant') ?>
+      </a>
+    </li>
   </ul>
 
   <!-- Usuário + idioma -->
