@@ -110,6 +110,9 @@ return [
     'lbl.none_f'      => '— None —',
     'lbl.origin'      => 'Origin',
     'lbl.variation'   => 'Change',
+    'lbl.show_auto'   => 'Show automatic',
+    'lbl.hide_auto'   => 'Hide automatic',
+    'lbl.auto_badge'  => 'Automatic',
 
     'confirm.deactivate' => 'Deactivate ":name"?',
     'confirm.delete'     => 'Delete ":name"?',

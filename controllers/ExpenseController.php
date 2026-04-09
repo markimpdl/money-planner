@@ -20,7 +20,8 @@ class ExpenseController
     public function index(): void
     {
         $userId     = auth_id();
-        $expenses   = $this->model->manual($userId);
+        $showAuto   = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
+        $expenses   = $showAuto ? $this->model->all($userId) : $this->model->manual($userId);
         $categories = Expense::categories();
         $activePage = 'expenses';
         $pageTitle  = __t('expense.title');
