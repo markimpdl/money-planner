@@ -6,6 +6,7 @@
 // =============================================================
 
 require_once ROOT_PATH . '/services/OpenRouterService.php';
+require_once ROOT_PATH . '/services/ConsultantDataService.php';
 
 class ConsultantController
 {
@@ -52,12 +53,14 @@ class ConsultantController
             ]);
         }
 
-        // ── Camada 2: OpenRouter (system prompt reforça escopo)
+        // ── Camada 2: OpenRouter com contexto do usuário ─────
         $history   = $_SESSION['consultant_history'] ?? [];
         $history[] = ['role' => 'user', 'content' => $message];
 
-        $lang  = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
-        $reply = (new OpenRouterService())->chat($history, $lang);
+        $lang        = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
+        $userId      = auth_id();
+        $userContext = $userId ? (new ConsultantDataService($userId))->buildContext() : '';
+        $reply       = (new OpenRouterService())->chat($history, $lang, $userContext);
 
         $history[] = ['role' => 'assistant', 'content' => $reply];
 
@@ -169,23 +172,23 @@ class ConsultantController
     // ----------------------------------------------------------
 
     /**
-     * Blocklist conservadora — apenas casos óbvios e inequívocos.
-     * Falsos negativos são aceitáveis; o system prompt lida com o resto.
-     * Falsos positivos são inaceitáveis (bloqueiam perguntas legítimas).
+     * Blocklist conservadora — apenas tópicos claramente fora de finanças.
+     * O escopo agora inclui finanças em geral, economia e dados do usuário,
+     * então a blocklist é mais estreita que antes.
+     * Regra: só bloquear o óbvio; deixar o LLM recusar o resto via system prompt.
      */
     private function isOffTopic(string $msg): bool
     {
         $patterns = [
-            // Política e governo
-            '/\b(pol[ií]tica|presidente|elei[çc][ãa]o|governo|partido|congresso|senado|politics|president|election|government party)\b/i',
-            // Saúde e medicina
-            '/\b(doen[çc]a|rem[ée]dio|m[ée]dico|hospital|vacina|cirurgia|disease|medicine|doctor|vaccine|surgery)\b/i',
-            // Esportes
-            '/\b(futebol|basquete|vôlei|olimp[ií]ada|soccer|basketball|olympics|nba|nfl|fifa)\b/i',
-            // Culinária (expressão completa para evitar "receita de" em contexto financeiro)
-            '/receita de (bolo|frango|arroz|feij[ãa]o|massa|carne|peixe)|como cozinhar|ingredientes para/i',
-            // Conhecimento geral / geografia / história não financeira
-            '/\b(capital d[ao] |quando nasceu|quem foi |tell me about|what is the capital of)\b/i',
+            // Política e governo (não financeiro)
+            '/\b(pol[ií]tica eleitoral|presidente da rep[uú]blica|elei[çc][ãa]o presidencial|partido pol[ií]tico|congresso nacional|politics|president election|government party)\b/i',
+            // Esportes e entretenimento
+            '/\b(futebol|basquete|vôlei|olimp[ií]ada|soccer|basketball|olympics|nba|nfl|fifa|campeonato|torneio)\b/i',
+            // Culinária — só quando inequívoco (evita bloquear "receita de dividendos", etc.)
+            '/\breceita de (bolo|frango|arroz|feij[ãa]o|massa de pizza|carne assada|peixe grelhado)\b/i',
+            '/\b(como cozinhar|ingredientes para fazer|modo de preparo)\b/i',
+            // Entretenimento / celebridades
+            '/\b(novela|s[eé]rie de tv|filme|ator|atriz|cantor|banda musical|show de)\b/i',
         ];
 
         foreach ($patterns as $pattern) {
@@ -201,8 +204,8 @@ class ConsultantController
     {
         $lang = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
         return $lang === 'en'
-            ? 'I can only answer questions about Money Planner.'
-            : 'Só posso responder dúvidas sobre o Money Planner.';
+            ? 'I can only answer questions about finance and Money Planner.'
+            : 'Só posso responder sobre finanças e o Money Planner.';
     }
 
     private function jsonResponse(array $data): never
