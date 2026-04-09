@@ -12,6 +12,7 @@ return [
     'nav.people'      => 'Pessoas',
     'nav.incomes'     => 'Receitas',
     'nav.expenses'    => 'Despesas',
+    'nav.budgets'     => 'Orçamentos',
     'nav.reserves'    => 'Reservas',
     'nav.btc'         => 'BTC',
     'nav.assets'      => 'Patrimônio',
@@ -231,6 +232,39 @@ return [
     'err.expense.end_required'     => 'A data de término é obrigatória para despesas recorrentes.',
     'err.expense.end_invalid'      => 'A data de término deve ser igual ou posterior ao início.',
     'err.expense.interval_invalid' => 'O intervalo de repetição deve ser entre 1 e 52.',
+
+    // =========================================================
+    // Orçamentos (Budgets)
+    // =========================================================
+    'budget.title'           => 'Orçamentos',
+    'budget.subtitle'        => 'Planejamento mensal de gastos variáveis por categoria',
+    'budget.new'             => 'Novo Orçamento',
+    'budget.edit'            => 'Editar Orçamento',
+    'budget.empty'           => 'Nenhum orçamento cadastrado.',
+    'budget.add_another'     => 'Adicionar outra categoria',
+    'budget.all_used'        => 'Todas as categorias já possuem orçamento cadastrado.',
+    'budget.col_category'    => 'Categoria',
+    'budget.col_amount'      => 'Orçamento Mensal',
+    'budget.col_actual'      => 'Gasto este mês (AED)',
+    'budget.col_usage'       => 'Uso',
+    'budget.category_label'  => 'Categoria',
+    'budget.category_fixed'  => 'não pode ser alterada',
+    'budget.amount_label'    => 'Valor mensal planejado',
+    'budget.projection_note' => 'Orçamentos são usados nas projeções como baseline para categorias variáveis sem despesa recorrente cadastrada. Não representam gastos reais.',
+    'budget.form_hint'       => 'O orçamento substitui a despesa recorrente variável na projeção quando não há nenhuma despesa cadastrada para a categoria no mês.',
+
+    'flash.budget.created'   => 'Orçamento cadastrado.',
+    'flash.budget.updated'   => 'Orçamento atualizado.',
+    'flash.budget.deleted'   => 'Orçamento excluído.',
+    'flash.budget.not_found' => 'Orçamento não encontrado.',
+
+    'err.budget.category_invalid' => 'Categoria inválida.',
+    'err.budget.category_exists'  => 'Já existe um orçamento para esta categoria.',
+    'err.budget.amount_invalid'   => 'O valor deve ser um número positivo.',
+    'err.budget.currency_invalid' => 'Moeda inválida.',
+
+    'dashboard.budget_title'  => 'Orçamento do Mês',
+    'dashboard.budget_manage' => 'Gerenciar',
 
     // =========================================================
     // Reservas
