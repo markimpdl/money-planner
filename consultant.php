@@ -15,6 +15,9 @@ switch ($action) {
     case 'clear':
         $controller->clear();
         break;
+    case 'debug':
+        $controller->debug();
+        break;
     default:
         $controller->index();
 }

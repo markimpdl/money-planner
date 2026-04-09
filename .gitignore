@@ -1,0 +1,23 @@
+# Variáveis de ambiente — NUNCA commitar
+.env
+
+# Dependências (se usar Composer no futuro)
+/vendor/
+
+# Cache e temporários
+*.cache
+*.tmp
+*.log
+/logs/
+
+# IDEs e editores
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Config de produção (sobrescreve config/*.php no servidor)
+/config/app.local.php
+/config/database.local.php
