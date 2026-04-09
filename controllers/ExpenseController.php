@@ -96,15 +96,29 @@ class ExpenseController
         $entryType = $_POST['entry_type'] ?? 'unique';
         $type      = in_array($entryType, ['unique', 'recurring'], true) ? $entryType : 'unique';
 
+        $nature = $_POST['expense_nature'] ?? 'variable';
+        $nature = in_array($nature, ['fixed', 'variable'], true) ? $nature : 'variable';
+
+        $interval = null;
+        $unit     = null;
+        if ($type === 'recurring') {
+            $interval = max(1, (int)($_POST['recurrence_interval'] ?? 1));
+            $unit     = $_POST['recurrence_unit'] ?? 'month';
+            $unit     = in_array($unit, ['week', 'month'], true) ? $unit : 'month';
+        }
+
         return [
-            'person_id'   => (int)($_POST['person_id'] ?? 0),
-            'description' => trim($_POST['description'] ?? ''),
-            'category'    => $_POST['category'] ?? 'other',
-            'entry_type'  => $type,
-            'amount'      => $_POST['amount'] ?? '',
-            'currency'    => $_POST['currency'] ?? 'AED',
-            'start_date'  => $_POST['start_date'] ?? '',
-            'end_date'    => $type === 'recurring' ? ($_POST['end_date'] ?? '') : '',
+            'person_id'           => (int)($_POST['person_id'] ?? 0),
+            'description'         => trim($_POST['description'] ?? ''),
+            'category'            => $_POST['category'] ?? 'other',
+            'entry_type'          => $type,
+            'expense_nature'      => $nature,
+            'recurrence_interval' => $interval,
+            'recurrence_unit'     => $unit,
+            'amount'              => $_POST['amount'] ?? '',
+            'currency'            => $_POST['currency'] ?? 'AED',
+            'start_date'          => $_POST['start_date'] ?? '',
+            'end_date'            => $type === 'recurring' ? ($_POST['end_date'] ?? '') : '',
         ];
     }
 
@@ -145,6 +159,9 @@ class ExpenseController
                 $errors[] = __t('err.expense.end_required');
             } elseif (!empty($data['start_date']) && $data['end_date'] < $data['start_date']) {
                 $errors[] = __t('err.expense.end_invalid');
+            }
+            if ($data['recurrence_interval'] < 1 || $data['recurrence_interval'] > 52) {
+                $errors[] = __t('err.expense.interval_invalid');
             }
         }
 

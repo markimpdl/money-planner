@@ -1,12 +1,20 @@
 <?php
 // =============================================================
 // Money Planner v2 — ProjectionService
-// Etapa 6: rótulos de mês i18n, lógica completa de consolidação
 //
 // Regras de projeção:
-//  - entry_type = 'unique'    → entra apenas no mês do start_date
-//  - entry_type = 'recurring' → entra em todo mês entre start_date e end_date (inclusive)
-//  - Tudo convertido para AED via cotação mais recente
+//  - entry_type = 'unique'
+//      → incide apenas no mês do start_date (1×)
+//
+//  - entry_type = 'recurring', unit = 'month'
+//      → incide 1× a cada N meses contados a partir de start_date
+//      → interval=1 preserva o comportamento original (todo mês)
+//      → interval=2 entra em jan, mar, mai... se start_date for em jan
+//
+//  - entry_type = 'recurring', unit = 'week'
+//      → conta quantas ocorrências semanais caem dentro do mês
+//      → pode ser 0, 1, 2, 3, 4 ou 5 por mês
+//      → o valor é multiplicado pelo número de ocorrências
 //
 // Patrimônio total = saldo acumulado + reservas + BTC + ativos
 // =============================================================
@@ -65,16 +73,18 @@ class ProjectionService
         $totalExpense = 0.0;
 
         foreach ($incomes as $inc) {
-            if ($this->appliesInMonth($inc, $monthStart, $monthEnd)) {
-                $totalIncome += $this->rateService->toAed(
+            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $totalIncome += $occ * $this->rateService->toAed(
                     (float)$inc['amount'], $inc['currency'], $this->rate
                 );
             }
         }
 
         foreach ($expenses as $exp) {
-            if ($this->appliesInMonth($exp, $monthStart, $monthEnd)) {
-                $totalExpense += $this->rateService->toAed(
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $totalExpense += $occ * $this->rateService->toAed(
                     (float)$exp['amount'], $exp['currency'], $this->rate
                 );
             }
@@ -171,16 +181,18 @@ class ProjectionService
             $monthExpense = 0.0;
 
             foreach ($incomes as $inc) {
-                if ($this->appliesInMonth($inc, $monthStart, $monthEnd)) {
-                    $monthIncome += $this->rateService->toAed(
+                $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+                if ($occ > 0) {
+                    $monthIncome += $occ * $this->rateService->toAed(
                         (float)$inc['amount'], $inc['currency'], $this->rate
                     );
                 }
             }
 
             foreach ($expenses as $exp) {
-                if ($this->appliesInMonth($exp, $monthStart, $monthEnd)) {
-                    $monthExpense += $this->rateService->toAed(
+                $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+                if ($occ > 0) {
+                    $monthExpense += $occ * $this->rateService->toAed(
                         (float)$exp['amount'], $exp['currency'], $this->rate
                     );
                 }
@@ -221,23 +233,71 @@ class ProjectionService
     }
 
     /**
-     * Verifica se um lançamento (receita ou despesa) incide no intervalo
-     * [monthStart, monthEnd] conforme seu tipo de entrada.
+     * Retorna quantas vezes um lançamento incide no mês [monthStart, monthEnd].
      *
-     * - unique    : incide apenas se start_date cair dentro do mês
-     * - recurring : incide em todo mês que sobreponha [start_date, end_date]
+     * - unique               → 0 ou 1 (start_date dentro do mês)
+     * - recurring / month    → 0 ou 1 (apenas nos meses alinhados ao intervalo)
+     * - recurring / week     → 0–5 (conta ocorrências semanais reais no mês)
+     *
+     * Retrocompatível: registros antigos com interval=1, unit='month'
+     * se comportam exatamente como antes.
      */
-    private function appliesInMonth(array $entry, string $monthStart, string $monthEnd): bool
+    private function occurrencesInMonth(array $entry, string $monthStart, string $monthEnd): int
     {
         $startDate = $entry['start_date'];
         $endDate   = $entry['end_date'] ?: null;
 
+        // ── Unique ──────────────────────────────────────────────────
         if ($entry['entry_type'] === 'unique') {
-            return $startDate >= $monthStart && $startDate <= $monthEnd;
+            return ($startDate >= $monthStart && $startDate <= $monthEnd) ? 1 : 0;
         }
 
-        // recurring: mês se sobrepõe ao intervalo do lançamento
-        return $startDate <= $monthEnd
-            && ($endDate === null || $endDate >= $monthStart);
+        // ── Recurring ───────────────────────────────────────────────
+        // Bounds: entrada ainda não começou ou já terminou
+        if ($startDate > $monthEnd) {
+            return 0;
+        }
+        if ($endDate !== null && $endDate < $monthStart) {
+            return 0;
+        }
+
+        $interval = max(1, (int)($entry['recurrence_interval'] ?? 1));
+        $unit     = $entry['recurrence_unit'] ?? 'month';
+
+        // ── Mensal (interval de meses) ───────────────────────────────
+        if ($unit === 'month') {
+            $startDT  = new DateTime($startDate);
+            $monthDT  = new DateTime($monthStart);
+            $diffMonths = ((int)$monthDT->format('Y') - (int)$startDT->format('Y')) * 12
+                        + ((int)$monthDT->format('n')  - (int)$startDT->format('n'));
+
+            // Mês anterior ao início, ou não alinhado ao intervalo
+            if ($diffMonths < 0 || $diffMonths % $interval !== 0) {
+                return 0;
+            }
+            return 1;
+        }
+
+        // ── Semanal (interval de semanas) ────────────────────────────
+        // Conta quantas ocorrências semanais caem dentro do mês
+        $current      = new DateTime($startDate);
+        $monthStartDT = new DateTime($monthStart);
+        $monthEndDT   = new DateTime($monthEnd);
+        $endDT        = $endDate ? new DateTime($endDate) : null;
+
+        // Avança até a primeira ocorrência >= monthStart
+        while ($current < $monthStartDT) {
+            $current->modify("+{$interval} weeks");
+        }
+
+        $count = 0;
+        while ($current <= $monthEndDT) {
+            if ($endDT === null || $current <= $endDT) {
+                $count++;
+            }
+            $current->modify("+{$interval} weeks");
+        }
+
+        return $count;
     }
 }
