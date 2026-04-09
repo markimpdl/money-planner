@@ -31,9 +31,15 @@
       <div class="card-body py-2 px-3">
         <div class="small text-muted"><?= __t('lbl.rate_used') ?></div>
         <div class="small">
-          USD → AED: <strong><?= number_format((float)$rate['usd_to_aed'], 4) ?></strong>
+          USD: <strong><?= number_format((float)$rate['usd_to_aed'], 4) ?></strong>
           &nbsp;|&nbsp;
-          BRL → AED: <strong><?= number_format((float)$rate['brl_to_aed'], 4) ?></strong>
+          BRL: <strong><?= number_format((float)$rate['brl_to_aed'], 4) ?></strong>
+          &nbsp;|&nbsp;
+          INR: <strong><?= number_format((float)($rate['inr_to_aed'] ?? 0), 4) ?></strong>
+          &nbsp;|&nbsp;
+          EUR: <strong><?= number_format((float)($rate['eur_to_aed'] ?? 0), 4) ?></strong>
+          &nbsp;|&nbsp;
+          GBP: <strong><?= number_format((float)($rate['gbp_to_aed'] ?? 0), 4) ?></strong>
         </div>
         <div class="small text-muted"><?= date('d/m/Y', strtotime($rate['rate_date'])) ?></div>
       </div>

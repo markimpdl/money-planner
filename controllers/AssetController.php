@@ -151,7 +151,7 @@ class AssetController
             $errors[] = __t('err.asset.amount_invalid');
         }
 
-        if (!in_array($data['currency'], ['AED', 'BRL', 'USD'], true)) {
+        if (!in_array($data['currency'], ['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'], true)) {
             $errors[] = __t('err.asset.currency_invalid');
         }
 

@@ -59,6 +59,45 @@
     <div class="col-sm-6 col-xl-3">
         <div class="card h-100">
             <div class="card-body text-center">
+                <div class="fs-1 mb-2">🇮🇳 → 🇦🇪</div>
+                <div class="text-muted small mb-1">INR → AED</div>
+                <div class="fw-bold fs-4">
+                    <?= number_format((float)$rate['inr_to_aed'], 4) ?>
+                </div>
+                <div class="text-muted small">1 INR = <?= number_format((float)$rate['inr_to_aed'], 4) ?> AED</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="fs-1 mb-2">🇪🇺 → 🇦🇪</div>
+                <div class="text-muted small mb-1">EUR → AED</div>
+                <div class="fw-bold fs-4">
+                    <?= number_format((float)$rate['eur_to_aed'], 4) ?>
+                </div>
+                <div class="text-muted small">1 EUR = <?= number_format((float)$rate['eur_to_aed'], 4) ?> AED</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="fs-1 mb-2">🇬🇧 → 🇦🇪</div>
+                <div class="text-muted small mb-1">GBP → AED</div>
+                <div class="fw-bold fs-4">
+                    <?= number_format((float)$rate['gbp_to_aed'], 4) ?>
+                </div>
+                <div class="text-muted small">1 GBP = <?= number_format((float)$rate['gbp_to_aed'], 4) ?> AED</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
                 <div class="fs-1 mb-2">₿ → 🇺🇸</div>
                 <div class="text-muted small mb-1">BTC → USD</div>
                 <div class="fw-bold fs-4">
@@ -102,6 +141,9 @@
                             <th><?= __t('rates.col_date') ?></th>
                             <th>USD → AED</th>
                             <th>BRL → AED</th>
+                            <th>INR → AED</th>
+                            <th>EUR → AED</th>
+                            <th>GBP → AED</th>
                             <th>BTC → USD</th>
                             <th>BTC → AED</th>
                         </tr>
@@ -114,6 +156,9 @@
                                 </td>
                                 <td class="small"><?= number_format((float)$h['usd_to_aed'], 4) ?></td>
                                 <td class="small"><?= number_format((float)$h['brl_to_aed'], 4) ?></td>
+                                <td class="small"><?= number_format((float)($h['inr_to_aed'] ?? 0), 4) ?></td>
+                                <td class="small"><?= number_format((float)($h['eur_to_aed'] ?? 0), 4) ?></td>
+                                <td class="small"><?= number_format((float)($h['gbp_to_aed'] ?? 0), 4) ?></td>
                                 <td class="small">$ <?= number_format((float)$h['btc_to_usd'], 2, ',', '.') ?></td>
                                 <td class="small"><?= number_format((float)$h['btc_to_aed'], 2, ',', '.') ?> AED</td>
                             </tr>

@@ -174,6 +174,18 @@ function aed(float $v): string {
                 <td class="fw-bold"><?= number_format((float)$rate['brl_to_aed'], 4) ?></td>
               </tr>
               <tr>
+                <td class="ps-3 text-muted">🇮🇳 INR → AED</td>
+                <td class="fw-bold"><?= number_format((float)($rate['inr_to_aed'] ?? 0), 4) ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">🇪🇺 EUR → AED</td>
+                <td class="fw-bold"><?= number_format((float)($rate['eur_to_aed'] ?? 0), 4) ?></td>
+              </tr>
+              <tr>
+                <td class="ps-3 text-muted">🇬🇧 GBP → AED</td>
+                <td class="fw-bold"><?= number_format((float)($rate['gbp_to_aed'] ?? 0), 4) ?></td>
+              </tr>
+              <tr>
                 <td class="ps-3 text-muted">₿ BTC → USD</td>
                 <td class="fw-bold">$&nbsp;<?= number_format((float)$rate['btc_to_usd'], 2, ',', '.') ?></td>
               </tr>
