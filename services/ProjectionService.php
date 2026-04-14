@@ -29,6 +29,7 @@ require_once ROOT_PATH . '/models/Reserve.php';
 require_once ROOT_PATH . '/models/BtcHolding.php';
 require_once ROOT_PATH . '/models/Asset.php';
 require_once ROOT_PATH . '/services/ExchangeRateService.php';
+require_once ROOT_PATH . '/services/YieldService.php';
 
 class ProjectionService
 {
@@ -39,6 +40,7 @@ class ProjectionService
     private BtcHolding          $btcModel;
     private Asset               $assetModel;
     private ExchangeRateService $rateService;
+    private YieldService        $yieldService;
     private array               $rate;
 
     public function __construct()
@@ -50,6 +52,7 @@ class ProjectionService
         $this->btcModel     = new BtcHolding();
         $this->assetModel   = new Asset();
         $this->rateService  = new ExchangeRateService();
+        $this->yieldService = new YieldService();
         $this->rate         = $this->rateService->getOrFetch() ?: [];
     }
 
@@ -142,12 +145,30 @@ class ProjectionService
     // Componentes do patrimônio atual
     // ----------------------------------------------------------------
 
-    /** Soma dos saldos de reservas ativas, em AED. */
+    /** Soma dos saldos de reservas ativas em AED, incluindo rendimento estimado quando habilitado. */
     public function reservesAed(int $userId): float
     {
         $total = 0.0;
         foreach ($this->reserveModel->active($userId) as $r) {
-            $total += $this->rateService->toAed((float)$r['balance'], $r['currency'], $this->rate);
+            $balance = (float)$r['balance'];
+
+            // Add estimated yield for reserves with yield projection enabled
+            if (!empty($r['yield_enabled'])) {
+                try {
+                    $pdo   = db();
+                    $stmt  = $pdo->prepare(
+                        'SELECT * FROM reserve_movements WHERE reserve_id = ? AND user_id = ? ORDER BY movement_date DESC'
+                    );
+                    $stmt->execute([$r['id'], $userId]);
+                    $movements = $stmt->fetchAll();
+                    $yieldData = $this->yieldService->calculate($r, $movements);
+                    $balance   = $yieldData['projected_total'];
+                } catch (Throwable $e) {
+                    error_log('[ProjectionService] Yield calculation error for reserve ' . $r['id'] . ': ' . $e->getMessage());
+                }
+            }
+
+            $total += $this->rateService->toAed($balance, $r['currency'], $this->rate);
         }
         return round($total, 2);
     }

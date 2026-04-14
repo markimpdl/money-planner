@@ -2,6 +2,7 @@
 // =============================================================
 // Money Planner v2 — ReserveController
 // Etapa 3: movimentações integradas (deposit, withdraw, pay)
+// Yield: yield projection per reserve
 // =============================================================
 
 require_once ROOT_PATH . '/models/Reserve.php';
@@ -9,22 +10,28 @@ require_once ROOT_PATH . '/models/ReserveMovement.php';
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
 require_once ROOT_PATH . '/services/ExchangeRateService.php';
+require_once ROOT_PATH . '/services/FinancialIndexService.php';
+require_once ROOT_PATH . '/services/YieldService.php';
 
 class ReserveController
 {
-    private Reserve             $model;
-    private ReserveMovement     $movModel;
-    private Income              $incomeModel;
-    private Expense             $expenseModel;
-    private ExchangeRateService $rateService;
+    private Reserve              $model;
+    private ReserveMovement      $movModel;
+    private Income               $incomeModel;
+    private Expense              $expenseModel;
+    private ExchangeRateService  $rateService;
+    private FinancialIndexService $indexService;
+    private YieldService         $yieldService;
 
     public function __construct()
     {
-        $this->model        = new Reserve();
-        $this->movModel     = new ReserveMovement();
-        $this->incomeModel  = new Income();
-        $this->expenseModel = new Expense();
-        $this->rateService  = new ExchangeRateService();
+        $this->model         = new Reserve();
+        $this->movModel      = new ReserveMovement();
+        $this->incomeModel   = new Income();
+        $this->expenseModel  = new Expense();
+        $this->rateService   = new ExchangeRateService();
+        $this->indexService  = new FinancialIndexService();
+        $this->yieldService  = new YieldService();
     }
 
     // ----------------------------------------------------------
@@ -62,6 +69,7 @@ class ReserveController
         $errors  = [];
         $types   = Reserve::types();
         $isEdit  = $id !== null;
+        $indexes = $this->indexService->getLatest();
 
         if ($isEdit) {
             $reserve = $this->model->find($id, $userId);
@@ -108,10 +116,14 @@ class ReserveController
             redirect('/reserves.php');
         }
 
-        $movements    = $this->movModel->allByReserve($id, $userId);
-        $movTypes     = ReserveMovement::types();
-        $activePage   = 'reserves';
-        $pageTitle    = __t('movement.title', ['name' => $reserve['name']]);
+        $movements = $this->movModel->allByReserve($id, $userId);
+        $movTypes  = ReserveMovement::types();
+
+        // Yield projection (only computed if yield_enabled = 1)
+        $yieldData = $this->yieldService->calculate($reserve, $movements);
+
+        $activePage = 'reserves';
+        $pageTitle  = __t('movement.title', ['name' => $reserve['name']]);
         require ROOT_PATH . '/views/reserves/movements.php';
     }
 
@@ -219,7 +231,6 @@ class ReserveController
         try {
             $pdo->beginTransaction();
 
-            // 1. Cria receita auto_generated
             $incomeId = $this->incomeModel->create($userId, [
                 'person_id'   => null,
                 'description' => 'Retirada da reserva: ' . $reserve['name'],
@@ -229,19 +240,15 @@ class ReserveController
                 'start_date'  => $movementDate,
                 'end_date'    => null,
             ]);
-            // Marca como auto_generated
             db()->prepare('UPDATE incomes SET auto_generated = 1 WHERE id = ?')->execute([$incomeId]);
 
-            // 2. Cria movimento
             $movId = $this->movModel->create(
                 $id, $userId, 'withdraw_to_balance', $amount, 0,
                 $movementDate, $notes ?: null, $incomeId, null
             );
 
-            // 3. Vincula income ao movimento
             $this->incomeModel->updateReserveMovementId($incomeId, $movId);
 
-            // 4. Atualiza saldo da reserva
             $newBalance = (float)$reserve['balance'] - $amount;
             $this->model->updateBalance($id, $userId, $newBalance);
 
@@ -295,7 +302,6 @@ class ReserveController
         try {
             $pdo->beginTransaction();
 
-            // 1. Cria despesa auto_generated
             $expenseId = $this->expenseModel->create($userId, [
                 'person_id'           => null,
                 'description'         => $description,
@@ -311,16 +317,13 @@ class ReserveController
             ]);
             db()->prepare('UPDATE expenses SET auto_generated = 1 WHERE id = ?')->execute([$expenseId]);
 
-            // 2. Cria movimento
             $movId = $this->movModel->create(
                 $id, $userId, 'pay_with_reserve', $amount, 0,
                 $movementDate, $notes ?: null, null, $expenseId
             );
 
-            // 3. Vincula despesa ao movimento
             $this->expenseModel->updateReserveMovementId($expenseId, $movId);
 
-            // 4. Atualiza saldo da reserva
             $newBalance = (float)$reserve['balance'] - $amount;
             $this->model->updateBalance($id, $userId, $newBalance);
 
@@ -377,14 +380,21 @@ class ReserveController
 
     private function extractFormPost(bool $isEdit): array
     {
+        $yieldEnabled = isset($_POST['yield_enabled']) && $_POST['yield_enabled'] === '1';
+
         $data = [
-            'name'         => trim($_POST['name']         ?? ''),
-            'reserve_type' => $_POST['reserve_type']      ?? 'other',
-            'currency'     => $_POST['currency']          ?? 'AED',
-            'from_balance' => isset($_POST['from_balance']) && $_POST['from_balance'] === '1',
+            'name'             => trim($_POST['name']         ?? ''),
+            'reserve_type'     => $_POST['reserve_type']      ?? 'other',
+            'currency'         => $_POST['currency']          ?? 'AED',
+            'from_balance'     => isset($_POST['from_balance']) && $_POST['from_balance'] === '1',
+            'yield_enabled'    => $yieldEnabled,
+            'yield_type'       => $yieldEnabled ? (trim($_POST['yield_type']       ?? '')) : '',
+            'yield_rate_value' => $yieldEnabled ? (trim($_POST['yield_rate_value'] ?? '')) : '',
+            'yield_frequency'  => $yieldEnabled ? (trim($_POST['yield_frequency']  ?? '')) : '',
+            'yield_mode'       => 'compound',
+            'yield_start_date' => $yieldEnabled ? (trim($_POST['yield_start_date'] ?? '')) : '',
         ];
 
-        // balance só é aceito na criação
         if (!$isEdit) {
             $data['balance'] = $_POST['balance'] ?? '';
         }
@@ -413,6 +423,26 @@ class ReserveController
         if (!$isEdit) {
             if (!is_numeric($data['balance']) || (float)$data['balance'] < 0) {
                 $errors[] = __t('err.reserve.balance_invalid');
+            }
+        }
+
+        // Yield validation — only when enabled
+        if ($data['yield_enabled']) {
+            $validTypes = ['fixed', 'cdi', 'selic', 'ipca_plus'];
+            if (!in_array($data['yield_type'], $validTypes, true)) {
+                $errors[] = __t('err.yield.type_invalid');
+            }
+
+            if ($data['yield_rate_value'] === '' || !is_numeric($data['yield_rate_value']) || (float)$data['yield_rate_value'] <= 0) {
+                $errors[] = __t('err.yield.rate_invalid');
+            }
+
+            if ($data['yield_type'] === 'fixed' && !in_array($data['yield_frequency'], ['monthly', 'annual'], true)) {
+                $errors[] = __t('err.yield.frequency_invalid');
+            }
+
+            if (!empty($data['yield_start_date']) && !strtotime($data['yield_start_date'])) {
+                $errors[] = __t('err.yield.start_date_invalid');
             }
         }
 

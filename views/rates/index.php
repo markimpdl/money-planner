@@ -129,6 +129,60 @@
     &nbsp;|&nbsp; <?= __t('rates.saved') ?> <strong><?= date('d/m/Y H:i', strtotime($rate['created_at'])) ?></strong>
 </div>
 
+<!-- Brazilian Financial Indexes -->
+<?php if (!empty($indexes) && ($indexes['CDI'] ?? 0) > 0): ?>
+<div class="card mb-4">
+  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+    <span>
+      <span class="fi fi-br me-1"></span>
+      <i class="bi bi-bank me-2 text-success"></i><?= __t('rates.indexes_title') ?>
+    </span>
+    <?php if ($indexes['reference_date']): ?>
+      <span class="text-muted small">
+        <?= __t('rates.index_updated', ['date' => date('d/m/Y', strtotime($indexes['reference_date']))]) ?>
+      </span>
+    <?php endif; ?>
+  </div>
+  <div class="card-body">
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <div class="card h-100 border-success-subtle bg-success-subtle">
+          <div class="card-body text-center py-3">
+            <div class="fs-4 mb-1">🇧🇷</div>
+            <div class="text-muted small mb-1"><?= __t('rates.index_cdi') ?></div>
+            <div class="fw-bold fs-4 text-success"><?= number_format((float)($indexes['CDI'] ?? 0), 2) ?>%</div>
+            <div class="text-muted small"><?= __t('rates.index_period_annual') ?></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card h-100 border-primary-subtle bg-primary-subtle">
+          <div class="card-body text-center py-3">
+            <div class="fs-4 mb-1">🇧🇷</div>
+            <div class="text-muted small mb-1"><?= __t('rates.index_selic') ?></div>
+            <div class="fw-bold fs-4 text-primary"><?= number_format((float)($indexes['SELIC'] ?? 0), 2) ?>%</div>
+            <div class="text-muted small"><?= __t('rates.index_period_annual') ?></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card h-100 border-warning-subtle bg-warning-subtle">
+          <div class="card-body text-center py-3">
+            <div class="fs-4 mb-1">🇧🇷</div>
+            <div class="text-muted small mb-1"><?= __t('rates.index_ipca') ?></div>
+            <div class="fw-bold fs-4 text-warning"><?= number_format((float)($indexes['IPCA'] ?? 0), 2) ?>%</div>
+            <div class="text-muted small"><?= __t('rates.index_period_annual') ?></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-muted small">
+      <i class="bi bi-info-circle me-1"></i><?= __t('rates.indexes_note') ?>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
 <!-- Histórico -->
 <?php if (!empty($history)): ?>
     <h5 class="fw-bold mb-3"><?= __t('rates.history') ?></h5>

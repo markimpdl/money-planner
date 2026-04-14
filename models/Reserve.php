@@ -2,6 +2,8 @@
 // =============================================================
 // Money Planner v2 — Model: Reserve
 // Etapa 3: original_balance, from_balance
+// Yield: yield_enabled, yield_type, yield_rate_value,
+//         yield_frequency, yield_mode, yield_start_date
 // =============================================================
 
 class Reserve
@@ -78,36 +80,57 @@ class Reserve
         $stmt = $this->pdo->prepare(
             'INSERT INTO reserves
                 (user_id, name, reserve_type, balance, original_balance,
-                 from_balance, currency, active, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())'
+                 from_balance, currency,
+                 yield_enabled, yield_type, yield_rate_value,
+                 yield_frequency, yield_mode, yield_start_date,
+                 active, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())'
         );
         $stmt->execute([
             $userId,
             $data['name'],
             $data['reserve_type'],
             $data['balance'],
-            $data['balance'],          // original_balance = balance inicial
+            $data['balance'],           // original_balance = balance inicial
             $data['from_balance'] ? 1 : 0,
             $data['currency'],
+            $data['yield_enabled']    ? 1 : 0,
+            $data['yield_type']       ?: null,
+            $data['yield_rate_value'] !== '' ? $data['yield_rate_value'] : null,
+            $data['yield_frequency']  ?: null,
+            $data['yield_mode']       ?: 'compound',
+            $data['yield_start_date'] ?: null,
         ]);
         return (int)$this->pdo->lastInsertId();
     }
 
-    /** Editar apenas metadados — não altera balance (gerido por movimentações). */
+    /** Editar metadados e configuração de yield — não altera balance (gerido por movimentações). */
     public function update(int $id, int $userId, array $data): bool
     {
         $stmt = $this->pdo->prepare(
             'UPDATE reserves
-             SET name         = ?,
-                 reserve_type = ?,
-                 currency     = ?,
-                 updated_at   = NOW()
+             SET name             = ?,
+                 reserve_type     = ?,
+                 currency         = ?,
+                 yield_enabled    = ?,
+                 yield_type       = ?,
+                 yield_rate_value = ?,
+                 yield_frequency  = ?,
+                 yield_mode       = ?,
+                 yield_start_date = ?,
+                 updated_at       = NOW()
              WHERE id = ? AND user_id = ?'
         );
         return $stmt->execute([
             $data['name'],
             $data['reserve_type'],
             $data['currency'],
+            $data['yield_enabled']    ? 1 : 0,
+            $data['yield_type']       ?: null,
+            $data['yield_rate_value'] !== '' ? $data['yield_rate_value'] : null,
+            $data['yield_frequency']  ?: null,
+            $data['yield_mode']       ?: 'compound',
+            $data['yield_start_date'] ?: null,
             $id,
             $userId,
         ]);
