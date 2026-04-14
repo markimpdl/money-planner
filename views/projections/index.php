@@ -163,10 +163,18 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
      Patrimônio atual — bloco separado
      ================================================================ -->
 <div class="card border-0 shadow-sm">
-  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center flex-wrap gap-2">
     <span><i class="bi bi-bank2 me-2 text-warning"></i><?= __t('projection.wealth_title') ?></span>
     <span class="text-muted small"><i class="bi bi-info-circle me-1"></i><?= __t('projection.wealth_note') ?></span>
   </div>
+  <?php if ($hasYieldReserves ?? false): ?>
+  <div class="px-3 pt-3">
+    <div class="alert alert-warning py-2 small mb-0">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      <?= __t('yield.disclaimer') ?>
+    </div>
+  </div>
+  <?php endif; ?>
   <div class="card-body">
     <div class="row g-3">
 

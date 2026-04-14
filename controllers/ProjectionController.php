@@ -5,6 +5,7 @@
 // =============================================================
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
+require_once ROOT_PATH . '/models/Reserve.php';
 
 class ProjectionController
 {
@@ -64,6 +65,11 @@ class ProjectionController
         $chartExpenses    = json_encode(array_column($projection, 'expense'));
         $chartAccumulated = json_encode(array_column($projection, 'accumulated'));
         $chartTotal       = json_encode(array_column($projection, 'total'));
+
+        // Check whether any active reserve has yield enabled (for disclaimer)
+        $reserveModel    = new Reserve();
+        $activeReserves  = $reserveModel->active($userId);
+        $hasYieldReserves = !empty(array_filter($activeReserves, fn($r) => !empty($r['yield_enabled'])));
 
         $activePage = 'projections';
         $pageTitle  = __t('projection.title');

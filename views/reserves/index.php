@@ -63,6 +63,7 @@
               <th><?= __t('reserve.col_current') ?></th>
               <th><?= __t('lbl.equiv_aed') ?></th>
               <th><?= __t('reserve.col_origin') ?></th>
+              <th><?= __t('yield.col_yield') ?></th>
               <th><?= __t('lbl.status') ?></th>
               <th class="text-end"><?= __t('lbl.actions') ?></th>
             </tr>
@@ -106,6 +107,24 @@
                     <span class="badge bg-info-subtle text-info border border-info-subtle small"><?= __t('reserve.origin_balance') ?></span>
                   <?php else: ?>
                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small"><?= __t('reserve.origin_extra') ?></span>
+                  <?php endif; ?>
+                </td>
+                <td>
+                  <?php if (!empty($res['yield_enabled'])): ?>
+                    <?php
+                      $yieldBadge = match ($res['yield_type']) {
+                          'cdi'       => 'CDI',
+                          'selic'     => 'SELIC',
+                          'ipca_plus' => 'IPCA+',
+                          default     => __t('yield.type_badge.fixed'),
+                      };
+                    ?>
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle small"
+                          title="<?= __t('yield.badge_tooltip') ?>">
+                      <i class="bi bi-graph-up-arrow me-1"></i><?= $yieldBadge ?>
+                    </span>
+                  <?php else: ?>
+                    <span class="text-muted small">—</span>
                   <?php endif; ?>
                 </td>
                 <td>

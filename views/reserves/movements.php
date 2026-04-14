@@ -29,7 +29,7 @@
   <?php endif; ?>
 </div>
 
-<!-- Cartões de resumo -->
+<!-- Cartões de resumo do saldo real -->
 <div class="row g-3 mb-4">
   <div class="col-sm-6 col-md-3">
     <div class="card border-primary h-100">
@@ -90,6 +90,69 @@
     </div>
   </div>
 </div>
+
+<?php if (!empty($reserve['yield_enabled']) && $yieldData['monthly_rate'] > 0): ?>
+<!-- ================================================================
+     YIELD PROJECTION BLOCK
+     ================================================================ -->
+<div class="card border-0 shadow-sm mb-4 border-start border-4 border-warning">
+  <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">
+      <i class="bi bi-graph-up-arrow text-warning me-2"></i><?= __t('yield.summary_title') ?>
+    </span>
+    <span class="badge bg-warning-subtle text-warning border border-warning-subtle small">
+      <?php
+        $typeBadgeKey = match ($reserve['yield_type']) {
+            'cdi'       => 'yield.type_badge.cdi',
+            'selic'     => 'yield.type_badge.selic',
+            'ipca_plus' => 'yield.type_badge.ipca_plus',
+            default     => 'yield.type_badge.fixed',
+        };
+      ?>
+      <?= __t($typeBadgeKey) ?>
+      &nbsp;·&nbsp;
+      <?= number_format($yieldData['annual_rate_pct'], 2) ?>% <?= __t('yield.per_year') ?>
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('yield.principal_label') ?></div>
+        <div class="fw-bold fs-5">
+          <?= number_format($yieldData['principal'], 2, ',', '.') ?>
+          <span class="text-muted small fw-normal"><?= $reserve['currency'] ?></span>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('yield.estimated_label') ?></div>
+        <div class="fw-bold fs-5 text-success">
+          + <?= number_format($yieldData['estimated_yield'], 2, ',', '.') ?>
+          <span class="text-muted small fw-normal"><?= $reserve['currency'] ?></span>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('yield.projected_label') ?></div>
+        <div class="fw-bold fs-5 text-warning">
+          <?= number_format($yieldData['projected_total'], 2, ',', '.') ?>
+          <span class="text-muted small fw-normal"><?= $reserve['currency'] ?></span>
+        </div>
+      </div>
+    </div>
+    <?php if (!empty($reserve['yield_start_date'])): ?>
+      <div class="small text-muted">
+        <i class="bi bi-calendar3 me-1"></i>
+        <?= __t('yield.since', ['date' => date('d/m/Y', strtotime($reserve['yield_start_date']))]) ?>
+      </div>
+    <?php endif; ?>
+  </div>
+  <div class="card-footer bg-warning bg-opacity-10 py-2">
+    <small class="text-warning-emphasis">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      <?= __t('yield.disclaimer') ?>
+    </small>
+  </div>
+</div>
+<?php endif; ?>
 
 <!-- Histórico de movimentações -->
 <div class="card">
