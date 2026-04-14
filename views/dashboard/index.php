@@ -227,36 +227,40 @@ $fmtCur = fn(float $v): string =>
             <a href="<?= APP_URL ?>/rates.php?action=refresh"><?= __t('dashboard.rates_fetch') ?></a>
           </div>
         <?php else: ?>
+          <?php
+          // 1 unit of each currency expressed in AED
+          $rateToAed = [
+              'AED' => 1.0,
+              'USD' => (float)($rate['usd_to_aed'] ?? 0),
+              'BRL' => (float)($rate['brl_to_aed'] ?? 0),
+              'INR' => (float)($rate['inr_to_aed'] ?? 0),
+              'EUR' => (float)($rate['eur_to_aed'] ?? 0),
+              'GBP' => (float)($rate['gbp_to_aed'] ?? 0),
+              'BTC' => (float)($rate['btc_to_aed'] ?? 0),
+          ];
+          $currencyFlag = [
+              'AED' => '🇦🇪', 'USD' => '🇺🇸', 'BRL' => '🇧🇷',
+              'INR' => '🇮🇳', 'EUR' => '🇪🇺', 'GBP' => '🇬🇧', 'BTC' => '₿',
+          ];
+          $displayToAed = $rateToAed[$displayCurrency] ?? 1.0;
+          ?>
           <table class="table table-sm align-middle mb-0">
             <tbody>
-              <tr>
-                <td class="ps-3 text-muted">🇺🇸 USD → AED</td>
-                <td class="fw-bold"><?= number_format((float)$rate['usd_to_aed'], 4) ?></td>
-              </tr>
-              <tr>
-                <td class="ps-3 text-muted">🇧🇷 BRL → AED</td>
-                <td class="fw-bold"><?= number_format((float)$rate['brl_to_aed'], 4) ?></td>
-              </tr>
-              <tr>
-                <td class="ps-3 text-muted">🇮🇳 INR → AED</td>
-                <td class="fw-bold"><?= number_format((float)($rate['inr_to_aed'] ?? 0), 4) ?></td>
-              </tr>
-              <tr>
-                <td class="ps-3 text-muted">🇪🇺 EUR → AED</td>
-                <td class="fw-bold"><?= number_format((float)($rate['eur_to_aed'] ?? 0), 4) ?></td>
-              </tr>
-              <tr>
-                <td class="ps-3 text-muted">🇬🇧 GBP → AED</td>
-                <td class="fw-bold"><?= number_format((float)($rate['gbp_to_aed'] ?? 0), 4) ?></td>
-              </tr>
-              <tr>
-                <td class="ps-3 text-muted">₿ BTC → USD</td>
-                <td class="fw-bold">$&nbsp;<?= number_format((float)$rate['btc_to_usd'], 2, ',', '.') ?></td>
-              </tr>
-              <tr>
-                <td class="ps-3 text-muted">₿ BTC → AED</td>
-                <td class="fw-bold"><?= number_format((float)$rate['btc_to_aed'], 2, ',', '.') ?></td>
-              </tr>
+              <?php foreach ($rateToAed as $src => $srcInAed): ?>
+                <?php if ($src === $displayCurrency) continue; ?>
+                <?php
+                  $converted = ($displayToAed > 0) ? ($srcInAed / $displayToAed) : 0.0;
+                  $decimals  = ($src === 'BTC') ? 2 : 4;
+                  $formatted = ($src === 'BTC')
+                      ? number_format($converted, $decimals, ',', '.')
+                      : number_format($converted, $decimals);
+                  $flag = $currencyFlag[$src] ?? '';
+                ?>
+                <tr>
+                  <td class="ps-3 text-muted"><?= $flag ?> <?= $src ?> &rarr; <?= $displayCurrency ?></td>
+                  <td class="fw-bold"><?= $formatted ?></td>
+                </tr>
+              <?php endforeach; ?>
             </tbody>
           </table>
         <?php endif; ?>
