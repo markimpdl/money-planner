@@ -198,8 +198,10 @@ $currencies = ['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'];
     <span><?= __t('statement.empty') ?></span>
   </div>
 <?php else: ?>
-  <div class="card overflow-hidden">
-    <table class="table table-hover align-middle mb-0 datatable" style="font-size:0.875rem;">
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size:0.875rem;">
           <thead class="table-light">
             <tr>
               <th class="ps-3"><?= __t('statement.col_date') ?></th>
@@ -309,7 +311,9 @@ $currencies = ['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'];
               </td>
             </tr>
           </tfoot>
-    </table>
+        </table>
+      </div>
+    </div>
   </div>
 
   <!-- Note about display currency conversion -->
