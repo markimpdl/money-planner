@@ -680,4 +680,37 @@ return [
     'onboarding.step_done_title'        => "You're all set!",
     'onboarding.step_done_body'         => 'You now know the main features. Reopen this guide anytime with the <strong>Show Guide</strong> button.',
 
+    // =========================================================
+    // Profile
+    // =========================================================
+    'nav.profile'              => 'Profile',
+    'profile.title'            => 'My Profile',
+    'profile.subtitle'         => 'Manage your personal information and security',
+    'profile.tab_info'         => 'Personal Info',
+    'profile.tab_password'     => 'Password',
+    'profile.name'             => 'Full name',
+    'profile.email'            => 'Email',
+    'profile.email_hint'       => 'Email cannot be changed.',
+    'profile.phone'            => 'Phone',
+    'profile.photo_change'     => 'Change photo',
+    'profile.photo_hint'       => 'JPG or PNG · max 2 MB',
+    'profile.plan_label'       => 'Current Plan',
+    'profile.plan_free'        => 'Free',
+    'profile.registered_at'    => 'Member since',
+    'profile.current_password' => 'Current password',
+    'profile.new_password'     => 'New password',
+    'profile.confirm_password' => 'Confirm new password',
+    'profile.btn_change_password' => 'Change password',
+
+    'flash.profile.updated'          => 'Profile updated successfully.',
+    'flash.profile.password_changed' => 'Password changed successfully.',
+    'flash.profile.photo_updated'    => 'Photo updated successfully.',
+    'flash.profile.photo_error'      => 'Error uploading photo. Please try again.',
+
+    'err.profile.name_required' => 'Name is required.',
+    'err.profile.name_max'      => 'Name must be at most 100 characters.',
+    'err.profile.password_wrong'=> 'Current password is incorrect.',
+    'err.profile.photo_size'    => 'Photo must be smaller than 2 MB.',
+    'err.profile.photo_type'    => 'Only JPG and PNG files are allowed.',
+
 ];

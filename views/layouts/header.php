@@ -124,13 +124,25 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
 
   <!-- Usuário + idioma -->
   <div class="sidebar-footer border-top border-secondary mt-auto p-3">
-    <div class="d-flex align-items-center gap-2 mb-2">
-      <i class="bi bi-person-circle text-secondary fs-5 flex-shrink-0"></i>
+    <a href="<?= APP_URL ?>/profile.php"
+       class="d-flex align-items-center gap-2 mb-2 text-decoration-none <?= ($activePage ?? '') === 'profile' ? 'opacity-100' : 'opacity-75' ?>">
+      <?php
+        $sfPhoto = auth()['profile_photo'] ?? null;
+        $sfName  = auth()['name'] ?? ($authUser['name'] ?? '');
+        $sfInit  = strtoupper(mb_substr($sfName, 0, 1));
+      ?>
+      <?php if ($sfPhoto): ?>
+        <img src="<?= APP_URL ?>/uploads/<?= e($sfPhoto) ?>"
+             class="rounded-circle flex-shrink-0"
+             style="width:32px;height:32px;object-fit:cover;" alt="">
+      <?php else: ?>
+        <i class="bi bi-person-circle text-secondary fs-5 flex-shrink-0"></i>
+      <?php endif; ?>
       <div class="small overflow-hidden">
         <div class="text-white fw-semibold text-truncate"><?= e($authUser['name']) ?></div>
         <div class="text-secondary text-truncate" style="font-size:0.75rem;"><?= e($authUser['email']) ?></div>
       </div>
-    </div>
+    </a>
     <?php $targetLang = ($lang === 'pt') ? 'en' : 'pt'; ?>
     <div class="d-flex gap-2">
       <a href="<?= APP_URL ?>/logout.php"
