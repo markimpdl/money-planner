@@ -714,4 +714,7 @@ return [
     'profile.plan_expires'        => 'Expires on',
     'err.profile.photo_type'    => 'Only JPG and PNG files are allowed.',
 
+    // Feature gates
+    'feature.upgrade_required' => 'This feature requires a Premium plan. Upgrade to unlock it.',
+
 ];

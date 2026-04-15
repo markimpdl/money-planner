@@ -36,7 +36,7 @@ class User
     {
         $stmt = $this->pdo->prepare(
             'SELECT id, name, email, phone, password_hash, preferred_language,
-                    preferred_display_currency, profile_photo, active
+                    preferred_display_currency, profile_photo, plan_id, active
              FROM users WHERE email = ? LIMIT 1'
         );
         $stmt->execute([$email]);

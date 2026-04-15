@@ -123,6 +123,7 @@ function _attempt_remember_login(): bool
         'name'          => $user['name'],
         'email'         => $user['email'],
         'profile_photo' => $user['profile_photo'] ?? null,
+        'plan_id'       => (int)($user['plan_id'] ?? 1),
     ];
     $_SESSION['lang'] = $user['preferred_language'] ?? DEFAULT_LANGUAGE;
 
