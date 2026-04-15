@@ -120,6 +120,12 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
         <i class="bi bi-robot"></i> <?= __t('nav.consultant') ?>
       </a>
     </li>
+    <li class="nav-item">
+      <a href="<?= APP_URL ?>/plans.php"
+         class="nav-link <?= ($activePage ?? '') === 'plans' ? 'active' : '' ?>">
+        <i class="bi bi-stars"></i> <?= __t('nav.plans') ?>
+      </a>
+    </li>
   </ul>
 
   <!-- Usuário + idioma -->

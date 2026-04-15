@@ -717,4 +717,28 @@ return [
     // Feature gates
     'feature.upgrade_required' => 'This feature requires a Premium plan. Upgrade to unlock it.',
 
+    // Plans page
+    'nav.plans'                  => 'Plans',
+    'plans.title'                => 'Plans & Pricing',
+    'plans.subtitle'             => 'Choose the plan that fits your needs',
+    'plans.your_plan'            => 'Your current plan',
+    'plans.free_forever'         => 'Free forever',
+    'plans.per_month'            => 'month',
+    'plans.btn_current'          => 'Current plan',
+    'plans.btn_upgrade'          => 'Upgrade to Premium',
+    'plans.btn_downgrade'        => 'Downgrade to Free',
+    'plans.upgrade_soon'         => 'Payment coming soon. Stay tuned!',
+    'plans.upgrade_note'         => 'Payment integration coming soon.',
+    'plans.feature_dashboard'    => 'Dashboard & Analytics',
+    'plans.feature_incomes'      => 'Incomes & Expenses',
+    'plans.feature_expenses'     => 'Recurring Entries',
+    'plans.feature_reserves'     => 'Financial Reserves',
+    'plans.feature_budgets'      => 'Monthly Budgets',
+    'plans.feature_assets'       => 'Asset Management',
+
+    // Feature names (displayed in plans page)
+    'feature.crypto_module'        => 'Crypto Portfolio',
+    'feature.ai_consultor'         => 'AI Financial Consultant',
+    'feature.advanced_projections' => 'Advanced Projections',
+    'feature.statement_pdf'        => 'Financial Statement (PDF)',
 ];

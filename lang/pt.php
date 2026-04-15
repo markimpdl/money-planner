@@ -717,4 +717,28 @@ return [
     // Feature gates
     'feature.upgrade_required' => 'Este recurso requer o plano Premium. Faça upgrade para desbloqueá-lo.',
 
+    // Planos
+    'nav.plans'                  => 'Planos',
+    'plans.title'                => 'Planos e Preços',
+    'plans.subtitle'             => 'Escolha o plano que se encaixa na sua necessidade',
+    'plans.your_plan'            => 'Seu plano atual',
+    'plans.free_forever'         => 'Grátis para sempre',
+    'plans.per_month'            => 'mês',
+    'plans.btn_current'          => 'Plano atual',
+    'plans.btn_upgrade'          => 'Fazer Upgrade para Premium',
+    'plans.btn_downgrade'        => 'Voltar para Gratuito',
+    'plans.upgrade_soon'         => 'Pagamento em breve. Fique ligado!',
+    'plans.upgrade_note'         => 'Integração de pagamento em breve.',
+    'plans.feature_dashboard'    => 'Dashboard e Análises',
+    'plans.feature_incomes'      => 'Receitas e Despesas',
+    'plans.feature_expenses'     => 'Lançamentos Recorrentes',
+    'plans.feature_reserves'     => 'Reservas Financeiras',
+    'plans.feature_budgets'      => 'Orçamentos Mensais',
+    'plans.feature_assets'       => 'Gestão de Patrimônio',
+
+    // Nomes de features (exibidos na página de planos)
+    'feature.crypto_module'        => 'Portfólio Cripto',
+    'feature.ai_consultor'         => 'Consultor IA Financeiro',
+    'feature.advanced_projections' => 'Projeções Avançadas',
+    'feature.statement_pdf'        => 'Extrato Financeiro (PDF)',
 ];
