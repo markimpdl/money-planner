@@ -18,31 +18,57 @@ class Income
     // ----------------------------------------------------------
 
     /** Todas as receitas do usuário com nome da pessoa. */
-    public function all(int $userId): array
+    public function all(int $userId, bool $hidePast = false): array
     {
+        $cutoffClause = $hidePast ? $this->pastClause() : '';
         $stmt = $this->pdo->prepare(
             'SELECT i.*, p.name AS person_name
              FROM incomes i
              LEFT JOIN people p ON p.id = i.person_id
-             WHERE i.user_id = ?
+             WHERE i.user_id = ?' . $cutoffClause . '
              ORDER BY i.start_date DESC, i.description'
         );
-        $stmt->execute([$userId]);
+        $params = [$userId];
+        if ($hidePast) {
+            $params[] = date('Y-m-01');
+            $params[] = date('Y-m-01');
+        }
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 
     /** Receitas manuais (não auto-geradas) do usuário. */
-    public function manual(int $userId): array
+    public function manual(int $userId, bool $hidePast = false): array
     {
+        $cutoffClause = $hidePast ? $this->pastClause() : '';
         $stmt = $this->pdo->prepare(
             'SELECT i.*, p.name AS person_name
              FROM incomes i
              LEFT JOIN people p ON p.id = i.person_id
-             WHERE i.user_id = ? AND i.auto_generated = 0
+             WHERE i.user_id = ? AND i.auto_generated = 0' . $cutoffClause . '
              ORDER BY i.start_date DESC, i.description'
         );
-        $stmt->execute([$userId]);
+        $params = [$userId];
+        if ($hidePast) {
+            $params[] = date('Y-m-01');
+            $params[] = date('Y-m-01');
+        }
+        $stmt->execute($params);
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Cláusula SQL que filtra registros passados.
+     * Passado = unique com start_date antes do mês atual
+     *         OU recurring com end_date antes do mês atual.
+     * Requer 2 bindings: cutoff, cutoff.
+     */
+    private function pastClause(): string
+    {
+        return ' AND (
+            (i.entry_type = \'unique\'    AND i.start_date >= ?)
+         OR (i.entry_type = \'recurring\' AND (i.end_date IS NULL OR i.end_date >= ?))
+        )';
     }
 
     /** Busca receita por ID validando que pertence ao usuário. */

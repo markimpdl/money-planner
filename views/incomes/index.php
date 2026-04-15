@@ -6,12 +6,36 @@
     <p class="text-muted mb-0 small"><?= __t('income.subtitle') ?></p>
   </div>
   <div class="d-flex gap-2">
+    <?php
+      // Build URLs preserving both toggle params
+      $autoParam = $showAuto ? 'show_auto=1' : '';
+      $pastParam  = $showPast ? 'show_past=1' : '';
+      $urlBase    = APP_URL . '/incomes.php';
+
+      $urlToggleAuto = $urlBase . '?' . implode('&', array_filter([
+          $showAuto ? '' : 'show_auto=1',
+          $pastParam,
+      ]));
+      $urlTogglePast = $urlBase . '?' . implode('&', array_filter([
+          $autoParam,
+          $showPast ? '' : 'show_past=1',
+      ]));
+    ?>
+    <?php if ($showPast): ?>
+      <a href="<?= $urlTogglePast ?>" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-clock-history me-1"></i><?= __t('lbl.hide_past') ?>
+      </a>
+    <?php else: ?>
+      <a href="<?= $urlTogglePast ?>" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-clock-history me-1"></i><?= __t('lbl.show_past') ?>
+      </a>
+    <?php endif; ?>
     <?php if ($showAuto): ?>
-      <a href="<?= APP_URL ?>/incomes.php" class="btn btn-outline-secondary btn-sm">
+      <a href="<?= $urlToggleAuto ?>" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-eye-slash me-1"></i><?= __t('lbl.hide_auto') ?>
       </a>
     <?php else: ?>
-      <a href="<?= APP_URL ?>/incomes.php?show_auto=1" class="btn btn-outline-secondary btn-sm">
+      <a href="<?= $urlToggleAuto ?>" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-eye me-1"></i><?= __t('lbl.show_auto') ?>
       </a>
     <?php endif; ?>

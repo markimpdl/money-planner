@@ -19,9 +19,14 @@ class ExpenseController
 
     public function index(): void
     {
-        $userId     = auth_id();
-        $showAuto   = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
-        $expenses   = $showAuto ? $this->model->all($userId) : $this->model->manual($userId);
+        $userId   = auth_id();
+        $showAuto = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
+        $showPast = isset($_GET['show_past']) && $_GET['show_past'] === '1';
+        $hidePast = !$showPast;
+
+        $expenses   = $showAuto
+            ? $this->model->all($userId, $hidePast)
+            : $this->model->manual($userId, $hidePast);
         $categories = Expense::categories();
         $activePage = 'expenses';
         $pageTitle  = __t('expense.title');
