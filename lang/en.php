@@ -66,6 +66,7 @@ return [
     'auth.forgot_hint'         => 'Enter your email to receive a recovery link.',
     'auth.lang_pt'             => '🇧🇷 Português',
     'auth.lang_en'             => '🇺🇸 English',
+    'auth.remember_me'         => 'Keep me signed in',
 
     // =========================================================
     // Validation
