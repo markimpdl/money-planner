@@ -16,6 +16,7 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
   <title><?= isset($pageTitle) ? e($pageTitle) . ' — ' : '' ?><?= APP_NAME ?></title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/2.0.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
   <link href="<?= APP_URL ?>/assets/css/style.css" rel="stylesheet">
 </head>
 <body class="<?= $isLogged ? 'app-layout' : 'auth-layout' ?>">
