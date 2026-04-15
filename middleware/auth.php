@@ -5,23 +5,162 @@
 
 /**
  * Exige usuário autenticado.
- * Redireciona para login se não houver sessão ativa.
+ * Se não houver sessão ativa, tenta autenticar via cookie remember-me.
+ * Redireciona para login se nenhuma opção funcionar.
  */
 function require_auth(): void
 {
-    if (!isset($_SESSION['user'])) {
-        flash('warning', 'Faça login para continuar.');
-        redirect('/login.php');
+    if (isset($_SESSION['user'])) {
+        return;
     }
+
+    if (_attempt_remember_login()) {
+        return;
+    }
+
+    flash('warning', __t('auth.login_required'));
+    redirect('/login.php');
 }
 
 /**
- * Redireciona para o dashboard se o usuário já estiver logado.
+ * Redireciona para o dashboard se o usuário já estiver logado
+ * (via sessão ou cookie remember-me).
  * Usar nas páginas de guest (login, register, etc.).
  */
 function require_guest(): void
 {
     if (isset($_SESSION['user'])) {
         redirect('/dashboard.php');
+    }
+
+    if (_attempt_remember_login()) {
+        redirect('/dashboard.php');
+    }
+}
+
+// ----------------------------------------------------------
+// Remember-me helpers (internal — prefixed with _)
+// ----------------------------------------------------------
+
+const REMEMBER_COOKIE  = 'mp_remember';
+const REMEMBER_DAYS    = 30;
+
+/**
+ * Tries to authenticate the user via the remember-me cookie.
+ * On success: creates session, rotates token (security), returns true.
+ * On any failure: clears stale cookie, returns false.
+ *
+ * Uses split-token strategy:
+ *   cookie  = selector:raw_token
+ *   DB      = selector + hash('sha256', raw_token)
+ *   Verification uses hash_equals() to prevent timing attacks.
+ */
+function _attempt_remember_login(): bool
+{
+    $cookie = $_COOKIE[REMEMBER_COOKIE] ?? '';
+    if ($cookie === '' || !str_contains($cookie, ':')) {
+        return false;
+    }
+
+    [$selector, $rawToken] = explode(':', $cookie, 2);
+
+    if ($selector === '' || $rawToken === '') {
+        _clear_remember_cookie();
+        return false;
+    }
+
+    require_once ROOT_PATH . '/models/User.php';
+    $userModel = new User();
+
+    // Lookup by selector (safe: no timing leak here)
+    $record = $userModel->findRememberToken($selector);
+
+    if (!$record) {
+        _clear_remember_cookie();
+        return false;
+    }
+
+    // Verify raw token against stored hash (constant-time)
+    if (!hash_equals($record['token_hash'], hash('sha256', $rawToken))) {
+        // Possible token theft — delete this selector to be safe
+        $userModel->deleteRememberToken($selector);
+        _clear_remember_cookie();
+        return false;
+    }
+
+    // Check expiry
+    if (strtotime($record['expires_at']) < time()) {
+        $userModel->deleteRememberToken($selector);
+        _clear_remember_cookie();
+        return false;
+    }
+
+    // Load user
+    $user = $userModel->findById((int)$record['user_id']);
+
+    if (!$user || !$user['active']) {
+        $userModel->deleteRememberToken($selector);
+        _clear_remember_cookie();
+        return false;
+    }
+
+    // ── Token rotation (prevents token reuse after cookie theft) ──
+    $userModel->deleteRememberToken($selector);
+    $newSelector = bin2hex(random_bytes(16));
+    $newRawToken = bin2hex(random_bytes(32));
+    $userModel->createRememberToken(
+        (int)$user['id'],
+        $newSelector,
+        hash('sha256', $newRawToken),
+        REMEMBER_DAYS
+    );
+    _set_remember_cookie($newSelector . ':' . $newRawToken);
+
+    // ── Create authenticated session ──────────────────────────────
+    session_regenerate_id(true);
+    $_SESSION['user'] = [
+        'id'    => (int)$user['id'],
+        'name'  => $user['name'],
+        'email' => $user['email'],
+    ];
+    $_SESSION['lang'] = $user['preferred_language'] ?? DEFAULT_LANGUAGE;
+
+    // Load persisted display currency preference
+    if (!empty($user['preferred_display_currency'])) {
+        $_SESSION['display_currency'] = $user['preferred_display_currency'];
+    }
+
+    return true;
+}
+
+/**
+ * Sets the remember-me cookie with secure defaults.
+ */
+function _set_remember_cookie(string $value): void
+{
+    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
+    setcookie(REMEMBER_COOKIE, $value, [
+        'expires'  => time() + (REMEMBER_DAYS * 86400),
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => $secure,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+/**
+ * Expires the remember-me cookie in the browser.
+ */
+function _clear_remember_cookie(): void
+{
+    if (isset($_COOKIE[REMEMBER_COOKIE])) {
+        setcookie(REMEMBER_COOKIE, '', [
+            'expires'  => time() - 3600,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
     }
 }

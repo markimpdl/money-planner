@@ -29,7 +29,8 @@ class User
     public function findByEmail(string $email): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, email, phone, password_hash, preferred_language, active
+            'SELECT id, name, email, phone, password_hash, preferred_language,
+                    preferred_display_currency, active
              FROM users WHERE email = ? LIMIT 1'
         );
         $stmt->execute([$email]);
@@ -87,6 +88,63 @@ class User
             'UPDATE users SET preferred_language = ?, updated_at = NOW() WHERE id = ?'
         );
         return $stmt->execute([$lang, $id]);
+    }
+
+    public function updateDisplayCurrency(int $id, string $currency): bool
+    {
+        $allowed  = ['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'];
+        $currency = in_array($currency, $allowed, true) ? $currency : 'AED';
+        $stmt     = $this->pdo->prepare(
+            'UPDATE users SET preferred_display_currency = ?, updated_at = NOW() WHERE id = ?'
+        );
+        return $stmt->execute([$currency, $id]);
+    }
+
+    // ----------------------------------------------------------
+    // Remember-me tokens (split-token strategy)
+    // ----------------------------------------------------------
+
+    /**
+     * Inserts a new remember-me token. Raw token is never stored — only its SHA-256 hash.
+     *
+     * @param string $selector   Public lookup key (hex, 32 chars)
+     * @param string $tokenHash  hash('sha256', $rawToken)
+     * @param int    $days       Cookie/token lifetime in days
+     */
+    public function createRememberToken(int $userId, string $selector, string $tokenHash, int $days = 30): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO remember_tokens (user_id, selector, token_hash, expires_at, created_at)
+             VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? DAY), NOW())'
+        );
+        return $stmt->execute([$userId, $selector, $tokenHash, $days]);
+    }
+
+    /** Finds a token record by selector (does not verify the token itself). */
+    public function findRememberToken(string $selector): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, user_id, selector, token_hash, expires_at
+             FROM remember_tokens
+             WHERE selector = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$selector]);
+        return $stmt->fetch() ?: null;
+    }
+
+    /** Deletes a single token by selector (used on logout or token rotation). */
+    public function deleteRememberToken(string $selector): bool
+    {
+        $stmt = $this->pdo->prepare('DELETE FROM remember_tokens WHERE selector = ?');
+        return $stmt->execute([$selector]);
+    }
+
+    /** Deletes all tokens for a user (e.g. on password change). */
+    public function deleteAllRememberTokens(int $userId): bool
+    {
+        $stmt = $this->pdo->prepare('DELETE FROM remember_tokens WHERE user_id = ?');
+        return $stmt->execute([$userId]);
     }
 
     // ----------------------------------------------------------

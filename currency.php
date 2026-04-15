@@ -15,6 +15,12 @@ if (!in_array($currency, $allowed, true)) {
 
 $_SESSION['display_currency'] = $currency;
 
+// Persist preference to DB if user is logged in
+if (isset($_SESSION['user']['id'])) {
+    require_once __DIR__ . '/models/User.php';
+    (new User())->updateDisplayCurrency((int)$_SESSION['user']['id'], $currency);
+}
+
 // Redireciona para a página informada ou para o dashboard
 $redirect = $_GET['redirect'] ?? '';
 

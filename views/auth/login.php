@@ -38,6 +38,15 @@
           </div>
         </div>
 
+        <div class="mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="remember_me" id="remember_me" value="1">
+            <label class="form-check-label text-muted small" for="remember_me">
+              <?= __t('auth.remember_me') ?>
+            </label>
+          </div>
+        </div>
+
         <div class="d-grid">
           <button type="submit" class="btn btn-primary btn-lg fw-semibold">
             <i class="bi bi-box-arrow-in-right me-2"></i><?= __t('auth.login') ?>

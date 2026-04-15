@@ -107,6 +107,24 @@ class AuthController
             ];
             $_SESSION['lang'] = $user['preferred_language'];
 
+            // Load persisted display currency preference
+            if (!empty($user['preferred_display_currency'])) {
+                $_SESSION['display_currency'] = $user['preferred_display_currency'];
+            }
+
+            // Remember-me: set persistent cookie if requested
+            if (($_POST['remember_me'] ?? '') === '1') {
+                $selector    = bin2hex(random_bytes(16));
+                $rawToken    = bin2hex(random_bytes(32));
+                $this->userModel->createRememberToken(
+                    (int)$user['id'],
+                    $selector,
+                    hash('sha256', $rawToken),
+                    REMEMBER_DAYS
+                );
+                _set_remember_cookie($selector . ':' . $rawToken);
+            }
+
             clear_old();
             redirect('/dashboard.php');
         }
@@ -122,6 +140,16 @@ class AuthController
 
     public function logout(): void
     {
+        // Revoke remember-me token for this device before clearing session
+        $cookie = $_COOKIE[REMEMBER_COOKIE] ?? '';
+        if ($cookie !== '' && str_contains($cookie, ':')) {
+            [$selector] = explode(':', $cookie, 2);
+            if ($selector !== '') {
+                $this->userModel->deleteRememberToken($selector);
+            }
+        }
+        _clear_remember_cookie();
+
         // Limpa a sessão de forma segura
         $_SESSION = [];
 
