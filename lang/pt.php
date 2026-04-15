@@ -648,5 +648,36 @@ return [
     'statement.filter_apply'   => 'Aplicar',
     'statement.currency_note'  => 'Valores convertidos para :currency usando a cotação de :date. Os valores originais estão armazenados em suas respectivas moedas.',
 
+    // =========================================================
+    // Tour de Onboarding
+    // =========================================================
+    'onboarding.btn_show_guide'  => 'Mostrar Guia',
+    'onboarding.btn_next'        => 'Próximo',
+    'onboarding.btn_prev'        => 'Anterior',
+    'onboarding.btn_done'        => 'Concluir',
+    'onboarding.btn_skip'        => 'Pular',
+
+    'onboarding.step_welcome_title'     => 'Bem-vindo ao Money Planner!',
+    'onboarding.step_welcome_body'      => 'Este guia rápido mostra as principais funcionalidades. Você pode pular e reabrir pelo botão <strong>Mostrar Guia</strong>.',
+    'onboarding.step_month_title'       => 'Resumo do Mês',
+    'onboarding.step_month_body'        => 'Veja o mês atual de forma rápida: total de receitas, despesas e saldo mensal.',
+    'onboarding.step_patrimony_title'   => 'Patrimônio Total',
+    'onboarding.step_patrimony_body'    => 'Acompanhe seus ativos: reservas, criptos e outros patrimônios — convertidos para a moeda de exibição.',
+    'onboarding.step_incomes_title'     => 'Receitas',
+    'onboarding.step_incomes_body'      => 'Cadastre suas receitas aqui. Suporta lançamentos únicos e recorrentes.',
+    'onboarding.step_expenses_title'    => 'Despesas',
+    'onboarding.step_expenses_body'     => 'Registre despesas por categoria. Marque como fixas ou variáveis e configure recorrências.',
+    'onboarding.step_budgets_title'     => 'Orçamentos',
+    'onboarding.step_budgets_body'      => 'Defina um limite mensal por categoria e acompanhe o progresso em tempo real.',
+    'onboarding.step_reserves_title'    => 'Reservas',
+    'onboarding.step_reserves_body'     => 'Gerencie suas reservas financeiras — fundo de emergência, metas de poupança e mais.',
+    'onboarding.step_btc_title'         => 'Cripto',
+    'onboarding.step_btc_body'          => 'Acompanhe seu portfólio de criptomoedas com preço atual e cálculo de lucro/perda.',
+    'onboarding.step_projections_title' => 'Projeções',
+    'onboarding.step_projections_body'  => 'Veja receitas, despesas e patrimônio projetados para os próximos 12, 24 ou 36 meses.',
+    'onboarding.step_consultant_title'  => 'Consultor IA',
+    'onboarding.step_consultant_body'   => 'Pergunte qualquer coisa sobre suas finanças. O IA tem acesso aos seus dados e pode ajudar no planejamento.',
+    'onboarding.step_done_title'        => 'Tudo pronto!',
+    'onboarding.step_done_body'         => 'Agora você conhece as principais funcionalidades. Reabra este guia pelo botão <strong>Mostrar Guia</strong> no dashboard.',
 
 ];

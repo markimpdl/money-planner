@@ -5,6 +5,7 @@
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
 require_once ROOT_PATH . '/models/Budget.php';
+require_once ROOT_PATH . '/models/User.php';
 
 class DashboardController
 {
@@ -74,6 +75,13 @@ class DashboardController
                 $bs['budget_aed'] = $cvt($bs['budget_aed']);
             }
             unset($bs);
+        }
+
+        // Onboarding tour — auto-start on first visit; graceful if migration not run
+        try {
+            $showOnboarding = (new User())->isOnboardingPending($userId);
+        } catch (Throwable $e) {
+            $showOnboarding = false;
         }
 
         $activePage = 'dashboard';
