@@ -542,4 +542,46 @@ return [
     'month.short.11' => 'Nov',
     'month.short.12' => 'Dec',
 
+    // =========================================================
+    // Onboarding tour
+    // =========================================================
+    'onboarding.btn_show_guide'  => 'Show Guide',
+    'onboarding.btn_next'        => 'Next',
+    'onboarding.btn_prev'        => 'Back',
+    'onboarding.btn_done'        => 'Finish',
+    'onboarding.btn_skip'        => 'Skip',
+
+    'onboarding.step_welcome_title'     => 'Welcome to Money Planner!',
+    'onboarding.step_welcome_body'      => 'This quick guide will show you the main features of the system. You can skip at any time and restart it using the <strong>Show Guide</strong> button on this page.',
+
+    'onboarding.step_month_title'       => 'Monthly Summary',
+    'onboarding.step_month_body'        => 'These cards show your <strong>current month</strong> at a glance: total incomes, total expenses, and your monthly balance.',
+
+    'onboarding.step_patrimony_title'   => 'Total Wealth',
+    'onboarding.step_patrimony_body'    => 'Track the full picture of your financial assets: <strong>reserves</strong>, <strong>BTC</strong>, and <strong>other assets</strong> — all converted to your selected display currency.',
+
+    'onboarding.step_incomes_title'     => 'Incomes',
+    'onboarding.step_incomes_body'      => 'Register your <strong>incomes</strong> here — salaries, freelance, rental income, and more. Supports one-time and recurring entries.',
+
+    'onboarding.step_expenses_title'    => 'Expenses',
+    'onboarding.step_expenses_body'     => 'Track your <strong>expenses</strong> by category and type. Mark them as fixed or variable and set up recurring entries.',
+
+    'onboarding.step_budgets_title'     => 'Budgets',
+    'onboarding.step_budgets_body'      => 'Set a <strong>monthly spending limit</strong> per expense category and see how you are progressing against it in real time.',
+
+    'onboarding.step_reserves_title'    => 'Reserves',
+    'onboarding.step_reserves_body'     => 'Manage your <strong>financial reserves</strong> — emergency fund, travel fund, and more. Make deposits, withdrawals, and track movements.',
+
+    'onboarding.step_btc_title'         => 'BTC Holdings',
+    'onboarding.step_btc_body'          => 'Track your <strong>Bitcoin</strong> position with current market price and profit/loss calculation.',
+
+    'onboarding.step_projections_title' => 'Projections',
+    'onboarding.step_projections_body'  => 'See a <strong>forward-looking view</strong> of your finances: projected income, expenses, and total wealth for the next 12, 24, or 36 months.',
+
+    'onboarding.step_consultant_title'  => 'Financial Consultant',
+    'onboarding.step_consultant_body'   => 'Ask anything about your finances! The <strong>AI Consultant</strong> has access to your data and can help you analyze your budget and plan your goals.',
+
+    'onboarding.step_done_title'        => "You're all set!",
+    'onboarding.step_done_body'         => 'You now know the main features of Money Planner. You can reopen this guide anytime using the <strong>Show Guide</strong> button on the dashboard.',
+
 ];

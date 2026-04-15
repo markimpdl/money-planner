@@ -542,4 +542,46 @@ return [
     'month.short.11' => 'Nov',
     'month.short.12' => 'Dez',
 
+    // =========================================================
+    // Tour de Onboarding
+    // =========================================================
+    'onboarding.btn_show_guide'  => 'Mostrar Guia',
+    'onboarding.btn_next'        => 'Próximo',
+    'onboarding.btn_prev'        => 'Anterior',
+    'onboarding.btn_done'        => 'Concluir',
+    'onboarding.btn_skip'        => 'Pular',
+
+    'onboarding.step_welcome_title'     => 'Bem-vindo ao Money Planner!',
+    'onboarding.step_welcome_body'      => 'Este guia rápido vai mostrar as principais funcionalidades do sistema. Você pode pular a qualquer momento e reabrir pelo botão <strong>Mostrar Guia</strong> nesta página.',
+
+    'onboarding.step_month_title'       => 'Resumo do Mês',
+    'onboarding.step_month_body'        => 'Esses cards mostram o <strong>mês atual</strong> de forma rápida: total de receitas, total de despesas e seu saldo mensal.',
+
+    'onboarding.step_patrimony_title'   => 'Patrimônio Total',
+    'onboarding.step_patrimony_body'    => 'Acompanhe o panorama completo dos seus ativos: <strong>reservas</strong>, <strong>BTC</strong> e <strong>outros patrimônios</strong> — tudo convertido para a moeda de exibição escolhida.',
+
+    'onboarding.step_incomes_title'     => 'Receitas',
+    'onboarding.step_incomes_body'      => 'Cadastre suas <strong>receitas</strong> aqui — salários, freelas, aluguel e mais. Suporta lançamentos únicos e recorrentes.',
+
+    'onboarding.step_expenses_title'    => 'Despesas',
+    'onboarding.step_expenses_body'     => 'Registre suas <strong>despesas</strong> por categoria e tipo. Marque como fixas ou variáveis e configure recorrências.',
+
+    'onboarding.step_budgets_title'     => 'Orçamentos',
+    'onboarding.step_budgets_body'      => 'Defina um <strong>limite mensal</strong> por categoria de despesa e acompanhe em tempo real se está dentro do orçamento.',
+
+    'onboarding.step_reserves_title'    => 'Reservas',
+    'onboarding.step_reserves_body'     => 'Gerencie suas <strong>reservas financeiras</strong> — fundo de emergência, viagem, e outras. Faça depósitos, saques e acompanhe o histórico.',
+
+    'onboarding.step_btc_title'         => 'BTC',
+    'onboarding.step_btc_body'          => 'Acompanhe sua posição em <strong>Bitcoin</strong> com o preço atual de mercado e o cálculo de lucro/perda.',
+
+    'onboarding.step_projections_title' => 'Projeções',
+    'onboarding.step_projections_body'  => 'Veja uma <strong>visão futura</strong> das suas finanças: receitas, despesas e patrimônio projetados para os próximos 12, 24 ou 36 meses.',
+
+    'onboarding.step_consultant_title'  => 'Consultor Financeiro',
+    'onboarding.step_consultant_body'   => 'Pergunte qualquer coisa sobre suas finanças! O <strong>Consultor IA</strong> tem acesso aos seus dados e pode ajudar a analisar seu orçamento e planejar seus objetivos.',
+
+    'onboarding.step_done_title'        => 'Tudo pronto!',
+    'onboarding.step_done_body'         => 'Agora você conhece as principais funcionalidades do Money Planner. Reabra este guia a qualquer momento pelo botão <strong>Mostrar Guia</strong> no dashboard.',
+
 ];

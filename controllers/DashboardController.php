@@ -5,6 +5,7 @@
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
 require_once ROOT_PATH . '/models/Budget.php';
+require_once ROOT_PATH . '/models/User.php';
 
 class DashboardController
 {
@@ -75,6 +76,9 @@ class DashboardController
             }
             unset($bs);
         }
+
+        // Onboarding tour — show automatically on first dashboard visit
+        $showOnboarding = (new User())->isOnboardingPending($userId);
 
         $activePage = 'dashboard';
         $pageTitle  = __t('dashboard.title');

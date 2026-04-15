@@ -16,6 +16,7 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
   <title><?= isset($pageTitle) ? e($pageTitle) . ' — ' : '' ?><?= APP_NAME ?></title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/minified/introjs.min.css" rel="stylesheet">
   <link href="<?= APP_URL ?>/assets/css/style.css" rel="stylesheet">
 </head>
 <body class="<?= $isLogged ? 'app-layout' : 'auth-layout' ?>">
@@ -31,7 +32,7 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
 
   <ul class="nav flex-column mt-2 flex-grow-1">
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/dashboard.php"
+      <a id="nav-dashboard" href="<?= APP_URL ?>/dashboard.php"
          class="nav-link <?= ($activePage ?? '') === 'dashboard' ? 'active' : '' ?>">
         <i class="bi bi-speedometer2"></i> <?= __t('nav.dashboard') ?>
       </a>
@@ -43,31 +44,31 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       </a>
     </li>
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/incomes.php"
+      <a id="nav-incomes" href="<?= APP_URL ?>/incomes.php"
          class="nav-link <?= ($activePage ?? '') === 'incomes' ? 'active' : '' ?>">
         <i class="bi bi-arrow-up-circle"></i> <?= __t('nav.incomes') ?>
       </a>
     </li>
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/expenses.php"
+      <a id="nav-expenses" href="<?= APP_URL ?>/expenses.php"
          class="nav-link <?= ($activePage ?? '') === 'expenses' ? 'active' : '' ?>">
         <i class="bi bi-arrow-down-circle"></i> <?= __t('nav.expenses') ?>
       </a>
     </li>
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/budgets.php"
+      <a id="nav-budgets" href="<?= APP_URL ?>/budgets.php"
          class="nav-link <?= ($activePage ?? '') === 'budgets' ? 'active' : '' ?>">
         <i class="bi bi-clipboard-data"></i> <?= __t('nav.budgets') ?>
       </a>
     </li>
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/reserves.php"
+      <a id="nav-reserves" href="<?= APP_URL ?>/reserves.php"
          class="nav-link <?= ($activePage ?? '') === 'reserves' ? 'active' : '' ?>">
         <i class="bi bi-piggy-bank"></i> <?= __t('nav.reserves') ?>
       </a>
     </li>
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/btc.php"
+      <a id="nav-btc" href="<?= APP_URL ?>/btc.php"
          class="nav-link <?= ($activePage ?? '') === 'btc' ? 'active' : '' ?>">
         <i class="bi bi-currency-bitcoin"></i> <?= __t('nav.btc') ?>
       </a>
@@ -85,7 +86,7 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       </a>
     </li>
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/projections.php"
+      <a id="nav-projections" href="<?= APP_URL ?>/projections.php"
          class="nav-link <?= ($activePage ?? '') === 'projections' ? 'active' : '' ?>">
         <i class="bi bi-bar-chart-line"></i> <?= __t('nav.projections') ?>
       </a>
@@ -97,7 +98,7 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       </div>
     </li>
     <li class="nav-item">
-      <a href="<?= APP_URL ?>/consultant.php"
+      <a id="nav-consultant" href="<?= APP_URL ?>/consultant.php"
          class="nav-link <?= ($activePage ?? '') === 'consultant' ? 'active' : '' ?>">
         <i class="bi bi-robot"></i> <?= __t('nav.consultant') ?>
       </a>

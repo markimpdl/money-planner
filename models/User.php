@@ -72,6 +72,24 @@ class User
     // Atualização
     // ----------------------------------------------------------
 
+    public function isOnboardingPending(int $id): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT onboarding_completed FROM users WHERE id = ? LIMIT 1'
+        );
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row !== false && !(bool)$row['onboarding_completed'];
+    }
+
+    public function markOnboardingCompleted(int $id): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET onboarding_completed = 1, updated_at = NOW() WHERE id = ?'
+        );
+        return $stmt->execute([$id]);
+    }
+
     public function updatePassword(int $id, string $passwordHash): bool
     {
         $stmt = $this->pdo->prepare(
