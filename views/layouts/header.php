@@ -19,6 +19,16 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
   <link href="https://cdn.datatables.net/2.0.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/minified/introjs.min.css" rel="stylesheet">
   <link href="<?= APP_URL ?>/assets/css/style.css" rel="stylesheet">
+  <style>
+    .introjs-skipbutton {
+      font-size: 1.2rem !important;
+      line-height: 1 !important;
+      padding: 2px 8px !important;
+      border: none !important;
+      color: #6c757d !important;
+    }
+    .introjs-skipbutton:hover { color: #212529 !important; }
+  </style>
 </head>
 <body class="<?= $isLogged ? 'app-layout' : 'auth-layout' ?>">
 
