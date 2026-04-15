@@ -107,6 +107,19 @@ class AuthController
             ];
             $_SESSION['lang'] = $user['preferred_language'];
 
+            // Remember-me: cria cookie persistente de 30 dias
+            if (($_POST['remember_me'] ?? '') === '1') {
+                $selector    = bin2hex(random_bytes(16));
+                $rawToken    = bin2hex(random_bytes(32));
+                $this->userModel->createRememberToken(
+                    (int)$user['id'],
+                    $selector,
+                    hash('sha256', $rawToken),
+                    REMEMBER_DAYS
+                );
+                _set_remember_cookie($selector . ':' . $rawToken);
+            }
+
             clear_old();
             redirect('/dashboard.php');
         }
@@ -122,6 +135,16 @@ class AuthController
 
     public function logout(): void
     {
+        // Revoga o token remember-me deste dispositivo
+        $cookie = $_COOKIE[REMEMBER_COOKIE] ?? '';
+        if ($cookie !== '' && str_contains($cookie, ':')) {
+            [$selector] = explode(':', $cookie, 2);
+            if ($selector !== '') {
+                $this->userModel->deleteRememberToken($selector);
+            }
+        }
+        _clear_remember_cookie();
+
         // Limpa a sessão de forma segura
         $_SESSION = [];
 

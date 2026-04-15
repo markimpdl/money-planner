@@ -90,6 +90,35 @@ class User
         return $stmt->execute([$id]);
     }
 
+    // ----------------------------------------------------------
+    // Remember-me tokens (split-token strategy)
+    // ----------------------------------------------------------
+
+    public function createRememberToken(int $userId, string $selector, string $tokenHash, int $days = 30): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO remember_tokens (user_id, selector, token_hash, expires_at, created_at)
+             VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? DAY), NOW())'
+        );
+        return $stmt->execute([$userId, $selector, $tokenHash, $days]);
+    }
+
+    public function findRememberToken(string $selector): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, user_id, selector, token_hash, expires_at
+             FROM remember_tokens WHERE selector = ? LIMIT 1'
+        );
+        $stmt->execute([$selector]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function deleteRememberToken(string $selector): bool
+    {
+        $stmt = $this->pdo->prepare('DELETE FROM remember_tokens WHERE selector = ?');
+        return $stmt->execute([$selector]);
+    }
+
     public function updatePassword(int $id, string $passwordHash): bool
     {
         $stmt = $this->pdo->prepare(

@@ -78,7 +78,13 @@ class DashboardController
         }
 
         // Onboarding tour — show automatically on first dashboard visit
-        $showOnboarding = (new User())->isOnboardingPending($userId);
+        // Wrapped in try/catch: if migration 007 was not yet applied,
+        // the column may not exist — fail gracefully instead of crashing.
+        try {
+            $showOnboarding = (new User())->isOnboardingPending($userId);
+        } catch (Throwable $e) {
+            $showOnboarding = false;
+        }
 
         $activePage = 'dashboard';
         $pageTitle  = __t('dashboard.title');

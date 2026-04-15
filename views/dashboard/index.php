@@ -444,8 +444,10 @@ $tourSteps = [
     };
 
     if (autoRun) {
-        // Small delay so the page is fully painted before the tour starts
-        setTimeout(window.startTour, 600);
+        // Wait for all scripts (including intro.js from footer) to finish loading
+        window.addEventListener('load', function () {
+            setTimeout(window.startTour, 400);
+        });
     }
 })();
 </script>
