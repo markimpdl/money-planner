@@ -53,10 +53,8 @@
     </span>
   </div>
 <?php else: ?>
-  <div class="card">
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+  <div class="card overflow-hidden">
+    <table class="table table-hover align-middle mb-0 datatable">
           <thead class="table-light">
             <tr>
               <th><?= __t('lbl.id') ?></th>
@@ -129,9 +127,7 @@
               </tr>
             <?php endforeach; ?>
           </tbody>
-        </table>
-      </div>
-    </div>
+    </table>
   </div>
 <?php endif; ?>
 
