@@ -129,6 +129,8 @@ return [
     'lbl.variation'   => 'Change',
     'lbl.show_auto'   => 'Show automatic',
     'lbl.hide_auto'   => 'Hide automatic',
+    'lbl.show_past'   => 'Show past',
+    'lbl.hide_past'   => 'Hide past',
     'lbl.auto_badge'  => 'Automatic',
 
     'confirm.deactivate' => 'Deactivate ":name"?',

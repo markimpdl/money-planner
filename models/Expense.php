@@ -40,31 +40,57 @@ class Expense
     // ----------------------------------------------------------
 
     /** Todas as despesas do usuário. */
-    public function all(int $userId): array
+    public function all(int $userId, bool $hidePast = false): array
     {
+        $cutoffClause = $hidePast ? $this->pastClause() : '';
         $stmt = $this->pdo->prepare(
             'SELECT e.*, p.name AS person_name
              FROM expenses e
              LEFT JOIN people p ON p.id = e.person_id
-             WHERE e.user_id = ?
+             WHERE e.user_id = ?' . $cutoffClause . '
              ORDER BY e.start_date DESC, e.description'
         );
-        $stmt->execute([$userId]);
+        $params = [$userId];
+        if ($hidePast) {
+            $params[] = date('Y-m-01');
+            $params[] = date('Y-m-01');
+        }
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 
     /** Despesas manuais (não auto-geradas) do usuário. */
-    public function manual(int $userId): array
+    public function manual(int $userId, bool $hidePast = false): array
     {
+        $cutoffClause = $hidePast ? $this->pastClause() : '';
         $stmt = $this->pdo->prepare(
             'SELECT e.*, p.name AS person_name
              FROM expenses e
              LEFT JOIN people p ON p.id = e.person_id
-             WHERE e.user_id = ? AND e.auto_generated = 0
+             WHERE e.user_id = ? AND e.auto_generated = 0' . $cutoffClause . '
              ORDER BY e.start_date DESC, e.description'
         );
-        $stmt->execute([$userId]);
+        $params = [$userId];
+        if ($hidePast) {
+            $params[] = date('Y-m-01');
+            $params[] = date('Y-m-01');
+        }
+        $stmt->execute($params);
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Cláusula SQL que filtra registros passados.
+     * Passado = unique com start_date antes do mês atual
+     *         OU recurring com end_date antes do mês atual.
+     * Requer 2 bindings: cutoff, cutoff.
+     */
+    private function pastClause(): string
+    {
+        return ' AND (
+            (e.entry_type = \'unique\'    AND e.start_date >= ?)
+         OR (e.entry_type = \'recurring\' AND (e.end_date IS NULL OR e.end_date >= ?))
+        )';
     }
 
     /** Busca despesa por ID validando que pertence ao usuário. */
