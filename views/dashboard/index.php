@@ -11,6 +11,9 @@ $fmtCur = fn(float $v): string =>
     <p class="text-muted mb-0 small"><?= date('d \d\e F \d\e Y') ?></p>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2">
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.startTour && window.startTour()">
+      <i class="bi bi-question-circle me-1"></i><?= __t('onboarding.btn_show_guide') ?>
+    </button>
     <div class="btn-group btn-group-sm" role="group" aria-label="<?= __t('display.currency') ?>">
       <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
         <a href="<?= APP_URL ?>/currency.php?currency=<?= $cur ?>&redirect=/dashboard.php"
@@ -34,7 +37,7 @@ $fmtCur = fn(float $v): string =>
 <!-- ================================================================
      LINHA 1 — Mês atual
      ================================================================ -->
-<div class="row g-3 mb-3">
+<div id="dash-month-section" class="row g-3 mb-3">
 
   <div class="col-sm-6 col-xl-4">
     <div class="card h-100 border-0 shadow-sm">
@@ -85,7 +88,7 @@ $fmtCur = fn(float $v): string =>
 <!-- ================================================================
      LINHA 2 — Patrimônio (Reservas + BTC + Assets)
      ================================================================ -->
-<div class="row g-3 mb-4">
+<div id="dash-patrimony-section" class="row g-3 mb-4">
 
   <div class="col-sm-6 col-xl-3">
     <div class="card h-100 border-0 shadow-sm">
@@ -353,6 +356,52 @@ $fmtCur = fn(float $v): string =>
             }
         }
     });
+})();
+</script>
+
+<?php
+$tourSteps = [
+    ['title' => __t('onboarding.step_welcome_title'),    'intro' => __t('onboarding.step_welcome_body')],
+    ['element' => '#dash-month-section',    'title' => __t('onboarding.step_month_title'),      'intro' => __t('onboarding.step_month_body')],
+    ['element' => '#dash-patrimony-section','title' => __t('onboarding.step_patrimony_title'),  'intro' => __t('onboarding.step_patrimony_body')],
+    ['element' => '#nav-incomes',           'title' => __t('onboarding.step_incomes_title'),    'intro' => __t('onboarding.step_incomes_body')],
+    ['element' => '#nav-expenses',          'title' => __t('onboarding.step_expenses_title'),   'intro' => __t('onboarding.step_expenses_body')],
+    ['element' => '#nav-budgets',           'title' => __t('onboarding.step_budgets_title'),    'intro' => __t('onboarding.step_budgets_body')],
+    ['element' => '#nav-reserves',          'title' => __t('onboarding.step_reserves_title'),  'intro' => __t('onboarding.step_reserves_body')],
+    ['element' => '#nav-btc',               'title' => __t('onboarding.step_btc_title'),        'intro' => __t('onboarding.step_btc_body')],
+    ['element' => '#nav-projections',       'title' => __t('onboarding.step_projections_title'),'intro' => __t('onboarding.step_projections_body')],
+    ['element' => '#nav-consultant',        'title' => __t('onboarding.step_consultant_title'), 'intro' => __t('onboarding.step_consultant_body')],
+    ['title' => __t('onboarding.step_done_title'),       'intro' => __t('onboarding.step_done_body')],
+];
+?>
+<script>
+(function () {
+    var steps   = <?= json_encode($tourSteps, JSON_UNESCAPED_UNICODE) ?>;
+    var appUrl  = '<?= APP_URL ?>';
+    var autoRun = <?= ($showOnboarding ?? false) ? 'true' : 'false' ?>;
+
+    function markDone() {
+        fetch(appUrl + '/onboarding.php', { method: 'POST' }).catch(function () {});
+    }
+
+    window.startTour = function () {
+        introJs().setOptions({
+            steps         : steps,
+            nextLabel     : '<?= addslashes(__t('onboarding.btn_next')) ?> →',
+            prevLabel     : '← <?= addslashes(__t('onboarding.btn_prev')) ?>',
+            doneLabel     : '<?= addslashes(__t('onboarding.btn_done')) ?>',
+            skipLabel     : '<?= addslashes(__t('onboarding.btn_skip')) ?>',
+            showProgress  : true,
+            showBullets   : false,
+            scrollToElement: true,
+        }).oncomplete(markDone).onexit(markDone).start();
+    };
+
+    if (autoRun) {
+        window.addEventListener('load', function () {
+            setTimeout(window.startTour, 500);
+        });
+    }
 })();
 </script>
 

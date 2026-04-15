@@ -648,5 +648,36 @@ return [
     'statement.filter_apply'   => 'Apply',
     'statement.currency_note'  => 'Values converted to :currency using the exchange rate from :date. Original values are stored in their respective currencies.',
 
+    // =========================================================
+    // Onboarding tour
+    // =========================================================
+    'onboarding.btn_show_guide'  => 'Show Guide',
+    'onboarding.btn_next'        => 'Next',
+    'onboarding.btn_prev'        => 'Back',
+    'onboarding.btn_done'        => 'Finish',
+    'onboarding.btn_skip'        => 'Skip',
+
+    'onboarding.step_welcome_title'     => 'Welcome to Money Planner!',
+    'onboarding.step_welcome_body'      => 'This quick guide shows the main features. You can skip at any time and reopen with the <strong>Show Guide</strong> button.',
+    'onboarding.step_month_title'       => 'Monthly Summary',
+    'onboarding.step_month_body'        => 'See your current month at a glance: total incomes, expenses and monthly balance.',
+    'onboarding.step_patrimony_title'   => 'Total Wealth',
+    'onboarding.step_patrimony_body'    => 'Track your total assets: reserves, crypto and other assets — converted to your display currency.',
+    'onboarding.step_incomes_title'     => 'Incomes',
+    'onboarding.step_incomes_body'      => 'Register your incomes here. Supports one-time and recurring entries.',
+    'onboarding.step_expenses_title'    => 'Expenses',
+    'onboarding.step_expenses_body'     => 'Track expenses by category. Mark as fixed or variable and set up recurring entries.',
+    'onboarding.step_budgets_title'     => 'Budgets',
+    'onboarding.step_budgets_body'      => 'Set a monthly spending limit per category and track progress in real time.',
+    'onboarding.step_reserves_title'    => 'Reserves',
+    'onboarding.step_reserves_body'     => 'Manage your financial reserves — emergency fund, savings goals and more.',
+    'onboarding.step_btc_title'         => 'Crypto',
+    'onboarding.step_btc_body'          => 'Track your crypto portfolio with current market prices and P&L.',
+    'onboarding.step_projections_title' => 'Projections',
+    'onboarding.step_projections_body'  => 'See projected income, expenses and total wealth for the next 12, 24 or 36 months.',
+    'onboarding.step_consultant_title'  => 'AI Consultant',
+    'onboarding.step_consultant_body'   => 'Ask anything about your finances. The AI has access to your data and can help you plan.',
+    'onboarding.step_done_title'        => "You're all set!",
+    'onboarding.step_done_body'         => 'You now know the main features. Reopen this guide anytime with the <strong>Show Guide</strong> button.',
 
 ];
