@@ -12,18 +12,47 @@ class ExchangeRateService
     private PDO $pdo;
 
     private const EXCHANGE_URL = 'https://open.er-api.com/v6/latest/USD';
-    private const BTC_URL      = 'https://api.coingecko.com/api/v3/simple/price'
-                               . '?ids=bitcoin&vs_currencies=usd,aed';
+
+    // All supported cryptos — matches BtcHolding::supportedCryptos() coingecko_id values
+    private const CRYPTO_URL = 'https://api.coingecko.com/api/v3/simple/price'
+                             . '?ids=bitcoin,ethereum,tether,binancecoin,solana,ripple,cardano,dogecoin'
+                             . '&vs_currencies=usd,aed';
+
+    // Maps CoinGecko response key → exchange_rates base_currency symbol
+    private const CRYPTO_ID_MAP = [
+        'bitcoin'     => 'BTC',
+        'ethereum'    => 'ETH',
+        'tether'      => 'USDT',
+        'binancecoin' => 'BNB',
+        'solana'      => 'SOL',
+        'ripple'      => 'XRP',
+        'cardano'     => 'ADA',
+        'dogecoin'    => 'DOGE',
+    ];
 
     // Fallbacks quando a API falha e não há registro no banco
     private const FALLBACK = [
-        'usd_to_aed' => 3.6725,
-        'brl_to_aed' => 0.6700,
-        'inr_to_aed' => 0.0440,
-        'eur_to_aed' => 3.9700,
-        'gbp_to_aed' => 4.6500,
-        'btc_to_usd' => 0.0,
-        'btc_to_aed' => 0.0,
+        'usd_to_aed'  => 3.6725,
+        'brl_to_aed'  => 0.6700,
+        'inr_to_aed'  => 0.0440,
+        'eur_to_aed'  => 3.9700,
+        'gbp_to_aed'  => 4.6500,
+        'btc_to_usd'  => 0.0,
+        'btc_to_aed'  => 0.0,
+        'eth_to_usd'  => 0.0,
+        'eth_to_aed'  => 0.0,
+        'usdt_to_usd' => 1.0,
+        'usdt_to_aed' => 3.6725,
+        'bnb_to_usd'  => 0.0,
+        'bnb_to_aed'  => 0.0,
+        'sol_to_usd'  => 0.0,
+        'sol_to_aed'  => 0.0,
+        'xrp_to_usd'  => 0.0,
+        'xrp_to_aed'  => 0.0,
+        'ada_to_usd'  => 0.0,
+        'ada_to_aed'  => 0.0,
+        'doge_to_usd' => 0.0,
+        'doge_to_aed' => 0.0,
     ];
 
     public function __construct()
@@ -57,28 +86,26 @@ class ExchangeRateService
     public function fetchAndSave(): ?array
     {
         $exchangeData = $this->httpGet(self::EXCHANGE_URL);
-        $btcData      = $this->httpGet(self::BTC_URL);
+        $cryptoData   = $this->httpGet(self::CRYPTO_URL);
 
-        if (!$exchangeData || !$btcData) {
+        if (!$exchangeData || !$cryptoData) {
             error_log('[ExchangeRateService] Falha ao buscar cotações da API.');
             return null;
         }
 
         $rates    = $exchangeData['rates'] ?? [];
-        $btc      = $btcData['bitcoin']    ?? [];
         $today    = date('Y-m-d');
 
-        $usdToAed = (float)($rates['AED']  ?? self::FALLBACK['usd_to_aed']);
-        $usdToBrl = (float)($rates['BRL']  ?? 1);
-        $usdToInr = (float)($rates['INR']  ?? 1);
-        $usdToEur = (float)($rates['EUR']  ?? 1);
-        $usdToGbp = (float)($rates['GBP']  ?? 1);
+        // ── Fiat pairs ──────────────────────────────────────────────
+        $usdToAed = (float)($rates['AED'] ?? self::FALLBACK['usd_to_aed']);
+        $usdToBrl = (float)($rates['BRL'] ?? 1);
+        $usdToInr = (float)($rates['INR'] ?? 1);
+        $usdToEur = (float)($rates['EUR'] ?? 1);
+        $usdToGbp = (float)($rates['GBP'] ?? 1);
         $brlToAed = $usdToBrl > 0 ? round($usdToAed / $usdToBrl, 6) : self::FALLBACK['brl_to_aed'];
         $inrToAed = $usdToInr > 0 ? round($usdToAed / $usdToInr, 6) : self::FALLBACK['inr_to_aed'];
         $eurToAed = $usdToEur > 0 ? round($usdToAed / $usdToEur, 6) : self::FALLBACK['eur_to_aed'];
         $gbpToAed = $usdToGbp > 0 ? round($usdToAed / $usdToGbp, 6) : self::FALLBACK['gbp_to_aed'];
-        $btcToUsd = (float)($btc['usd']    ?? self::FALLBACK['btc_to_usd']);
-        $btcToAed = (float)($btc['aed']    ?? ($btcToUsd * $usdToAed));
 
         $pairs = [
             ['USD', 'AED', $usdToAed],
@@ -86,9 +113,18 @@ class ExchangeRateService
             ['INR', 'AED', $inrToAed],
             ['EUR', 'AED', $eurToAed],
             ['GBP', 'AED', $gbpToAed],
-            ['BTC', 'USD', $btcToUsd],
-            ['BTC', 'AED', $btcToAed],
         ];
+
+        // ── Crypto pairs (one request covers all supported symbols) ──
+        foreach (self::CRYPTO_ID_MAP as $coingeckoId => $symbol) {
+            $data     = $cryptoData[$coingeckoId] ?? [];
+            $fallback = self::FALLBACK[strtolower($symbol) . '_to_usd'] ?? 0.0;
+            $toUsd    = (float)($data['usd'] ?? $fallback);
+            $toAed    = (float)($data['aed'] ?? ($toUsd * $usdToAed));
+
+            $pairs[] = [$symbol, 'USD', $toUsd];
+            $pairs[] = [$symbol, 'AED', $toAed];
+        }
 
         $stmt = $this->pdo->prepare(
             'INSERT INTO exchange_rates (base_currency, target_currency, rate, rate_date, created_at)
@@ -153,6 +189,23 @@ class ExchangeRateService
     // ----------------------------------------------------------
     // Conversão
     // ----------------------------------------------------------
+
+    /**
+     * Returns the USD price of any supported crypto symbol.
+     * Uses the rate array returned by getOrFetch() / getLatest().
+     */
+    public function getCryptoUsd(string $symbol, array $rate): float
+    {
+        return (float)($rate[strtolower($symbol) . '_to_usd'] ?? 0.0);
+    }
+
+    /**
+     * Returns the AED price of any supported crypto symbol.
+     */
+    public function getCryptoAed(string $symbol, array $rate): float
+    {
+        return (float)($rate[strtolower($symbol) . '_to_aed'] ?? 0.0);
+    }
 
     /**
      * Converte valor de qualquer moeda suportada para AED.

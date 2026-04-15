@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// Money Planner v2 — BtcController
+// Money Planner v2 — BtcController (multi-crypto)
 // =============================================================
 
 require_once ROOT_PATH . '/models/BtcHolding.php';
@@ -22,12 +22,54 @@ class BtcController
         $userId   = auth_id();
         $holdings = $this->model->all($userId);
         $rate     = $this->rateService->getOrFetch();
-        $totalBtc = $this->model->totalBtc($userId);
-        $totalUsd = $totalBtc * (float)($rate['btc_to_usd'] ?? 0);
-        $totalAed = $totalBtc * (float)($rate['btc_to_aed'] ?? 0);
+        $cryptos  = BtcHolding::supportedCryptos();
 
-        $activePage = 'btc';
-        $pageTitle  = __t('btc.title');
+        // Display currency (session-based)
+        $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
+
+        // Per-symbol totals with current valuations
+        $cryptoTotals = [];
+        foreach ($cryptos as $symbol => $meta) {
+            $qty      = 0.0;
+            $priceUsd = $rate ? $this->rateService->getCryptoUsd($symbol, $rate) : 0.0;
+            $priceAed = $rate ? $this->rateService->getCryptoAed($symbol, $rate) : 0.0;
+
+            // Sum qty from holdings
+            foreach ($holdings as $h) {
+                if (($h['crypto_symbol'] ?? 'BTC') === $symbol) {
+                    $qty += (float)$h['amount_btc'];
+                }
+            }
+
+            $valueAed = $qty * $priceAed;
+
+            // Convert to display currency
+            $valueDisplay = ($displayCurrency !== 'AED' && $rate)
+                ? $this->rateService->fromAed($valueAed, $displayCurrency, $rate)
+                : $valueAed;
+
+            $cryptoTotals[$symbol] = [
+                'name'          => $meta['name'],
+                'decimals'      => $meta['decimals'],
+                'qty'           => $qty,
+                'price_usd'     => $priceUsd,
+                'price_aed'     => $priceAed,
+                'value_usd'     => $qty * $priceUsd,
+                'value_aed'     => $valueAed,
+                'value_display' => round($valueDisplay, 2),
+            ];
+        }
+
+        // Grand totals
+        $totalUsd = array_sum(array_column($cryptoTotals, 'value_usd'));
+        $totalAed = array_sum(array_column($cryptoTotals, 'value_aed'));
+        $totalDisplay = ($displayCurrency !== 'AED' && $rate)
+            ? $this->rateService->fromAed($totalAed, $displayCurrency, $rate)
+            : $totalAed;
+
+        $rateService = $this->rateService; // exposed for view
+        $activePage  = 'btc';
+        $pageTitle   = __t('crypto.title');
         require ROOT_PATH . '/views/btc/index.php';
     }
 
@@ -36,6 +78,7 @@ class BtcController
         $userId  = auth_id();
         $holding = null;
         $errors  = [];
+        $cryptos = BtcHolding::supportedCryptos();
 
         if ($id !== null) {
             $holding = $this->model->find($id, $userId);
@@ -86,7 +129,9 @@ class BtcController
 
     private function extractPost(): array
     {
+        $symbol = strtoupper(trim($_POST['crypto_symbol'] ?? 'BTC'));
         return [
+            'crypto_symbol'      => $symbol,
             'amount_btc'         => $_POST['amount_btc']         ?? '',
             'purchase_price_usd' => $_POST['purchase_price_usd'] ?? '',
             'purchase_date'      => $_POST['purchase_date']       ?? '',
@@ -96,7 +141,12 @@ class BtcController
 
     private function validate(array $data): array
     {
-        $errors = [];
+        $errors  = [];
+        $allowed = array_keys(BtcHolding::supportedCryptos());
+
+        if (!in_array($data['crypto_symbol'], $allowed, true)) {
+            $errors[] = __t('err.btc.symbol_invalid');
+        }
 
         if (!is_numeric($data['amount_btc']) || (float)$data['amount_btc'] <= 0) {
             $errors[] = __t('err.btc.qty_invalid');

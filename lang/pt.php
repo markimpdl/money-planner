@@ -380,41 +380,53 @@ return [
     'flash.movement.error'       => 'Erro ao registrar operação.',
 
     // =========================================================
-    // BTC
+    // Cripto (antes BTC)
     // =========================================================
-    'btc.title'           => 'BTC Holdings',
-    'btc.subtitle'        => 'Seus bitcoins e valorização em tempo real',
+    'nav.crypto'            => 'Cripto',
+
+    'crypto.title'          => 'Portfólio Cripto',
+    'crypto.subtitle'       => 'Suas criptomoedas e valorização em tempo real',
+    'crypto.new'            => 'Novo Registro',
+    'crypto.total'          => 'Total Criptos',
+    'crypto.empty'          => 'Nenhum registro de cripto.',
+    'crypto.col_symbol'     => 'Cripto',
+    'crypto.col_qty'        => 'Quantidade',
+    'crypto.col_current_usd'=> 'Valor atual (USD)',
+    'crypto.rate'           => 'Cotação',
+
+    // btc.* mantidos para retrocompatibilidade
+    'btc.title'           => 'Portfólio Cripto',
+    'btc.subtitle'        => 'Suas criptomoedas e valorização em tempo real',
     'btc.new'             => 'Novo Registro',
-    'btc.edit'            => 'Editar Registro BTC',
-    'btc.form_new'        => 'Novo Registro BTC',
-    'btc.empty'           => 'Nenhum registro de BTC.',
+    'btc.edit'            => 'Editar Registro Cripto',
+    'btc.form_new'        => 'Novo Registro Cripto',
+    'btc.empty'           => 'Nenhum registro de cripto.',
     'btc.add_first'       => 'Adicione o primeiro.',
     'btc.col_notes'       => 'Notas',
-    'btc.col_qty'         => 'Quantidade BTC',
+    'btc.col_qty'         => 'Quantidade',
     'btc.col_buy_price'   => 'Preço compra (USD)',
     'btc.col_current_usd' => 'Valor atual (USD)',
     'btc.col_current_aed' => 'Valor atual (AED)',
     'btc.col_buy_date'    => 'Data compra',
-    'btc.summary_btc'     => 'Total BTC',
-    'btc.summary_usd'     => 'Valor em USD',
-    'btc.summary_aed'     => 'Valor em AED',
-    'btc.summary_rate'    => 'Cotação BTC',
-    'btc.amount_label'    => 'Quantidade BTC',
-    'btc.amount_hint'     => 'Use até 8 casas decimais (ex: 0.00500000).',
-    'btc.buy_price_label' => 'Preço de compra (USD/BTC)',
-    'btc.buy_price_hint'  => 'Preço unitário do BTC no momento da compra.',
+    'btc.amount_label'    => 'Quantidade',
+    'btc.amount_hint'     => 'Use até 8 casas decimais.',
+    'btc.buy_price_label' => 'Preço de compra em USD (unitário)',
+    'btc.buy_price_hint'  => 'Preço unitário no momento da compra.',
     'btc.buy_date_label'  => 'Data de compra',
     'btc.notes_placeholder'=> 'Ex: Binance, Cold Wallet, Compra mensal...',
-    'btc.confirm_delete'  => 'Excluir este registro de BTC?',
+    'btc.confirm_delete'  => 'Excluir este registro de cripto?',
 
     'flash.btc.created'   => 'Registro cadastrado.',
     'flash.btc.updated'   => 'Registro atualizado.',
     'flash.btc.deleted'   => 'Registro excluído.',
     'flash.btc.not_found' => 'Registro não encontrado.',
 
-    'err.btc.qty_invalid'   => 'A quantidade de BTC deve ser um número positivo.',
-    'err.btc.price_invalid' => 'O preço de compra deve ser um número maior ou igual a zero.',
-    'err.btc.date_required' => 'A data de compra é obrigatória.',
+    'err.btc.symbol_invalid' => 'Criptomoeda inválida selecionada.',
+    'err.btc.qty_invalid'    => 'A quantidade deve ser um número positivo.',
+    'err.btc.price_invalid'  => 'O preço de compra deve ser um número maior ou igual a zero.',
+    'err.btc.date_required'  => 'A data de compra é obrigatória.',
+
+    'dashboard.crypto'      => 'Criptos',
 
     // =========================================================
     // Patrimônio (Assets)
@@ -458,7 +470,7 @@ return [
     'dashboard.month_expense' => 'Despesas do mês',
     'dashboard.month_balance' => 'Saldo do mês',
     'dashboard.reserves'      => 'Reservas',
-    'dashboard.btc'           => 'BTC em AED',
+    'dashboard.btc'           => 'Criptos',
     'dashboard.assets'        => 'Patrimônio',
     'dashboard.assets_hint'   => 'Imóveis, veículos e outros',
     'dashboard.total'         => 'Total Consolidado',

@@ -105,15 +105,13 @@ $fmtCur = fn(float $v): string =>
     <div class="card h-100 border-0 shadow-sm">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle bg-warning bg-opacity-10 p-3">
-          <i class="bi bi-currency-bitcoin text-warning fs-3"></i>
+          <i class="bi bi-coin text-warning fs-3"></i>
         </div>
         <div>
-          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.btc') ?></div>
-          <div class="fw-bold fs-5"><?= $fmtCur($btcAed) ?></div>
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.crypto') ?></div>
+          <div class="fw-bold fs-5"><?= $fmtCur($cryptoAed) ?></div>
           <div class="text-muted small">
-            <?= number_format($btcQty, 8) ?> BTC
-            &nbsp;·&nbsp;
-            $<?= number_format($btcUsd, 2, ',', '.') ?>
+            $<?= number_format($cryptoUsd, 2, ',', '.') ?>
           </div>
         </div>
       </div>

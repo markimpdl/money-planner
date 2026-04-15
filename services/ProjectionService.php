@@ -173,24 +173,73 @@ class ProjectionService
         return round($total, 2);
     }
 
-    /** Total BTC em AED (cotação atual). */
+    /**
+     * Total de todos os cryptos em AED (soma BTC + ETH + USDT + ...).
+     * Method name kept for backward compat with ProjectionService::generate().
+     */
     public function btcAed(int $userId): float
     {
-        $qty = $this->btcModel->totalBtc($userId);
-        return round($qty * (float)($this->rate['btc_to_aed'] ?? 0), 2);
+        return $this->cryptosAed($userId);
     }
 
-    /** Total BTC em USD (cotação atual). */
+    /**
+     * Total de todos os cryptos em AED.
+     */
+    public function cryptosAed(int $userId): float
+    {
+        $total = 0.0;
+        foreach ($this->btcModel->totalBySymbol($userId) as $symbol => $qty) {
+            $priceAed = (float)($this->rate[strtolower($symbol) . '_to_aed'] ?? 0.0);
+            $total   += $qty * $priceAed;
+        }
+        return round($total, 2);
+    }
+
+    /**
+     * Total de todos os cryptos em USD.
+     * Method name kept for backward compat with DashboardController.
+     */
     public function btcUsd(int $userId): float
     {
-        $qty = $this->btcModel->totalBtc($userId);
-        return round($qty * (float)($this->rate['btc_to_usd'] ?? 0), 2);
+        return $this->cryptosUsd($userId);
     }
 
-    /** Quantidade total de BTC cadastrada. */
+    /**
+     * Total de todos os cryptos em USD.
+     */
+    public function cryptosUsd(int $userId): float
+    {
+        $total = 0.0;
+        foreach ($this->btcModel->totalBySymbol($userId) as $symbol => $qty) {
+            $priceUsd = (float)($this->rate[strtolower($symbol) . '_to_usd'] ?? 0.0);
+            $total   += $qty * $priceUsd;
+        }
+        return round($total, 2);
+    }
+
+    /** Quantidade total de BTC cadastrada (mantido para backward compat). */
     public function totalBtcQty(int $userId): float
     {
         return $this->btcModel->totalBtc($userId);
+    }
+
+    /**
+     * Retorna o total por símbolo para exibição no dashboard.
+     * Exemplo: ['BTC' => ['qty' => 0.05, 'aed' => 18362.5, 'usd' => 5000]]
+     */
+    public function cryptoBreakdown(int $userId): array
+    {
+        $result = [];
+        foreach ($this->btcModel->totalBySymbol($userId) as $symbol => $qty) {
+            $priceUsd = (float)($this->rate[strtolower($symbol) . '_to_usd'] ?? 0.0);
+            $priceAed = (float)($this->rate[strtolower($symbol) . '_to_aed'] ?? 0.0);
+            $result[$symbol] = [
+                'qty' => $qty,
+                'usd' => round($qty * $priceUsd, 2),
+                'aed' => round($qty * $priceAed, 2),
+            ];
+        }
+        return $result;
     }
 
     /** Soma dos ativos patrimoniais ativos, em AED. */
