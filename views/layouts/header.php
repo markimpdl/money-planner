@@ -90,6 +90,12 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
         <i class="bi bi-bar-chart-line"></i> <?= __t('nav.projections') ?>
       </a>
     </li>
+    <li class="nav-item">
+      <a href="<?= APP_URL ?>/statement.php"
+         class="nav-link <?= ($activePage ?? '') === 'statement' ? 'active' : '' ?>">
+        <i class="bi bi-receipt"></i> <?= __t('nav.statement') ?>
+      </a>
+    </li>
 
     <li class="nav-item mt-2">
       <div class="px-3 pb-1" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35)">
