@@ -711,6 +711,7 @@ return [
     'err.profile.name_max'      => 'O nome deve ter no máximo 100 caracteres.',
     'err.profile.password_wrong'=> 'A senha atual está incorreta.',
     'err.profile.photo_size'    => 'A foto deve ter menos de 2 MB.',
+    'profile.plan_expires'        => 'Expira em',
     'err.profile.photo_type'    => 'Apenas arquivos JPG e PNG são permitidos.',
 
 ];
