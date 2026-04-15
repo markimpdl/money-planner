@@ -137,3 +137,73 @@ function e(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+// -------------------------------------------------------------
+// Feature gates
+// -------------------------------------------------------------
+
+/**
+ * Returns true if the current user's plan allows the given feature.
+ *
+ * Logic:
+ *   - feature.is_premium = 0  → always allowed (free feature)
+ *   - feature.is_premium = 1  → allowed only if plan_features has
+ *                                an entry for (user.plan_id, feature.id)
+ *
+ * Falls back to "allowed" (true) if the features table does not
+ * exist yet (migration not applied), so existing behaviour is
+ * preserved until the DBA runs the migration.
+ *
+ * Usage:
+ *   if (!can_use('ai_consultor')) {
+ *       flash('warning', __t('feature.upgrade_required'));
+ *       redirect('/profile.php');
+ *   }
+ */
+function can_use(string $feature): bool
+{
+    $planId = (int)($_SESSION['user']['plan_id'] ?? 1);
+
+    try {
+        $pdo  = db();
+        $stmt = $pdo->prepare(
+            'SELECT f.is_premium,
+                    pf.plan_id AS plan_has_feature
+             FROM features f
+             LEFT JOIN plan_features pf
+               ON pf.feature_id = f.id AND pf.plan_id = ?
+             WHERE f.name = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$planId, $feature]);
+        $row = $stmt->fetch();
+
+        if (!$row) {
+            return true; // Unknown feature → do not block
+        }
+
+        if (!(bool)$row['is_premium']) {
+            return true; // Free feature → always allowed
+        }
+
+        return $row['plan_has_feature'] !== null; // Premium → check plan
+    } catch (Throwable $e) {
+        // Migration not yet applied — fail open to avoid breaking production
+        return true;
+    }
+}
+
+/**
+ * Requires that the current user's plan allows the feature.
+ * On failure: sets a flash message and redirects to /profile.php.
+ *
+ * Usage (in a controller or entry point):
+ *   require_feature('ai_consultor');
+ */
+function require_feature(string $feature): void
+{
+    if (!can_use($feature)) {
+        flash('warning', __t('feature.upgrade_required'));
+        redirect('/profile.php');
+    }
+}
