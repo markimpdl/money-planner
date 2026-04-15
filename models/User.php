@@ -19,7 +19,8 @@ class User
     public function findById(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, email, phone, preferred_language, active, created_at
+            'SELECT id, name, email, phone, profile_photo, plan,
+                    preferred_language, active, created_at
              FROM users WHERE id = ? LIMIT 1'
         );
         $stmt->execute([$id]);
@@ -79,6 +80,22 @@ class User
             'UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?'
         );
         return $stmt->execute([$passwordHash, $id]);
+    }
+
+    public function updateProfile(int $id, array $data): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET name = ?, phone = ?, updated_at = NOW() WHERE id = ?'
+        );
+        return $stmt->execute([$data['name'], $data['phone'] ?: null, $id]);
+    }
+
+    public function updatePhoto(int $id, string $filename): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET profile_photo = ?, updated_at = NOW() WHERE id = ?'
+        );
+        return $stmt->execute([$filename, $id]);
     }
 
     public function updateLanguage(int $id, string $lang): bool

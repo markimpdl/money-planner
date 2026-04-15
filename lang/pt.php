@@ -680,4 +680,37 @@ return [
     'onboarding.step_done_title'        => 'Tudo pronto!',
     'onboarding.step_done_body'         => 'Agora você conhece as principais funcionalidades. Reabra este guia pelo botão <strong>Mostrar Guia</strong> no dashboard.',
 
+    // =========================================================
+    // Perfil
+    // =========================================================
+    'nav.profile'              => 'Perfil',
+    'profile.title'            => 'Meu Perfil',
+    'profile.subtitle'         => 'Gerencie suas informações pessoais e segurança',
+    'profile.tab_info'         => 'Dados Pessoais',
+    'profile.tab_password'     => 'Senha',
+    'profile.name'             => 'Nome completo',
+    'profile.email'            => 'E-mail',
+    'profile.email_hint'       => 'O e-mail não pode ser alterado.',
+    'profile.phone'            => 'Celular',
+    'profile.photo_change'     => 'Alterar foto',
+    'profile.photo_hint'       => 'JPG ou PNG · máx 2 MB',
+    'profile.plan_label'       => 'Plano Atual',
+    'profile.plan_free'        => 'Gratuito',
+    'profile.registered_at'    => 'Membro desde',
+    'profile.current_password' => 'Senha atual',
+    'profile.new_password'     => 'Nova senha',
+    'profile.confirm_password' => 'Confirmar nova senha',
+    'profile.btn_change_password' => 'Alterar senha',
+
+    'flash.profile.updated'          => 'Perfil atualizado com sucesso.',
+    'flash.profile.password_changed' => 'Senha alterada com sucesso.',
+    'flash.profile.photo_updated'    => 'Foto atualizada com sucesso.',
+    'flash.profile.photo_error'      => 'Erro ao enviar a foto. Tente novamente.',
+
+    'err.profile.name_required' => 'O nome é obrigatório.',
+    'err.profile.name_max'      => 'O nome deve ter no máximo 100 caracteres.',
+    'err.profile.password_wrong'=> 'A senha atual está incorreta.',
+    'err.profile.photo_size'    => 'A foto deve ter menos de 2 MB.',
+    'err.profile.photo_type'    => 'Apenas arquivos JPG e PNG são permitidos.',
+
 ];
