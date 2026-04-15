@@ -69,7 +69,7 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
     <li class="nav-item">
       <a href="<?= APP_URL ?>/btc.php"
          class="nav-link <?= ($activePage ?? '') === 'btc' ? 'active' : '' ?>">
-        <i class="bi bi-currency-bitcoin"></i> <?= __t('nav.btc') ?>
+        <i class="bi bi-coin"></i> <?= __t('nav.crypto') ?>
       </a>
     </li>
     <li class="nav-item">

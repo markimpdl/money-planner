@@ -380,41 +380,53 @@ return [
     'flash.movement.error'       => 'Error registering operation.',
 
     // =========================================================
-    // BTC
+    // Crypto (formerly BTC)
     // =========================================================
-    'btc.title'           => 'BTC Holdings',
-    'btc.subtitle'        => 'Your bitcoins and real-time appreciation',
+    'nav.crypto'            => 'Crypto',
+
+    'crypto.title'          => 'Crypto Holdings',
+    'crypto.subtitle'       => 'Your cryptocurrency portfolio and real-time valuations',
+    'crypto.new'            => 'New Record',
+    'crypto.total'          => 'Total Cryptos',
+    'crypto.empty'          => 'No crypto records.',
+    'crypto.col_symbol'     => 'Crypto',
+    'crypto.col_qty'        => 'Quantity',
+    'crypto.col_current_usd'=> 'Current value (USD)',
+    'crypto.rate'           => 'Rate',
+
+    // btc.* keys kept for backward compat (forms, flash messages, errors)
+    'btc.title'           => 'Crypto Holdings',
+    'btc.subtitle'        => 'Your cryptocurrency portfolio and real-time valuations',
     'btc.new'             => 'New Record',
-    'btc.edit'            => 'Edit BTC Record',
-    'btc.form_new'        => 'New BTC Record',
-    'btc.empty'           => 'No BTC records.',
+    'btc.edit'            => 'Edit Crypto Record',
+    'btc.form_new'        => 'New Crypto Record',
+    'btc.empty'           => 'No crypto records.',
     'btc.add_first'       => 'Add the first one.',
     'btc.col_notes'       => 'Notes',
-    'btc.col_qty'         => 'BTC Amount',
+    'btc.col_qty'         => 'Quantity',
     'btc.col_buy_price'   => 'Purchase price (USD)',
     'btc.col_current_usd' => 'Current value (USD)',
     'btc.col_current_aed' => 'Current value (AED)',
     'btc.col_buy_date'    => 'Purchase date',
-    'btc.summary_btc'     => 'Total BTC',
-    'btc.summary_usd'     => 'Value in USD',
-    'btc.summary_aed'     => 'Value in AED',
-    'btc.summary_rate'    => 'BTC Rate',
-    'btc.amount_label'    => 'BTC Amount',
-    'btc.amount_hint'     => 'Use up to 8 decimal places (e.g.: 0.00500000).',
-    'btc.buy_price_label' => 'Purchase price (USD/BTC)',
-    'btc.buy_price_hint'  => 'Unit price of BTC at purchase time.',
+    'btc.amount_label'    => 'Quantity',
+    'btc.amount_hint'     => 'Use up to 8 decimal places.',
+    'btc.buy_price_label' => 'Purchase price in USD (unit)',
+    'btc.buy_price_hint'  => 'Unit price at purchase time.',
     'btc.buy_date_label'  => 'Purchase date',
     'btc.notes_placeholder'=> 'e.g.: Binance, Cold Wallet, Monthly purchase...',
-    'btc.confirm_delete'  => 'Delete this BTC record?',
+    'btc.confirm_delete'  => 'Delete this crypto record?',
 
     'flash.btc.created'   => 'Record registered.',
     'flash.btc.updated'   => 'Record updated.',
     'flash.btc.deleted'   => 'Record deleted.',
     'flash.btc.not_found' => 'Record not found.',
 
-    'err.btc.qty_invalid'   => 'BTC amount must be a positive number.',
-    'err.btc.price_invalid' => 'Purchase price must be a number greater than or equal to zero.',
-    'err.btc.date_required' => 'Purchase date is required.',
+    'err.btc.symbol_invalid' => 'Invalid cryptocurrency selected.',
+    'err.btc.qty_invalid'    => 'Quantity must be a positive number.',
+    'err.btc.price_invalid'  => 'Purchase price must be a number greater than or equal to zero.',
+    'err.btc.date_required'  => 'Purchase date is required.',
+
+    'dashboard.crypto'      => 'Cryptos',
 
     // =========================================================
     // Assets
@@ -458,7 +470,7 @@ return [
     'dashboard.month_expense' => "This month's expenses",
     'dashboard.month_balance' => "This month's balance",
     'dashboard.reserves'      => 'Reserves',
-    'dashboard.btc'           => 'BTC in AED',
+    'dashboard.btc'           => 'Cryptos',
     'dashboard.assets'        => 'Assets',
     'dashboard.assets_hint'   => 'Properties, vehicles and others',
     'dashboard.total'         => 'Total Net Worth',

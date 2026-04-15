@@ -4,13 +4,13 @@
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb mb-1">
       <li class="breadcrumb-item">
-        <a href="<?= APP_URL ?>/btc.php" class="text-decoration-none">BTC</a>
+        <a href="<?= APP_URL ?>/btc.php" class="text-decoration-none"><?= __t('crypto.title') ?></a>
       </li>
       <li class="breadcrumb-item active"><?= $holding ? __t('btc.edit') : __t('btc.form_new') ?></li>
     </ol>
   </nav>
   <h4 class="mb-0 fw-bold">
-    <i class="bi bi-currency-bitcoin text-warning me-1"></i>
+    <i class="bi bi-coin text-warning me-1"></i>
     <?= $holding ? __t('btc.edit') : __t('btc.form_new') ?>
   </h4>
 </div>
@@ -34,19 +34,37 @@
               action="<?= APP_URL ?>/btc.php?action=form<?= $holding ? '&id=' . $holding['id'] : '' ?>">
           <?= csrf_field() ?>
 
-          <!-- Quantidade BTC -->
+          <!-- Tipo de Cripto -->
+          <div class="mb-3">
+            <label for="crypto_symbol" class="form-label fw-semibold">
+              <?= __t('crypto.col_symbol') ?> <span class="text-danger">*</span>
+            </label>
+            <select id="crypto_symbol" name="crypto_symbol" class="form-select" required>
+              <?php
+                $selectedSymbol = $holding['crypto_symbol'] ?? 'BTC';
+                foreach ($cryptos as $symbol => $meta):
+              ?>
+                <option value="<?= e($symbol) ?>"
+                        <?= $selectedSymbol === $symbol ? 'selected' : '' ?>>
+                  <?= e($meta['name']) ?> (<?= e($symbol) ?>)
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+
+          <!-- Quantidade -->
           <div class="mb-3">
             <label for="amount_btc" class="form-label fw-semibold">
-              <?= __t('btc.amount_label') ?> <span class="text-danger">*</span>
+              <?= __t('crypto.col_qty') ?> <span class="text-danger">*</span>
             </label>
             <div class="input-group">
               <span class="input-group-text">
-                <i class="bi bi-currency-bitcoin text-warning"></i>
+                <i class="bi bi-coin text-warning"></i>
               </span>
               <input type="number" id="amount_btc" name="amount_btc" class="form-control"
                      value="<?= e($holding['amount_btc'] ?? '') ?>"
                      placeholder="0.00000000"
-                     min="0.00000001" step="0.00000001" required autofocus>
+                     min="0.00000001" step="any" required autofocus>
             </div>
             <div class="form-text"><?= __t('btc.amount_hint') ?></div>
           </div>

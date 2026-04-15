@@ -27,13 +27,12 @@ class DashboardController
 
         // Componentes do patrimônio total
         $reservesAed = $this->projService->reservesAed($userId);
-        $btcAed      = $this->projService->btcAed($userId);
-        $btcUsd      = $this->projService->btcUsd($userId);
-        $btcQty      = $this->projService->totalBtcQty($userId);
+        $cryptoAed   = $this->projService->cryptosAed($userId);
+        $cryptoUsd   = $this->projService->cryptosUsd($userId);
         $assetsAed   = $this->projService->assetsAed($userId);
 
-        // Patrimônio consolidado: reservas + BTC + ativos patrimoniais
-        $patrimonio = round($reservesAed + $btcAed + $assetsAed, 2);
+        // Patrimônio consolidado: reservas + Cryptos + ativos patrimoniais
+        $patrimonio = round($reservesAed + $cryptoAed + $assetsAed, 2);
 
         // Budget vs Real do mês atual (para o painel de orçamentos)
         $budgets          = $this->budgetModel->allByUser($userId);
@@ -66,7 +65,8 @@ class DashboardController
             $month['expense'] = $cvt($month['expense']);
             $month['saldo']   = $cvt($month['saldo']);
             $reservesAed      = $cvt($reservesAed);
-            $btcAed           = $cvt($btcAed);
+            $cryptoAed        = $cvt($cryptoAed);
+            $cryptoUsd        = $cvt($cryptoUsd);
             $assetsAed        = $cvt($assetsAed);
             $patrimonio       = $cvt($patrimonio);
             foreach ($budgetSummary as &$bs) {
