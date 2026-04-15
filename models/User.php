@@ -209,4 +209,26 @@ class User
         $stmt = $this->pdo->prepare('UPDATE password_resets SET used = 1 WHERE id = ?');
         return $stmt->execute([$id]);
     }
+
+    // ----------------------------------------------------------
+    // Onboarding
+    // ----------------------------------------------------------
+
+    public function isOnboardingPending(int $id): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT onboarding_completed FROM users WHERE id = ? LIMIT 1'
+        );
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row && !(bool)$row['onboarding_completed'];
+    }
+
+    public function completeOnboarding(int $id): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET onboarding_completed = 1, updated_at = NOW() WHERE id = ?'
+        );
+        return $stmt->execute([$id]);
+    }
 }
