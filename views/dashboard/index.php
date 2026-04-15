@@ -390,7 +390,7 @@ $tourSteps = [
             nextLabel     : '<?= addslashes(__t('onboarding.btn_next')) ?> →',
             prevLabel     : '← <?= addslashes(__t('onboarding.btn_prev')) ?>',
             doneLabel     : '<?= addslashes(__t('onboarding.btn_done')) ?>',
-            skipLabel     : '<?= addslashes(__t('onboarding.btn_skip')) ?>',
+            skipLabel     : '&times;',
             showProgress  : true,
             showBullets   : false,
             scrollToElement: true,
