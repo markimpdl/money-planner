@@ -19,9 +19,14 @@ class User
     public function findById(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, email, phone, profile_photo, plan,
-                    preferred_language, active, created_at
-             FROM users WHERE id = ? LIMIT 1'
+            'SELECT u.id, u.name, u.email, u.phone, u.profile_photo,
+                    u.plan_id, u.plan_status, u.plan_started_at, u.plan_expires_at,
+                    p.name AS plan_name, p.price AS plan_price,
+                    p.currency AS plan_currency, p.billing_cycle AS plan_billing_cycle,
+                    u.preferred_language, u.active, u.created_at
+             FROM users u
+             LEFT JOIN plans p ON p.id = u.plan_id
+             WHERE u.id = ? LIMIT 1'
         );
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;

@@ -13,16 +13,19 @@ if (count($nameParts) > 1) {
     $initials .= strtoupper(mb_substr(end($nameParts), 0, 1));
 }
 
-$planLabel = match ($user['plan'] ?? 'free') {
-    'pro'   => 'Pro',
-    'elite' => 'Elite',
-    default => __t('profile.plan_free'),
+// Plan display — uses plan_name from JOIN; falls back to 'Free' if migration not run
+$planName  = $user['plan_name'] ?? ($user['plan'] ?? 'free');
+$planLabel = !empty($planName) && strtolower($planName) !== 'free'
+    ? e($planName)
+    : __t('profile.plan_free');
+$planColor = match (strtolower($planName ?? 'free')) {
+    'premium' => 'primary',
+    'elite'   => 'warning',
+    default   => 'secondary',
 };
-$planColor = match ($user['plan'] ?? 'free') {
-    'pro'   => 'primary',
-    'elite' => 'warning',
-    default => 'secondary',
-};
+$planExpires = !empty($user['plan_expires_at'])
+    ? date('d/m/Y', strtotime($user['plan_expires_at']))
+    : null;
 ?>
 
 <div class="page-header d-flex justify-content-between align-items-center">
@@ -99,6 +102,11 @@ $planColor = match ($user['plan'] ?? 'free') {
         <span class="badge bg-<?= $planColor ?>-subtle text-<?= $planColor ?> border border-<?= $planColor ?>-subtle px-3 py-2 fs-6">
           <?= e($planLabel) ?>
         </span>
+        <?php if ($planExpires): ?>
+          <div class="text-muted small mt-1">
+            <?= __t('profile.plan_expires') ?>: <?= $planExpires ?>
+          </div>
+        <?php endif; ?>
         <div class="text-muted small mt-2">
           <?= __t('profile.registered_at') ?>:
           <?= date('d/m/Y', strtotime($user['created_at'])) ?>
