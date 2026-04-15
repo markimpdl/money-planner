@@ -172,6 +172,10 @@ class ProfileController
 
         $this->model->updatePhoto($userId, $filename);
 
+        // Keep session in sync — sidebar reflects new photo immediately
+        $_SESSION['user']['profile_photo'] = $filename;
+
+
         flash('success', __t('flash.profile.photo_updated'));
         redirect('/profile.php?tab=info');
     }
