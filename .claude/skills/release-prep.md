@@ -92,12 +92,14 @@ mysql -u rumo_money -p rumo_money < database/migrations/NNN_descricao.sql
 
 ---
 
-### Branch de release (opcional)
+### Branch de release
 
 ```bash
 git fetch main
-git checkout -b release/vX.Y.Z main/main
+git checkout -b release/vX.Y.Z main/develop
 ```
+
+A release sai de `develop`, vai para `main` (com a tag `vX.Y.Z`) e volta mergeada em `develop`.
 
 ### Checklist de deploy
 
@@ -113,4 +115,8 @@ git checkout -b release/vX.Y.Z main/main
   ```bash
   git tag vX.Y.Z
   git push main vX.Y.Z
+  ```
+- [ ] Merge também em `develop` (back-merge da release):
+  ```bash
+  git checkout develop && git merge release/vX.Y.Z && git push main develop
   ```
