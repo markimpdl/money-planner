@@ -536,7 +536,8 @@ Ambas as funções estão em `helpers.php` e **falham abertas** quando a tabela 
 - **Banco produção:** `rumo_money` (user `rumo_money`)
 - **Remote git:** nome `main` (não `origin`). Push via `git push main <branch>`
 - **PRs:** criados via `gh pr create` ou curl API do GitHub
-- **Convenção antes de começar desenvolvimento:** `git fetch main && git reset --hard main/main`
+- **Branching:** gitflow — `develop` é a base das features; `main` representa produção
+- **Convenção antes de começar desenvolvimento:** `git fetch main && git checkout -b feat/<nome> main/develop`
 
 ---
 
