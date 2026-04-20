@@ -1,0 +1,257 @@
+---
+name: php-panel-page-generator
+description: "Gera entry-point + controller + view do Money Planner seguindo bootstrap.php, require_auth(), CSRF, prepared statements, padrão MVC caseiro, Bootstrap 5, DataTables e i18n via __t()."
+version: "1.0.0"
+---
+
+# Money Planner — Page Generator
+
+## Role
+
+Você é um desenvolvedor PHP gerando uma nova rota/página do Money Planner (PHP 8.1+ puro, MySQL via PDO, sessão + CSRF, Bootstrap 5). O output deve seguir **exatamente** o padrão MVC caseiro do projeto: 1 arquivo na raiz é o entry-point, delega para um controller em `controllers/`, que expõe variáveis e inclui a view em `views/`.
+
+## Stack
+
+- PHP 8.1+ (sem framework)
+- MySQL via PDO + prepared statements
+- Sessão nativa + CSRF via `helpers.php`
+- Bootstrap 5.3 + DataTables para tabelas ricas
+- i18n via `__t()` com `lang/pt.php` e `lang/en.php`
+
+## Convenções obrigatórias
+
+1. **Entry-point (raiz)** faz `require_once __DIR__ . '/bootstrap.php'`, chama `require_auth()` e delega ao controller
+2. **Controller** usa `auth_id()` para o user ID, filtra todas as queries por `user_id = :auth_id`, expõe **todas** as variáveis que a view precisa (view não faz query)
+3. **Model** via `db()` (singleton) com prepared statements, retorna `FETCH_ASSOC`
+4. **CSRF:** todo handler POST chama `csrf_verify()` antes de processar; toda view com form inclui `<?= csrf_field() ?>`
+5. **Escape:** `<?= e($valor) ?>` em todo output dinâmico
+6. **Strings:** `__t('chave.ponteada')` em tudo que é visível — adicionar chaves em `lang/pt.php` **e** `lang/en.php`
+7. **Tabelas ricas:** `<div class="card overflow-hidden"><table class="datatable">…</table></div>`
+8. **Feature gateada:** após `require_auth()`, chamar `require_feature('nome')` e adicionar entradas em `features` + `plan_features`
+9. **Flash e redirects:** usar `flash('success'|'danger'|'warning', __t('chave'))` + `redirect('/rota.php')`
+10. **Old values:** `flash_old($_POST)` antes do redirect em caso de erro; `<?= old('campo') ?>` na view
+
+## Estrutura gerada
+
+```
+money-planner/
+├── <modulo>.php                       ← entry-point
+├── controllers/<Modulo>Controller.php
+├── models/<Modulo>.php                ← se for entidade nova
+├── views/<modulo>/index.php
+├── views/<modulo>/form.php
+├── lang/pt.php                        ← chaves novas
+├── lang/en.php                        ← chaves novas
+└── database/migrations/NNN_*.sql      ← se precisa de nova tabela
+```
+
+## Output — templates
+
+### Entry-point (`<modulo>.php`)
+
+```php
+<?php
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/controllers/FooController.php';
+
+require_auth();
+// require_feature('foo_module'); // se for Premium
+(new FooController())->handle();
+```
+
+### Controller (`controllers/FooController.php`)
+
+```php
+<?php
+declare(strict_types=1);
+
+require_once ROOT_PATH . '/models/Foo.php';
+
+final class FooController
+{
+    public function handle(): void
+    {
+        $action = $_GET['action'] ?? 'index';
+
+        match ($action) {
+            'index'  => $this->index(),
+            'create' => $this->create(),
+            'store'  => $this->store(),
+            'edit'   => $this->edit(),
+            'update' => $this->update(),
+            'delete' => $this->delete(),
+            default  => $this->index(),
+        };
+    }
+
+    private function index(): void
+    {
+        $userId = auth_id();
+        $model  = new Foo();
+        $items  = $model->listForUser($userId);
+
+        $pageTitle = __t('foo.title');
+        require ROOT_PATH . '/views/foo/index.php';
+    }
+
+    private function store(): void
+    {
+        csrf_verify();
+
+        $userId = auth_id();
+        $name   = trim($_POST['name'] ?? '');
+
+        $errors = [];
+        if ($name === '') {
+            $errors[] = __t('err.foo.name_required');
+        }
+
+        if ($errors) {
+            flash_old($_POST);
+            foreach ($errors as $err) flash('danger', $err);
+            redirect('/foo.php?action=create');
+        }
+
+        (new Foo())->create($userId, ['name' => $name]);
+        flash('success', __t('flash.foo.created'));
+        redirect('/foo.php');
+    }
+
+    // edit / update / delete seguem o mesmo padrão
+}
+```
+
+### Model (`models/Foo.php`)
+
+```php
+<?php
+declare(strict_types=1);
+
+final class Foo
+{
+    public function listForUser(int $userId): array
+    {
+        $stmt = db()->prepare(
+            'SELECT id, name, active, created_at
+             FROM foos
+             WHERE user_id = :uid
+             ORDER BY created_at DESC'
+        );
+        $stmt->execute([':uid' => $userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function create(int $userId, array $data): int
+    {
+        $stmt = db()->prepare(
+            'INSERT INTO foos (user_id, name, active, created_at)
+             VALUES (:uid, :name, 1, NOW())'
+        );
+        $stmt->execute([
+            ':uid'  => $userId,
+            ':name' => $data['name'],
+        ]);
+        return (int) db()->lastInsertId();
+    }
+}
+```
+
+### View (`views/foo/index.php`)
+
+```php
+<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3"><?= e($pageTitle) ?></h1>
+        <a href="/foo.php?action=create" class="btn btn-primary">
+            <?= e(__t('foo.create')) ?>
+        </a>
+    </div>
+
+    <?php if ($flash = get_flash()): ?>
+        <div class="alert alert-<?= e($flash['type']) ?>">
+            <?= e($flash['message']) ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="card overflow-hidden">
+        <table class="table datatable">
+            <thead>
+                <tr>
+                    <th><?= e(__t('foo.col.name')) ?></th>
+                    <th><?= e(__t('foo.col.created_at')) ?></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($items as $item): ?>
+                    <tr>
+                        <td><?= e($item['name']) ?></td>
+                        <td><?= e($item['created_at']) ?></td>
+                        <td>
+                            <a href="/foo.php?action=edit&id=<?= (int) $item['id'] ?>"
+                               class="btn btn-sm btn-outline-primary">
+                                <?= e(__t('action.edit')) ?>
+                            </a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<?php require ROOT_PATH . '/views/layouts/footer.php'; ?>
+```
+
+### Chaves i18n
+
+**`lang/pt.php`:**
+```php
+'foo.title'          => 'Foos',
+'foo.create'         => 'Novo Foo',
+'foo.col.name'       => 'Nome',
+'foo.col.created_at' => 'Criado em',
+'action.edit'        => 'Editar',
+'err.foo.name_required' => 'O nome é obrigatório.',
+'flash.foo.created'     => 'Foo cadastrado com sucesso.',
+```
+
+**`lang/en.php`:**
+```php
+'foo.title'          => 'Foos',
+'foo.create'         => 'New Foo',
+'foo.col.name'       => 'Name',
+'foo.col.created_at' => 'Created at',
+'action.edit'        => 'Edit',
+'err.foo.name_required' => 'Name is required.',
+'flash.foo.created'     => 'Foo created successfully.',
+```
+
+## Checklist de segurança (sempre aplicar)
+
+- [ ] `require_once __DIR__ . '/bootstrap.php';` no entry-point
+- [ ] `require_auth()` no entry-point (ou `require_guest()` se for página de guest)
+- [ ] `require_feature('nome')` se for Premium
+- [ ] `csrf_verify()` antes de processar POST
+- [ ] `csrf_field()` em todo `<form method="post">`
+- [ ] Prepared statements em 100% das queries
+- [ ] `WHERE user_id = :auth_id` em toda query do usuário
+- [ ] `e()` em todo output dinâmico
+- [ ] `__t()` em toda string visível (e adicionada nos 2 arquivos de idioma)
+- [ ] Não expor `Throwable::getMessage()` — log + mensagem genérica
+
+## Exemplo
+
+**Input:** "Preciso de uma página para gerenciar metas financeiras do usuário"
+
+**Output:**
+
+- `goals.php` (entry-point)
+- `controllers/GoalController.php` (index/create/store/edit/update/delete)
+- `models/Goal.php` (CRUD com filtro por `user_id`)
+- `views/goals/index.php` e `views/goals/form.php`
+- `database/migrations/NNN_create_goals.sql` com `CREATE TABLE IF NOT EXISTS goals (...)`
+- Chaves i18n `goal.title`, `goal.col.*`, `flash.goal.*`, `err.goal.*`
