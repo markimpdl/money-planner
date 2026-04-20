@@ -1,5 +1,13 @@
 # Variáveis de ambiente — NUNCA commitar
 .env
+.env.deploy
+
+# Deploy — state do FTP incremental (local, por máquina)
+/scripts/deploy/.ftp-state.json
+
+# Node (usado apenas pelo script de deploy)
+/node_modules/
+package-lock.json
 
 # Dependências (se usar Composer no futuro)
 /vendor/
@@ -21,3 +29,6 @@ Thumbs.db
 # Config de produção (sobrescreve config/*.php no servidor)
 /config/app.local.php
 /config/database.local.php
+
+# Exemplos de outros projetos (referência local, não distribuir)
+/doc/examples/

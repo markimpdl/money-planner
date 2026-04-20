@@ -1,33 +1,31 @@
 <?php
 // =============================================================
 // Money Planner v2 — Conexão com o banco de dados (PDO Singleton)
+// Credenciais lidas do .env (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD).
 // =============================================================
 
 class Database
 {
     private static ?PDO $instance = null;
 
-    private static string $host    = 'localhost';
-    private static string $dbname  = 'DB_NAME';
-    private static string $user    = 'DB_USER';
-    private static string $pass    = 'DB_PW';  // ← ajuste conforme o ambiente
-    private static string $charset = 'utf8mb4';
-
-    private function __construct() {}
-    private function __clone() {}
-
     public static function getConnection(): PDO
     {
         if (self::$instance === null) {
+            $host    = $_ENV['DB_HOST']     ?? getenv('DB_HOST')     ?: 'localhost';
+            $dbname  = $_ENV['DB_NAME']     ?? getenv('DB_NAME')     ?: '';
+            $user    = $_ENV['DB_USER']     ?? getenv('DB_USER')     ?: '';
+            $pass    = $_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: '';
+            $charset = $_ENV['DB_CHARSET']  ?? getenv('DB_CHARSET')  ?: 'utf8mb4';
+
             $dsn = sprintf(
                 'mysql:host=%s;dbname=%s;charset=%s',
-                self::$host,
-                self::$dbname,
-                self::$charset
+                $host,
+                $dbname,
+                $charset
             );
 
             try {
-                self::$instance = new PDO($dsn, self::$user, self::$pass, [
+                self::$instance = new PDO($dsn, $user, $pass, [
                     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES   => false,
@@ -40,9 +38,11 @@ class Database
 
         return self::$instance;
     }
+
+    private function __construct() {}
+    private function __clone() {}
 }
 
-// Atalho global para os models
 function db(): PDO
 {
     return Database::getConnection();

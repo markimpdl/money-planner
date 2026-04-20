@@ -1,0 +1,15 @@
+{
+  "name": "money-planner-deploy",
+  "version": "1.0.0",
+  "description": "Utilitários Node do Money Planner (deploy incremental via FTP/FTPS)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "node scripts/deploy/ftp-deploy.mjs",
+    "deploy:dry": "node scripts/deploy/ftp-deploy.mjs --dry-run",
+    "deploy:force": "node scripts/deploy/ftp-deploy.mjs --force"
+  },
+  "dependencies": {
+    "basic-ftp": "^5.0.5"
+  }
+}

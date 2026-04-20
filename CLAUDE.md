@@ -1,0 +1,247 @@
+# Project Context — Money Planner
+
+## Stack
+
+- **Linguagem:** PHP 8.1+ (sem framework, arquitetura MVC caseira)
+- **Banco:** MySQL 8.0+ / MariaDB 10.5+ (InnoDB + utf8mb4_unicode_ci)
+- **Acesso a dados:** PDO com prepared statements em 100% das queries
+- **UI:** HTML + Bootstrap 5.3 (via CDN)
+- **Tabelas ricas:** jQuery DataTables
+- **Onboarding:** Intro.js (CDN)
+- **Autenticação:** sessão PHP nativa + Remember Me (split-token SHA-256)
+- **E-mail:** PHPMailer (`composer require phpmailer/phpmailer`)
+- **LLM (Consultor IA):** OpenRouter
+- **Cotações:** exchangerate.host, CoinGecko, Banco Central BR
+- **Dependências externas:** `.env` (nunca commitado) carregado pelo `bootstrap.php`
+
+---
+
+## Estrutura de pastas
+
+```
+money-planner/
+├── bootstrap.php         ← inicia sessão, carrega .env, configs e helpers
+├── helpers.php           ← __t, csrf_*, flash, auth, e, can_use, require_feature
+├── config/               ← app.php, database.php, mail.php, services.php
+├── controllers/          ← 1 classe por módulo
+├── models/               ← 1 classe PDO por entidade
+├── services/             ← regras compartilhadas (ExchangeRate, Yield, Statement, ...)
+├── middleware/auth.php   ← require_auth(), require_guest(), remember-me
+├── views/                ← templates PHP
+│   └── layouts/          ← header.php + footer.php
+├── lang/                 ← pt.php, en.php
+├── database/
+│   ├── schema.sql
+│   └── migrations/       ← NNN_descricao.sql
+├── uploads/profile/      ← fotos de perfil
+├── doc/product/          ← especificação do sistema
+└── .claude/              ← settings.json + skills do projeto
+```
+
+**Entry points na raiz:** cada `*.php` na raiz (`login.php`, `dashboard.php`, `expenses.php`, etc.) é uma rota que apenas faz `require bootstrap.php` e delega para o `Controller` correspondente.
+
+---
+
+## Fluxo de desenvolvimento
+
+### 1. Antes de começar qualquer desenvolvimento
+
+```bash
+git fetch main
+git reset --hard main/main
+```
+
+> O remote neste projeto se chama `main` (não `origin`).
+
+### 2. Story Breakdown (opcional em demandas grandes)
+
+```
+/story-breakdown
+```
+
+Quebra a demanda em épicos + histórias com critérios de aceite testáveis.
+
+### 3. Criar branch da história
+
+```
+feat/nome-da-feature
+fix/nome-do-bug
+refactor/nome-da-mudanca
+```
+
+### 4. Implementar seguindo as convenções abaixo
+
+### 5. Revisar antes do PR
+
+```
+/php-panel-review
+```
+
+Checklist de segurança (OWASP), PHP 8+, prepared statements, CSRF, `htmlspecialchars`, isolamento por `user_id`.
+
+### 6. Abrir o PR
+
+Criar via `gh pr create` ou API do GitHub. O base branch é sempre `main`.
+
+### 7. Release
+
+```
+/release-prep
+```
+
+Sugere bump semver e gera CHANGELOG a partir dos commits.
+
+---
+
+## Branching Strategy
+
+```
+main                         ← produção (tag de versão)
+feat/<nome-da-feature>       ← uma branch por demanda
+fix/<nome-do-bug>            ← uma branch por bug
+release/<versao>             ← preparação de release (opcional)
+```
+
+**Regras:**
+
+- Nunca commitar direto na `main`
+- Toda branch parte da `main` atualizada (`git fetch main && git reset --hard main/main`)
+- PRs de `feat/*` e `fix/*` apontam para `main`
+- Após merge, criar tag `vX.Y.Z` quando for release
+
+---
+
+## Conventional Commits
+
+```
+feat(expenses): adiciona filtro de despesas variáveis
+fix(auth): corrige rotação de token remember-me
+chore: atualiza dependência PHPMailer
+refactor(services): extrai YieldService do ReserveController
+docs: atualiza documentation.md com módulo cripto
+feat(crypto)!: remove suporte a BTC-only (BREAKING CHANGE)
+```
+
+| Prefixo                        | Versão bump   |
+| ------------------------------ | ------------- |
+| `feat:`                        | MINOR (2.1.0) |
+| `fix:`                         | PATCH (2.0.1) |
+| `feat!:` / `BREAKING CHANGE`   | MAJOR (3.0.0) |
+| `chore:`, `refactor:`, `docs:` | Nenhum        |
+
+---
+
+## Skills disponíveis
+
+### Processo
+
+- `/story-breakdown` — Quebra demanda em épicos e histórias com critérios de aceite
+- `/php-panel-review` — Revisa código PHP antes do merge (OWASP + PHP 8+ + convenções)
+- `/release-prep` — Gera CHANGELOG + sugere bump semver
+
+### Desenvolvimento
+
+- `/php-panel-page-generator` — Gera entry-point + controller + view seguindo bootstrap, CSRF, `require_auth`, DataTables e padrão MVC caseiro
+- `/php-panel-schema` — Gera migrations MySQL idempotentes (InnoDB + utf8mb4), com FKs e índices corretos
+- `/php-mysql-model` — Gera model PDO com CRUD + prepared statements + isolamento por `user_id`
+- `/php-openrouter-client` — Gera chamada à OpenRouter para o Consultor IA com injeção de contexto financeiro
+- `/feature-gate` — Adiciona feature nova em `features` + `plan_features` e mostra onde chamar `require_feature`
+- `/i18n-sync` — Sincroniza chaves `__t()` usadas no código com `lang/pt.php` e `lang/en.php`
+- `/deploy-money-planner` — Deploy incremental via FTPS (só envia arquivos alterados; preserva `uploads/profile/` no servidor)
+
+---
+
+## MCPs configurados
+
+- **github** — Criação de issues, PRs e gerenciamento do repositório
+
+> Token configurado em `.claude/settings.json` na chave `mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN`. Se precisar rotacionar: GitHub → Settings → Developer settings → Personal access tokens.
+
+---
+
+## Convenções de código
+
+### Toda página protegida
+
+```php
+<?php
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/controllers/FooController.php';
+
+require_auth();
+(new FooController())->handle();
+```
+
+### Todo handler POST
+
+```php
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+    // validar input (tipo/tamanho)
+    // persistir via model
+    // flash() + redirect()
+}
+```
+
+### Controllers
+
+- Expor **todas** as variáveis que a view precisa — a view não faz query.
+- Usar `auth_id()` para pegar o ID do usuário logado.
+- Usar `__t('chave')` em toda string visível ao usuário.
+- Usar `ROOT_PATH . '/views/...'` para incluir a view.
+
+### Models
+
+- Construtor sem parâmetros; pega PDO via `db()` (singleton em `config/database.php`).
+- **Toda** query filtra por `user_id = :auth_id` (exceto `exchange_rates` que é compartilhada).
+- Prepared statements sempre — zero concatenação de strings em SQL.
+- Retornar arrays associativos (`PDO::FETCH_ASSOC`).
+
+### Views
+
+- `<?= e($variavel) ?>` em todo output vindo do DB ou `$_GET/$_POST`.
+- `<?= csrf_field() ?>` dentro de todo `<form method="post">`.
+- Tabelas ricas: `<div class="card overflow-hidden"><table class="datatable">...</table></div>`.
+- **Exceção:** a view do **Extrato** (`/statement.php`) usa `div.card-body.p-0 > div.table-responsive > table` e **não** leva `datatable` — é otimizada para `window.print()`.
+
+### SQL & migrations
+
+- Todo `CREATE TABLE` com `IF NOT EXISTS`.
+- Todas as colunas em `snake_case`.
+- FKs com `ON DELETE` explícito (`CASCADE` quando o dado não faz sentido sem o pai, `SET NULL` quando é opcional).
+- Timestamps `DATETIME` (nunca `TIMESTAMP`).
+- Índice em toda coluna usada em `WHERE`/`ORDER BY`/`JOIN`.
+- Arquivos numerados: `database/migrations/NNN_descricao.sql`.
+
+### Segurança (obrigatório)
+
+- `password_hash($senha, PASSWORD_BCRYPT, ['cost' => 12])` — nunca outro cost.
+- `session_regenerate_id(true)` após login bem-sucedido.
+- Remember-me: split-token, SHA-256 no DB, comparação com `hash_equals`, rotação a cada auto-login.
+- Upload de arquivos: validar mime real com `finfo_file`, renomear para `{userId}_{timestamp}.{ext}`.
+- Mensagens de erro ao usuário são genéricas (`flash('danger', __t('...'))`); detalhe técnico só em log.
+- Nunca expor `Throwable::getMessage()` direto na UI.
+
+### Qualidade
+
+- Escrever arquivos **completos** no Edit (nada de trocar trechos pequenos quando o arquivo todo precisa ser coerente).
+- Sem `var_dump`, `print_r`, `die()` esquecidos.
+- Sem credenciais hardcoded — tudo via `.env`.
+- Comentários só quando o "porquê" não é óbvio (nunca repetir o que o código já diz).
+
+---
+
+## Checklist antes de abrir o PR
+
+- [ ] `require_auth()` (ou `require_guest()`) no entry-point
+- [ ] `csrf_verify()` em todos os handlers POST
+- [ ] `csrf_field()` em todos os formulários
+- [ ] Prepared statements em 100% das queries
+- [ ] `e()` em todo output dinâmico
+- [ ] Filtro `user_id = :auth_id` em todas as queries do usuário
+- [ ] Strings visíveis usam `__t()` (e as chaves estão em `lang/pt.php` e `lang/en.php`)
+- [ ] Se adicionou feature gateada: entrada em `features` + `plan_features`
+- [ ] Migration numerada + idempotente (`CREATE TABLE IF NOT EXISTS`, `ALTER ... IF NOT EXISTS`)
+- [ ] Commit segue Conventional Commits
+- [ ] `/php-panel-review` rodado e findings 🔴 Críticos corrigidos
