@@ -1,8 +1,9 @@
 # Spec — Lançamentos em linguagem natural via Consultor IA
 
-**Status:** ⏸️ Rascunho — a refinar antes de quebrar em stories
+**Status:** ✅ Decisões tomadas — pronto para story breakdown após fechar dependência de resiliência LLM
 **Módulo pai:** Consultor Financeiro (IA) · `/consultant.php`
-**Data:** 2026-04-21
+**Depende de:** [LLM Resilience](./llm_resilience.md) — sistema de fallback de modelos
+**Data:** 2026-04-21 (decisões fechadas com PO)
 
 ---
 
@@ -120,36 +121,51 @@ Lançamentos criados via consultor devem ser identificáveis posteriormente:
 
 ---
 
-## Arquitetura (a refinar)
+## Arquitetura escolhida — Abordagem 2 (JSON estruturado via prompt)
 
-### Abordagem 1 — Tool use / Function calling nativo da LLM
-
-A OpenRouter já aceita function calling no formato OpenAI. O system prompt descreve as funções disponíveis (`create_income`, `create_expense`, `request_missing_info`, `confirm_preview`) e a LLM devolve um JSON estruturado. O backend valida e executa.
-
-**Prós:** padrão moderno, LLM entende intenção melhor, response parseável sem heurística.
-**Contras:** depende de modelo com suporte a tools (nem todo modelo gratuito da OpenRouter tem), custo de tokens maior.
-
-### Abordagem 2 — Structured JSON output via prompt engineering
-
-System prompt instrui a LLM a sempre responder no formato:
+System prompt instrui a LLM a **sempre** responder em JSON com este schema:
 
 ```json
 {
-  "intent": "propose_income|propose_expense|ask_missing|confirm|chat",
-  "proposal": { ... },
-  "missing": [...],
-  "message_to_user": "..."
+  "intent": "chat" | "propose_income" | "propose_expense" | "ask_missing" | "confirm",
+  "proposal": {
+    "type": "income" | "expense",
+    "description": "string",
+    "amount": number,
+    "currency": "AED|BRL|USD|INR|EUR|GBP",
+    "category": "housing|food|transport|...",
+    "expense_nature": "fixed|variable",
+    "entry_type": "unique|recurring",
+    "recurrence_unit": "month|week",
+    "recurrence_interval": 1,
+    "start_date": "YYYY-MM-DD",
+    "end_date": "YYYY-MM-DD | null",
+    "person_id": "int | null"
+  },
+  "missing": ["category", "description", ...],
+  "message_to_user": "texto no idioma do usuário"
 }
 ```
 
-Backend parseia o JSON e executa conforme `intent`.
+Backend PHP (`ConsultantController`) parseia o JSON e roteia conforme `intent`.
 
-**Prós:** funciona em qualquer modelo; simples de debugar.
-**Contras:** LLM pode furar o formato; precisa fallback quando parse falha.
+**Por que essa abordagem:**
 
-### Abordagem 3 — Híbrida (recomendada inicialmente)
+- Funciona em **qualquer modelo** — incluindo os gratuitos que não suportam tool use nativo
+- Compatível com o sistema de fallback de modelos (ver `llm_resilience.md`) — se trocar de modelo no meio da conversa, o contrato continua o mesmo
+- Simples de debugar (string JSON dá pra logar)
+- Migração futura pra tool use nativo é straightforward se trocar modelo pago
 
-Começa com Abordagem 2 (structured output), deixa o código preparado pra migrar pra function calling quando formalizar um modelo premium no Consultor.
+### Táticas de confiabilidade
+
+Como modelos gratuitos às vezes quebram o formato, o código implementa várias camadas:
+
+1. **Prompt com exemplos few-shot** — o system prompt inclui 3-4 exemplos de input/output válidos
+2. **Retry com correção** — se `json_decode` falhar, reenvia com prompt "sua resposta anterior não era JSON válido. Refaça seguindo o schema. [resposta anterior]". Até 2 retries.
+3. **Validação semântica** — além do JSON válido, valida que `currency` está no enum, `start_date` é data ISO, `category` é uma das permitidas. Se falhar, entra em `ask_missing` com a mensagem "não entendi bem, pode repetir?"
+4. **Fallback entre modelos** — se o modelo atual falhou nos 2 retries, a próxima chamada já tenta o próximo modelo na fila (via `llm_resilience`)
+5. **Degradação graciosa** — se todos os modelos falharem, o chat responde em modo texto puro ("desculpe, não consegui processar agora, tenta novamente em alguns minutos") sem crashar
+6. **Sanity check no preview** — mesmo com JSON válido, valida 1 última vez antes de persistir (defesa em profundidade)
 
 ---
 
@@ -163,29 +179,40 @@ Começa com Abordagem 2 (structured output), deixa o código preparado pra migra
 
 ---
 
-## Perguntas abertas (decidir antes do story breakdown)
+## Decisões fechadas (2026-04-21)
 
-- **Modelo LLM** — continuar no `openai/gpt-oss-120b:free` ou exigir modelo premium pra esta feature (ex.: `anthropic/claude-haiku-4-5`, `openai/gpt-4o-mini`)?
-- **Feature gate** — isso entra como feature Premium (`consultant_actions` em `features`) ou fica liberado para Free?
-- **Suporte a edição** — só `create` na v1, ou também `update`/`delete` via conversa?
-- **Histórico** — guardar o histórico da conversa (pra a IA ter contexto multi-turno) ou manter stateless como hoje? Stateless dificulta o missing-info loop; provavelmente precisamos guardar pelo menos o turno anterior em sessão.
-- **Multi-turno** — o preview chega depois de N turnos. A sessão do PHP aguenta (sim — já usamos `$_SESSION['consultant_last_reply']`). Definir quanto tempo de estado persiste.
-- **Idioma** — o prompt/preview respondem no idioma preferido do usuário (`$_SESSION['lang']`)? Sim, por padrão.
+| Pergunta | Decisão |
+|---|---|
+| **Modelo LLM** | Continuar com modelos **gratuitos** da OpenRouter. Default sugerido: `google/gemma-4-31b-it:free` (melhor instrução-following entre os free). Fallback entre modelos pelo sistema de resiliência (`llm_resilience.md`). |
+| **Feature gate** | `ai_consultor` — **o mesmo** gate do chat atual. Chat e ações fazem parte do mesmo recurso Premium. Sem novo gate. |
+| **Escopo v1** | Apenas **CREATE** para `incomes` e `expenses`. Sem edit, sem delete. Busca já é coberta pelo contexto financeiro atual enviado ao LLM. |
+| **Multi-turno** | Via `$_SESSION['consultant_state']` — guarda a proposta em andamento entre turnos. Expira em 15 min de ociosidade. |
+| **Histórico da conversa** | Últimos 6 turnos armazenados em `$_SESSION['consultant_history']` e reenviados a cada request (pra a LLM lembrar do contexto). |
+| **Idioma** | Sempre respeita `$_SESSION['lang']` (pt/en). System prompt escolhido conforme idioma. |
 
 ---
 
 ## Próximos passos
 
-1. Revisar esta spec com o PO e responder as "perguntas abertas"
-2. Escolher abordagem (1, 2, ou 3)
-3. Rodar `/story-breakdown` pra gerar épico "Consultant Actions" com stories de infraestrutura (parser, preview flow, migração `source`) e stories de entidade (create_income, create_expense)
-4. Implementar incrementalmente, começando por `create_expense` (caso de uso mais comum)
+1. ✅ Decisões fechadas com PO
+2. Fechar spec de dependência: [LLM Resilience](./llm_resilience.md) (sistema de fallback de modelos)
+3. Implementar épico **LLM Resilience primeiro** (infraestrutura de fallback + admin UI)
+4. Rodar `/story-breakdown` pra gerar épico **Consultant Actions** com stories:
+   - INFRA-01: contrato JSON + parser + retry-on-parse-failure em `OpenRouterService`
+   - INFRA-02: migration `source ENUM` em `incomes` e `expenses`
+   - INFRA-03: estado de sessão (`consultant_state`, `consultant_history`) + timeout
+   - ACT-01: fluxo `propose_expense` + preview + confirm + persist
+   - ACT-02: fluxo `propose_income` (reaproveita ACT-01)
+   - UX-01: view do preview como card destacado na conversa
+   - I18N-01: chaves pt/en para mensagens da IA
+5. Implementar na ordem, começando por INFRA → ACT-01 (expense é o caso mais comum) → ACT-02
 
 ---
 
 ## Status
 
 - [x] Rascunho inicial
-- [ ] Revisado pelo PO
-- [ ] Perguntas abertas resolvidas
+- [x] Revisado pelo PO
+- [x] Perguntas abertas resolvidas
+- [ ] Spec de dependência (`llm_resilience.md`) aprovada
 - [ ] Aprovado para story breakdown
