@@ -142,11 +142,11 @@ OpenRouterService::ask(systemPrompt, userContent, feature)
 - Botão "Testar conexão" antes de salvar — envia prompt dummy e mostra status code + tempo de resposta
 - Bloqueia salvar se nome do modelo estiver vazio ou formato inválido
 
-### Teste automático na abertura do painel
+### Teste de conexão
 
-- Ao carregar `/admin/llm`, dispara teste em paralelo de todos os modelos ativos (AJAX)
-- Atualiza `last_status_code` e `last_tested_at` conforme resultados
-- Dura ~alguns segundos; página mostra os badges atualizando em tempo real
+- Botão "Testar" (ícone de raio) em cada linha da listagem — POST síncrono com CSRF
+- Ao submeter, chama `OpenRouter::probe($model)`, atualiza `last_status_code` + `last_tested_at`, grava flash message ("OK — HTTP 200" / "Falhou — HTTP 503" / "Falha de rede") e redireciona
+- Sem auto-teste ao abrir o painel — a listagem mostra o `last_tested_at` salvo com timestamp relativo ("há 3h"). Admin testa quando quiser.
 
 ### Alerta visual no dashboard admin
 
@@ -236,15 +236,14 @@ Esta épica **depende** de:
 ## Stories potenciais (pra futuro breakdown)
 
 - **LLM-01** — Migration: `llm_configs`, `llm_error_log`, `llm_alerts_sent` + seed do modelo atual
-- **LLM-02** — Refactor `OpenRouterService::ask` pra ler da tabela e fazer fallback
+- **LLM-02** — `OpenRouter::probe()` (side-effect-free) + refactor `OpenRouterService::ask` pra iterar `llm_configs` com fallback e timeouts escalonados (30s/20s/10s)
 - **LLM-03** — Registro de erros + incremento de `errors_today` + truncamento em `llm_error_log`
-- **LLM-04** — Admin UI: listagem `/admin/llm` com DataTables + badges de status
-- **LLM-05** — Admin UI: formulário criar/editar + botão "Testar conexão" (síncrono)
-- **LLM-06** — Teste automático no carregamento do painel (AJAX paralelo)
-- **LLM-07** — Alerta visual no admin dashboard + e-mail com rate limit
-- **LLM-08** — Cronjob de reset diário + retenção de logs + doc pro admin configurar
+- **LLM-04** — Admin UI: listagem `/admin/llm` com DataTables + badges de status (derivado de `active`/`errors_today`/`last_status_code`)
+- **LLM-05** — Admin UI: formulário criar/editar + botão "Testar conexão" (POST síncrono) + ação "Testar" por linha na listagem
+- **LLM-06** — Alerta visual no admin dashboard + e-mail com rate limit (1/hora/feature) + cenário "todos tentados falharam" vs "nenhum tentado"
+- **LLM-07** — Cronjob de reset diário + retenção de logs + doc pro admin configurar
 
-Estimativa bruta: ~1-2 P, 5-6 M — épico de médio porte. Uma sessão focada por story.
+Estimativa bruta: ~1-2 P, 4-5 M — épico de médio porte. Uma sessão focada por story.
 
 ---
 
@@ -327,29 +326,29 @@ $scenario = $anyTried
     : 'Nenhum modelo ativo disponível (todos atingiram error_limit)';
 ```
 
-### 5. Teste automático no carregamento do painel — decisão de UX
+### 5. Teste de conexão — POST síncrono por linha (padrão binance/painelweb)
 
-Marco pediu originalmente: "Ao abrir o painel admin, bate nos modelos para testar se online mostrando o status code."
+**Decisão:** mesma abordagem do projeto de referência.
 
-**Dois caminhos:**
+- **Sem auto-teste** ao abrir o painel — a página carrega instantaneamente mostrando `last_tested_at` e `last_status_code` salvos
+- Cada linha tem um botão "Testar" que faz **POST síncrono** com CSRF
+- O handler chama `OpenRouter::probe($model)`, atualiza `last_status_code` + `last_tested_at` no banco, grava flash message com o resultado e redireciona de volta pra listagem
+- Ao **criar/editar** modelo, botão "Testar conexão" no formulário antes de salvar
 
-**Opção A — Server-side síncrono:** antes de renderizar a página, probe em cada modelo ativo. Worst case: 30+20+10 = **60s de tela branca** se todos falharem. Ruim.
+**Vantagens:**
 
-**Opção B — AJAX em paralelo:** página carrega imediatamente mostrando `last_tested_at` salvo. JS dispara probes em paralelo via `fetch()` e atualiza badges à medida que respostas chegam. ~30s no worst case mas com feedback visual.
+- Código muito mais simples (sem JS além do DataTables)
+- Comportamento idêntico ao que você já validou no projeto binance
+- Admin tem controle explícito — testa quando quiser
+- Sem risco de estourar timeout do Apache em testes paralelos
 
-**Decisão recomendada:** **Opção B**. UX muito superior. O painel admin é low-traffic, overhead de JS é aceitável.
-
-Alternativa simples (mantendo compatibilidade com o projeto de referência): botão **"Testar todos agora"** que dispara testes sequenciais e redireciona ao terminar. Sem auto-teste ao abrir — o admin decide quando quer status fresco. Se for esse caminho, adicionar timestamp "última atualização: há X min" próximo ao botão.
-
-## Perguntas abertas (muito menores)
-
-- Opção A ou B pra teste automático? (minha recomendação: **B — AJAX**)
+**Se no futuro a lista de modelos crescer e clicar 1 a 1 virar chato**, dá pra adicionar um botão "Testar todos agora" que itera sequencialmente no backend e redireciona ao final — sem precisar de AJAX.
 
 ---
 
 ## Status
 
 - [x] Rascunho inicial
-- [ ] Revisado pelo PO
-- [ ] Perguntas abertas resolvidas
+- [x] Todas as decisões fechadas (seguindo padrão do projeto `binance/painelweb`)
+- [ ] Revisado pelo PO nesta versão
 - [ ] Aprovado para story breakdown
