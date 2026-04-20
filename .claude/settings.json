@@ -1,13 +1,4 @@
 {
-  "mcpServers": {
-    "github": {
-      "command": "C:\\Program Files\\nodejs\\npx.cmd",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "YOUR_GITHUB_TOKEN"
-      }
-    }
-  },
   "permissions": {
     "allow": [
       "Edit",

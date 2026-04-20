@@ -1,6 +1,8 @@
-# Variáveis de ambiente — NUNCA commitar
+# Variáveis de ambiente e credenciais — NUNCA commitar
 .env
 .env.deploy
+.mcp.json
+.claude/settings.local.json
 
 # Deploy — state do FTP incremental (local, por máquina)
 /scripts/deploy/.ftp-state.json

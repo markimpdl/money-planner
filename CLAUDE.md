@@ -155,7 +155,9 @@ feat(crypto)!: remove suporte a BTC-only (BREAKING CHANGE)
 
 - **github** — Criação de issues, PRs e gerenciamento do repositório
 
-> Token configurado em `.claude/settings.json` na chave `mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN`. Se precisar rotacionar: GitHub → Settings → Developer settings → Personal access tokens.
+**Configuração:** `.mcp.json` na raiz do projeto (gitignored). Use `.mcp.json.example` como template — basta copiar para `.mcp.json` e definir `GITHUB_PERSONAL_ACCESS_TOKEN` via env var do SO ou substituir direto no arquivo (o gitignore protege).
+
+Se precisar rotacionar o token: GitHub → Settings → Developer settings → Personal access tokens.
 
 ---
 
