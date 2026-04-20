@@ -248,11 +248,102 @@ Estimativa bruta: ~1-2 P, 5-6 M — épico de médio porte. Uma sessão focada p
 
 ---
 
-## Perguntas abertas (poucas)
+## Decisões fechadas (2026-04-21)
 
-- **Timeout de tentativa**: 30s por modelo é razoável. Mas com 5 modelos na fila, worst case = 150s, que estoura timeout típico de web request (geralmente 60s no Apache). **Decisão:** primeiro modelo 30s, demais 10s cada. Total worst-case ≈ 70s — ainda arriscado. Alternativa: paralelizar não faz sentido (queremos sequencial pra economizar tokens). Aceitar risco e orientar usuário "espere alguns segundos".
-- **Prompt de teste**: qual prompt usar pra "testar conexão"? Sugestão: `{"role":"user","content":"ping"}` com `max_tokens: 10`. Barato, rápido. OK?
-- **Fallback entre providers**: no futuro, vale ter um provider Ollama local / Anthropic direto como backup? Por ora só OpenRouter — mas o campo `provider` na tabela abre essa porta.
+- **Timeout escalonado:** 1º modelo `30s`, 2º `20s`, 3º em diante `10s`. Motivo: primeira tentativa tem mais paciência (modelo preferido), demais são fallback e podem ser mais agressivas. Worst case com 3 modelos ativos = 60s — dentro do limite de web request típico.
+- **Prompt de teste (probe):** `system: "ping"`, `user: "ping"`, `max_tokens: 5`. Barato, rápido, funciona em qualquer modelo. Sem `json_mode`.
+- **Providers:** só **OpenRouter** por ora. O campo `provider` fica na tabela por design (migrations abrem a porta pra multi-provider depois sem schema change), mas o `OpenRouterService::ask` não precisa tratar múltiplos providers em v1.
+
+## Detalhes de implementação (tirados do projeto de referência `binance/painelweb`)
+
+### 1. Método `probe` separado do `ask` — sem efeitos colaterais
+
+O teste de conexão **não** incrementa `errors_today`, **não** escreve em `llm_error_log`. Só retorna o status HTTP. Quem atualiza `last_status_code` e `last_tested_at` é o caller (o controller admin).
+
+```php
+/**
+ * Teste pontual sem efeitos em llm_error_log/counters.
+ * Retorna o status HTTP (200 em sucesso, 0 em falha de rede / API key ausente).
+ */
+public static function probe(string $model): int
+{
+    $apiKey = getenv('OPENROUTER_API_KEY');
+    if (!$apiKey) {
+        return 0;
+    }
+
+    try {
+        self::callModel($model, $apiKey, 'ping', 'ping', ['max_tokens' => 5]);
+        return 200;
+    } catch (Throwable $e) {
+        return (int) $e->getCode();
+    }
+}
+```
+
+**Por que separar:** permite rodar teste manual quantas vezes quiser sem "queimar" o error_limit do dia. E mantém `ask()` focado só no fluxo produtivo.
+
+### 2. Lógica de teste no admin
+
+No controller admin (ação `test`):
+
+```php
+$status = OpenRouter::probe($model);
+$pdo->prepare(
+    'UPDATE llm_configs SET last_status_code = ?, last_tested_at = NOW() WHERE id = ?'
+)->execute([$status, $id]);
+
+// Flash message conforme resultado
+if ($status === 0) flash('warning', 'Falha de rede ou API key ausente.');
+elseif ($status >= 200 && $status < 300) flash('success', "Teste OK — HTTP $status.");
+else flash('danger', "Teste falhou — HTTP $status.");
+```
+
+### 3. Badge de status derivado
+
+Função pura que traduz o estado do modelo em badge Bootstrap:
+
+```php
+$computeStatus = function(array $row): array {
+    if (!$row['active'])                                           return ['color' => 'secondary', 'label' => 'Inativo'];
+    if ($row['errors_today'] >= $row['error_limit'])               return ['color' => 'danger',    'label' => 'Bloqueado'];
+    if ($row['last_tested_at'] === null)                           return ['color' => 'warning',   'label' => 'Não testado'];
+    $code = (int) $row['last_status_code'];
+    if ($code >= 200 && $code < 300)                               return ['color' => 'success',   'label' => "OK ($code)"];
+    return ['color' => 'danger', 'label' => "Falhou ($code)"];
+};
+```
+
+### 4. Alerta por e-mail com distinção de cenário
+
+Quando todos falham, o e-mail deve **diferenciar**:
+
+- **Cenário A:** nenhum modelo foi tentado (todos exauriram `error_limit`) — "reset de contadores ou desbloqueio manual necessário"
+- **Cenário B:** modelos foram tentados e todos falharam — "problema real com os modelos; verificar provider"
+
+```php
+$scenario = $anyTried
+    ? 'Todos os modelos tentados falharam'
+    : 'Nenhum modelo ativo disponível (todos atingiram error_limit)';
+```
+
+### 5. Teste automático no carregamento do painel — decisão de UX
+
+Marco pediu originalmente: "Ao abrir o painel admin, bate nos modelos para testar se online mostrando o status code."
+
+**Dois caminhos:**
+
+**Opção A — Server-side síncrono:** antes de renderizar a página, probe em cada modelo ativo. Worst case: 30+20+10 = **60s de tela branca** se todos falharem. Ruim.
+
+**Opção B — AJAX em paralelo:** página carrega imediatamente mostrando `last_tested_at` salvo. JS dispara probes em paralelo via `fetch()` e atualiza badges à medida que respostas chegam. ~30s no worst case mas com feedback visual.
+
+**Decisão recomendada:** **Opção B**. UX muito superior. O painel admin é low-traffic, overhead de JS é aceitável.
+
+Alternativa simples (mantendo compatibilidade com o projeto de referência): botão **"Testar todos agora"** que dispara testes sequenciais e redireciona ao terminar. Sem auto-teste ao abrir — o admin decide quando quer status fresco. Se for esse caminho, adicionar timestamp "última atualização: há X min" próximo ao botão.
+
+## Perguntas abertas (muito menores)
+
+- Opção A ou B pra teste automático? (minha recomendação: **B — AJAX**)
 
 ---
 
