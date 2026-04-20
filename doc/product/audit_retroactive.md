@@ -117,10 +117,10 @@ A coluna `accumulated` da tabela de projeção 12 meses começa em 0 no mês atu
 
 **O que ainda falta construir:** o card "Saldo acumulado atual" (BAL-03) e o service reutilizável (BAL-02). **Não requer correção de código existente** — é feature nova.
 
-**Decisões em aberto para o PO:**
+**Decisões do PO (2026-04-20):**
 
-1. **[Nota A]** Aplicar cutoff `<= hoje` também aos cards mensais do dashboard (Receita do mês / Despesa do mês / Saldo do mês)? Ou mantê-los como "previsão do mês"?
-2. **[Nota C]** Ampliar o snapshot do Consultor IA para incluir "Saldo acumulado atual" quando BAL-02 existir?
+1. **[Nota A] — MANTER** comportamento atual. Cards mensais continuam mostrando o **mês inteiro** (previsão), sem cutoff em "hoje". O cutoff `<= hoje` se aplica **apenas ao card novo** "Saldo acumulado atual" (BAL-03).
+2. **[Nota C] — APLICAR.** Quando BAL-02 existir, ampliar `ConsultantDataService::buildContext` pra incluir bloco "SALDO ACUMULADO ATUAL" no snapshot enviado ao LLM.
 
 ---
 
