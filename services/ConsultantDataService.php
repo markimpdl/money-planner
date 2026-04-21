@@ -74,11 +74,11 @@ class ConsultantDataService
         $lines[] = '  Despesas:  ' . $this->fmt($month['expense']) . ' AED';
         $lines[] = '  Saldo:     ' . ($month['saldo'] >= 0 ? '+' : '') . $this->fmt($month['saldo']) . ' AED';
 
-        // ── Saldo acumulado atual (fiat only, cutoff em hoje) ──
+        // ── Saldo acumulado projetado ao fim do mês (fiat only) ──
         $lines[] = '';
-        $lines[] = '## SALDO ACUMULADO ATUAL (até ' . date('d/m/Y') . ')';
+        $lines[] = '## SALDO ACUMULADO (projetado ao fim de ' . date('m/Y') . ')';
         $lines[] = '  ' . ($accumulatedAed >= 0 ? '+' : '') . $this->fmt($accumulatedAed) . ' AED';
-        $lines[] = '  (receitas − despesas fiat com data <= hoje; não inclui reservas, cripto ou patrimônio)';
+        $lines[] = '  (receitas − despesas fiat até o último dia do mês; não inclui reservas, cripto ou patrimônio)';
 
         // ── Patrimônio total ──────────────────────────────────
         $lines[] = '';
