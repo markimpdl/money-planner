@@ -743,4 +743,81 @@ return [
     'feature.ai_consultor'         => 'Consultor IA Financeiro',
     'feature.advanced_projections' => 'Projeções Avançadas',
     'feature.statement_pdf'        => 'Extrato Financeiro (PDF)',
+
+    // =========================================================
+    // Legal — Privacidade e Termos
+    // =========================================================
+    'legal.updated'         => 'Última atualização: :date',
+    'legal.back_to_login'   => 'Voltar para login',
+    'legal.privacy_link'    => 'Política de Privacidade',
+    'legal.terms_link'      => 'Termos de Uso',
+    'legal.disclaimer'      => 'Este documento foi redigido em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD). Dúvidas ou solicitações devem ser direcionadas a osaparecidos16@gmail.com.',
+
+    // ── Política de Privacidade ──────────────────────────────
+    'legal.privacy.title'   => 'Política de Privacidade',
+    'legal.privacy.intro'   => 'Esta Política de Privacidade descreve como Marcos Ortolani ("Controlador") coleta, utiliza, armazena e compartilha os dados pessoais dos usuários da plataforma Money Planner ("Serviço"), em conformidade com a LGPD.',
+
+    'legal.privacy.s1_title' => 'Quem é o Controlador',
+    'legal.privacy.s1_body'  => '<p>O Controlador dos dados pessoais é <strong>Marcos Ortolani</strong>, pessoa física responsável pela operação do Money Planner. Todo contato relacionado a privacidade, exercício de direitos ou incidentes deve ser feito pelo e-mail <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>.</p>',
+
+    'legal.privacy.s2_title' => 'Dados pessoais que coletamos',
+    'legal.privacy.s2_body'  => '<p>Coletamos apenas os dados estritamente necessários para prestar o Serviço:</p><ul><li><strong>Cadastro:</strong> nome, e-mail, telefone (opcional), senha (armazenada com hash bcrypt — nunca em texto claro) e foto de perfil (opcional).</li><li><strong>Dados financeiros que você registra:</strong> receitas, despesas, reservas, criptoativos, ativos patrimoniais, orçamentos e pessoas relacionadas. Todos estes dados são de sua titularidade e inserção manual.</li><li><strong>Dados técnicos:</strong> endereço IP, data/hora de acesso e identificador de sessão, usados exclusivamente para fins de segurança e auditoria.</li></ul>',
+
+    'legal.privacy.s3_title' => 'Finalidades do tratamento',
+    'legal.privacy.s3_body'  => '<p>Utilizamos seus dados para:</p><ul><li>Autenticar seu acesso e manter sua conta ativa.</li><li>Exibir, processar e projetar seus registros financeiros no painel.</li><li>Responder perguntas no módulo de Consultor IA (quando você optar por usá-lo).</li><li>Cumprir obrigações legais aplicáveis.</li></ul><p>Não utilizamos seus dados financeiros para fins publicitários, venda a terceiros ou perfilamento comportamental.</p>',
+
+    'legal.privacy.s4_title' => 'Bases legais',
+    'legal.privacy.s4_body'  => '<p>O tratamento dos seus dados se apoia nas seguintes bases legais previstas no art. 7º da LGPD:</p><ul><li><strong>Execução de contrato</strong> (art. 7º, V): para prestar o Serviço ao qual você aderiu ao se cadastrar.</li><li><strong>Consentimento</strong> (art. 7º, I): para funcionalidades opcionais, como o uso do Consultor IA e a coleta de analytics de uso.</li><li><strong>Cumprimento de obrigação legal</strong> (art. 7º, II): quando exigido por lei ou decisão judicial.</li></ul>',
+
+    'legal.privacy.s5_title' => 'Compartilhamento com terceiros (subcontratados)',
+    'legal.privacy.s5_body'  => '<p>Para operar o Serviço, contratamos prestadores que processam dados em nosso nome (operadores, na terminologia da LGPD):</p><ul><li><strong>OpenRouter</strong> — provedor de modelos de IA usados pelo Consultor IA. Quando você envia uma pergunta ao Consultor, o conteúdo da pergunta e um resumo contextual dos seus dados financeiros é enviado à OpenRouter para geração da resposta. A OpenRouter não armazena o conteúdo para treinamento.</li><li><strong>Provedor de hospedagem</strong> — responsável pela infraestrutura onde o banco de dados e a aplicação estão hospedados.</li><li><strong>Provedor de e-mail (SMTP)</strong> — usado apenas para envio de e-mails transacionais (recuperação de senha, confirmações).</li></ul><p>Não compartilhamos seus dados com terceiros para fins comerciais ou publicitários.</p>',
+
+    'legal.privacy.s6_title' => 'Armazenamento, retenção e segurança',
+    'legal.privacy.s6_body'  => '<p>Seus dados são armazenados em servidores contratados pelo Controlador, protegidos por controles de acesso e transmissão criptografada (TLS). Senhas são armazenadas com hash bcrypt. Mantemos seus dados enquanto sua conta estiver ativa. Após solicitação de exclusão, os dados são apagados em até 30 dias, salvo obrigação legal de retenção.</p>',
+
+    'legal.privacy.s7_title' => 'Cookies e analytics',
+    'legal.privacy.s7_body'  => '<p>Utilizamos cookies estritamente necessários para manter sua sessão autenticada e para a funcionalidade "Lembrar-me" no login. Esses cookies não requerem consentimento.</p><p>Futuramente, poderemos utilizar ferramentas de analytics (como Google Analytics 4) para entender padrões de uso agregado da plataforma. Esse uso dependerá do seu consentimento explícito, que poderá ser concedido ou revogado a qualquer momento nas configurações da sua conta.</p>',
+
+    'legal.privacy.s8_title' => 'Seus direitos como titular (LGPD, art. 18)',
+    'legal.privacy.s8_body'  => '<p>Você pode, a qualquer momento e gratuitamente:</p><ul><li>Confirmar a existência de tratamento dos seus dados.</li><li>Acessar os dados que mantemos sobre você.</li><li>Corrigir dados incompletos, inexatos ou desatualizados.</li><li>Solicitar a anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade.</li><li>Solicitar a portabilidade dos seus dados.</li><li>Revogar o consentimento previamente concedido.</li><li>Solicitar a eliminação da sua conta e dos dados tratados com base no consentimento.</li></ul><p>Para exercer qualquer desses direitos, envie uma solicitação para <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>. Responderemos no prazo máximo de 15 dias corridos.</p>',
+
+    'legal.privacy.s9_title' => 'Transferência internacional de dados',
+    'legal.privacy.s9_body'  => '<p>Alguns subcontratados (em especial a OpenRouter) podem processar dados em servidores localizados fora do Brasil. Essa transferência observa as hipóteses previstas no art. 33 da LGPD e inclui mecanismos contratuais de proteção equivalentes aos aplicados no território nacional.</p>',
+
+    'legal.privacy.s10_title' => 'Alterações nesta Política',
+    'legal.privacy.s10_body'  => '<p>Esta Política pode ser atualizada para refletir mudanças no Serviço ou na legislação aplicável. Mudanças relevantes serão comunicadas pelo e-mail cadastrado ou por aviso no painel. A versão vigente estará sempre disponível nesta página, com a data da última atualização.</p>',
+
+    // ── Termos de Uso ────────────────────────────────────────
+    'legal.terms.title'   => 'Termos de Uso',
+    'legal.terms.intro'   => 'Estes Termos de Uso regulam a relação entre você (usuário) e Marcos Ortolani (operador do Money Planner). Ao criar uma conta, você declara ter lido, compreendido e aceito integralmente as condições descritas abaixo.',
+
+    'legal.terms.s1_title' => 'Aceitação dos termos',
+    'legal.terms.s1_body'  => '<p>O uso do Money Planner está condicionado ao aceite destes Termos e da Política de Privacidade. Se você não concordar com qualquer disposição, não deve criar conta nem utilizar o Serviço.</p>',
+
+    'legal.terms.s2_title' => 'Descrição do Serviço',
+    'legal.terms.s2_body'  => '<p>Money Planner é uma plataforma de gestão financeira pessoal que permite ao usuário registrar receitas, despesas, reservas, criptoativos e outros ativos, visualizar projeções e interagir com um Consultor IA sobre seus próprios dados. O Serviço é oferecido em modalidade gratuita, com possibilidade futura de planos pagos para recursos adicionais.</p>',
+
+    'legal.terms.s3_title' => 'Cadastro e responsabilidade da conta',
+    'legal.terms.s3_body'  => '<p>Para utilizar o Serviço, você deve fornecer dados verdadeiros no cadastro e manter suas credenciais em sigilo. Você é o único responsável por todas as atividades realizadas em sua conta. Suspeita de acesso não autorizado deve ser comunicada imediatamente para <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>.</p>',
+
+    'legal.terms.s4_title' => 'Uso permitido',
+    'legal.terms.s4_body'  => '<p>Você se compromete a utilizar o Serviço exclusivamente para fins pessoais lícitos. É vedado:</p><ul><li>Tentar obter acesso não autorizado a contas de terceiros, ao banco de dados ou à infraestrutura.</li><li>Realizar engenharia reversa, scraping ou automatização abusiva da aplicação.</li><li>Utilizar o Serviço para processar dados de terceiros sem autorização.</li><li>Inserir conteúdo ilegal, ofensivo ou que infrinja direitos de terceiros.</li></ul>',
+
+    'legal.terms.s5_title' => 'Titularidade dos dados',
+    'legal.terms.s5_body'  => '<p>Todos os registros financeiros, orçamentos, reservas e demais dados inseridos por você permanecem de sua titularidade. O operador atua apenas como mantenedor da infraestrutura que armazena e processa esses dados em seu benefício.</p>',
+
+    'legal.terms.s6_title' => 'Disponibilidade e ausência de SLA',
+    'legal.terms.s6_body'  => '<p>O Serviço é prestado em regime de melhor esforço ("best effort"). Não há garantia formal de disponibilidade contínua (SLA). Manutenções programadas ou emergenciais podem ocorrer sem aviso prévio. Eventuais indisponibilidades serão corrigidas o mais rápido possível, mas não geram direito a indenização.</p>',
+
+    'legal.terms.s7_title' => 'Aviso importante — não é aconselhamento financeiro',
+    'legal.terms.s7_body'  => '<p>As informações, projeções e respostas geradas pelo Money Planner, incluindo aquelas produzidas pelo Consultor IA, <strong>não constituem aconselhamento financeiro, tributário, contábil ou jurídico</strong>. Elas são apenas ferramentas de organização pessoal. Decisões de investimento, crédito, tributação ou semelhantes devem ser tomadas com apoio de um profissional habilitado. O operador não se responsabiliza por decisões financeiras tomadas com base no Serviço.</p>',
+
+    'legal.terms.s8_title' => 'Encerramento da conta',
+    'legal.terms.s8_body'  => '<p>Você pode encerrar sua conta a qualquer momento, solicitando a exclusão por e-mail. O operador pode suspender ou encerrar contas que violem estes Termos, com notificação prévia quando possível. Após o encerramento, os dados são excluídos conforme definido na Política de Privacidade.</p>',
+
+    'legal.terms.s9_title' => 'Limitação de responsabilidade',
+    'legal.terms.s9_body'  => '<p>Na máxima extensão permitida pela legislação brasileira, o operador não se responsabiliza por danos indiretos, lucros cessantes ou perdas financeiras decorrentes do uso ou indisponibilidade do Serviço, ressalvados os casos de dolo ou culpa grave. O uso do Serviço é por sua conta e risco.</p>',
+
+    'legal.terms.s10_title' => 'Lei aplicável e foro',
+    'legal.terms.s10_body'  => '<p>Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca do domicílio do operador para dirimir eventuais controvérsias, salvo direito garantido por lei ao consumidor de escolher outro foro.</p>',
 ];
