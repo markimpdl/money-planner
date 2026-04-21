@@ -119,8 +119,12 @@ A coluna `accumulated` da tabela de projeção 12 meses começa em 0 no mês atu
 
 **Decisões do PO (2026-04-20):**
 
-1. **[Nota A] — MANTER** comportamento atual. Cards mensais continuam mostrando o **mês inteiro** (previsão), sem cutoff em "hoje". O cutoff `<= hoje` se aplica **apenas ao card novo** "Saldo acumulado atual" (BAL-03).
-2. **[Nota C] — APLICAR.** Quando BAL-02 existir, ampliar `ConsultantDataService::buildContext` pra incluir bloco "SALDO ACUMULADO ATUAL" no snapshot enviado ao LLM.
+1. **[Nota A] — MANTER** comportamento atual. Cards mensais continuam mostrando o **mês inteiro** (previsão), sem cutoff em "hoje".
+2. **[Nota C] — APLICAR.** Quando BAL-02 existir, ampliar `ConsultantDataService::buildContext` pra incluir bloco "SALDO ACUMULADO" no snapshot enviado ao LLM.
+
+**Revisão do PO (2026-04-21):**
+
+- O card "Saldo acumulado" também passa a usar **fim do mês** como cutoff (em vez de `<= hoje`). Isso alinha o card com o paradigma de previsão dos outros cards mensais — lançamentos futuros dentro do mês corrente passam a contar. O nome "Saldo acumulado atual" foi simplificado para "Saldo acumulado".
 
 ---
 
@@ -136,9 +140,10 @@ A coluna `accumulated` da tabela de projeção 12 meses começa em 0 no mês atu
 
 Criar o dataset acima em uma conta de teste e confirmar:
 
-- [ ] Dashboard → "Saldo acumulado atual" mostra **0 AED**
+- [ ] Dashboard → "Saldo acumulado" mostra **0 AED**
 - [ ] Dashboard → "Saldo do mês" mostra **2.000 AED**
 - [ ] Statement → Abril: opening **−2.000**, closing **0**
 - [ ] Statement → Março: opening **0**, closing **−2.000**
-- [ ] Editar a despesa retroativa alterando o valor para 5.000 → "Saldo acumulado atual" passa a **−3.000 AED**
-- [ ] Excluir a despesa retroativa → "Saldo acumulado atual" volta a **2.000 AED**
+- [ ] Editar a despesa retroativa alterando o valor para 5.000 → "Saldo acumulado" passa a **−3.000 AED**
+- [ ] Excluir a despesa retroativa → "Saldo acumulado" volta a **2.000 AED**
+- [ ] Criar uma despesa futura no mês corrente (ex.: dia 30) de 500 AED → "Saldo acumulado" desconta esses 500 imediatamente (confirma que cutoff é fim do mês, não hoje)

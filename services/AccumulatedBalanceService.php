@@ -1,9 +1,9 @@
 <?php
 // =============================================================
 // Money Planner v2 — AccumulatedBalanceService
-// Calcula o saldo acumulado do usuário até HOJE (fiat only).
-// Soma todas as receitas − despesas com start_date/recurrence
-// efetiva <= data corrente, convertido em AED.
+// Calcula o saldo acumulado projetado até o FIM DO MÊS atual
+// (fiat only). Soma todas as receitas − despesas com start_date
+// até o último dia do mês corrente, convertido em AED.
 // Não inclui reservas, crypto ou ativos patrimoniais.
 // =============================================================
 
@@ -19,31 +19,21 @@ class AccumulatedBalanceService
     }
 
     /**
-     * Retorna o saldo acumulado em AED até a data corrente (inclusive).
+     * Retorna o saldo acumulado em AED projetado até o fim do mês atual.
      *
-     * Reutiliza a lógica canônica do StatementService:
-     *   opening_balance_do_mês_atual (AED)
-     *   + movimentos do mês atual cujo effective_date <= hoje
+     * Reutiliza a lógica canônica do StatementService: o closing_balance
+     * do mês corrente já corresponde a opening_balance + entradas −
+     * saídas do mês inteiro, refletindo a mesma previsão usada pelos
+     * cards mensais do dashboard.
      */
-    public function calculateAed(int $userId, ?string $today = null): float
+    public function calculateAed(int $userId, ?string $referenceDate = null): float
     {
-        $today ??= date('Y-m-d');
-        $year  = (int)substr($today, 0, 4);
-        $month = (int)substr($today, 5, 2);
+        $referenceDate ??= date('Y-m-d');
+        $year  = (int)substr($referenceDate, 0, 4);
+        $month = (int)substr($referenceDate, 5, 2);
 
         $stmt = $this->statementService->getStatement($userId, $year, $month, 'AED');
 
-        $balance = (float)$stmt['opening_balance'];
-
-        foreach ($stmt['movements'] as $mv) {
-            if ($mv['date'] > $today) {
-                continue;
-            }
-            $balance += ($mv['direction'] === 'in')
-                ? (float)$mv['amount_aed']
-                : -(float)$mv['amount_aed'];
-        }
-
-        return round($balance, 2);
+        return round((float)$stmt['closing_balance'], 2);
     }
 }
