@@ -469,6 +469,8 @@ return [
     'dashboard.month_income'  => 'Receitas do mês',
     'dashboard.month_expense' => 'Despesas do mês',
     'dashboard.month_balance' => 'Saldo do mês',
+    'dashboard.accumulated_title' => 'Saldo acumulado atual',
+    'dashboard.accumulated_hint'  => 'Receitas − despesas até hoje (fiat). Não inclui reservas, cripto ou patrimônio.',
     'dashboard.reserves'      => 'Reservas',
     'dashboard.btc'           => 'Criptos',
     'dashboard.assets'        => 'Patrimônio',
