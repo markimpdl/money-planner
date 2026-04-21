@@ -110,6 +110,28 @@ class ProfileController
     }
 
     // ----------------------------------------------------------
+    // Update privacy preferences (analytics opt-in)
+    // ----------------------------------------------------------
+
+    public function updatePrivacy(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/profile.php');
+        }
+        csrf_verify();
+
+        $userId  = auth_id();
+        $consent = ($_POST['analytics_consent'] ?? '') === '1';
+
+        $this->model->setAnalyticsConsent($userId, $consent);
+
+        $_SESSION['user']['analytics_consent_at'] = $consent ? date('Y-m-d H:i:s') : null;
+
+        flash('success', __t('flash.profile.privacy_updated'));
+        redirect('/profile.php?tab=privacy');
+    }
+
+    // ----------------------------------------------------------
     // Upload profile photo
     // ----------------------------------------------------------
 

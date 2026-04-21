@@ -27,3 +27,10 @@ define('DEFAULT_LANGUAGE', 'pt');
 date_default_timezone_set(
     $_ENV['APP_TIMEZONE'] ?? getenv('APP_TIMEZONE') ?: 'Asia/Dubai'
 );
+
+// Google Analytics 4 — se vazio, o snippet nunca é injetado no header.
+// Tracking adicional também depende de opt-in explícito por usuário
+// (coluna users.analytics_consent_at).
+define('GA4_MEASUREMENT_ID', trim(
+    $_ENV['GA4_MEASUREMENT_ID'] ?? getenv('GA4_MEASUREMENT_ID') ?: ''
+));
