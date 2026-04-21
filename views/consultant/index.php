@@ -171,6 +171,8 @@ function consultantAvatar(): string {
         const text = input.value.trim();
         if (!text) return;
 
+        if (window.gtag) gtag('event', 'run_consultant_started');
+
         appendUser(text);
         input.value = '';
         setLoading(true);
@@ -190,6 +192,8 @@ function consultantAvatar(): string {
             if (data.csrf) csrfEl.value = data.csrf;
 
             if (data.reply) appendAssistant(data.reply);
+
+            if (window.gtag) gtag('event', 'run_consultant_completed');
 
         } catch (_) {
             appendAssistant(ERR_MSG);

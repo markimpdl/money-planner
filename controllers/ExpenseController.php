@@ -65,6 +65,7 @@ class ExpenseController
                 } else {
                     $this->model->create($userId, $data);
                     flash('success', __t('flash.expense.created'));
+                    ga_queue_event('add_expense_completed');
                 }
                 redirect('/expenses.php');
             }

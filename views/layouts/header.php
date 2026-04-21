@@ -36,6 +36,15 @@ $gaEnabled = GA4_MEASUREMENT_ID !== ''
     && $isLogged
     && !empty($authUser['analytics_consent_at']);
 ?>
+<?php
+// Consome evento enfileirado pelo request anterior (independe de $gaEnabled
+// pra não deixar eventos stale presos na sessão quando o consent é revogado).
+$queuedEvent = null;
+if (!empty($_SESSION['ga_queued_event'])) {
+    $queuedEvent = $_SESSION['ga_queued_event'];
+    unset($_SESSION['ga_queued_event']);
+}
+?>
 <?php if ($gaEnabled): ?>
   <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(GA4_MEASUREMENT_ID) ?>"></script>
   <script>
@@ -47,6 +56,9 @@ $gaEnabled = GA4_MEASUREMENT_ID !== ''
       allow_google_signals: false,
       allow_ad_personalization_signals: false
     });
+    <?php if ($queuedEvent): ?>
+    gtag('event', <?= json_encode($queuedEvent['name']) ?>, <?= json_encode($queuedEvent['params'] ?: new stdClass) ?>);
+    <?php endif; ?>
   </script>
 <?php endif; ?>
 </head>

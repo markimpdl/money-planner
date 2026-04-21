@@ -63,6 +63,7 @@ class IncomeController
                 } else {
                     $this->model->create($userId, $data);
                     flash('success', __t('flash.income.created'));
+                    ga_queue_event('add_income_completed');
                 }
                 redirect('/incomes.php');
             }

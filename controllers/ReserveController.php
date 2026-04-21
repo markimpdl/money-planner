@@ -91,6 +91,7 @@ class ReserveController
                 } else {
                     $this->model->create($userId, $data);
                     flash('success', __t('flash.reserve.created'));
+                    ga_queue_event('add_reserve_completed');
                 }
                 redirect('/reserves.php');
             }

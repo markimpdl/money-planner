@@ -1,5 +1,7 @@
 <?php require ROOT_PATH . '/views/layouts/header.php'; ?>
 
+<?php if (!$expense) ga_emit_event('add_expense_started'); ?>
+
 <div class="page-header">
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb mb-1">
