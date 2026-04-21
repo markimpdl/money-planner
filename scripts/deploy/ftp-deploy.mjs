@@ -41,6 +41,8 @@ const EXCLUDE_PATHS = [
     ".env.deploy",
     ".env.deploy.example",
     ".env.example",
+    ".mcp.json",
+    ".mcp.json.example",
     ".claude",
     ".idea",
     ".vscode",
