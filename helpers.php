@@ -207,3 +207,44 @@ function require_feature(string $feature): void
         redirect('/profile.php');
     }
 }
+
+// -------------------------------------------------------------
+// Google Analytics 4 — workflow event helpers
+// -------------------------------------------------------------
+
+/**
+ * Analytics está habilitado pro request atual: ID configurado +
+ * usuário logado com opt-in não revogado.
+ */
+function ga_enabled(): bool
+{
+    return defined('GA4_MEASUREMENT_ID')
+        && GA4_MEASUREMENT_ID !== ''
+        && !empty($_SESSION['user']['analytics_consent_at']);
+}
+
+/**
+ * Emite inline um evento gtag — usar em views no ponto onde o
+ * fluxo começa (ex.: form de criação carregou). No-op se o usuário
+ * não está sendo rastreado.
+ */
+function ga_emit_event(string $name, array $params = []): void
+{
+    if (!ga_enabled()) {
+        return;
+    }
+    $paramsJson = $params ? json_encode($params, JSON_UNESCAPED_SLASHES) : '{}';
+    echo '<script>if(window.gtag){gtag("event",'
+       . json_encode($name) . ',' . $paramsJson . ');}</script>';
+}
+
+/**
+ * Armazena um evento na sessão para ser emitido no próximo
+ * carregamento de página — usar antes de redirect() em fluxos
+ * completed (ex.: "despesa criada → volta pra lista").
+ * O header.php consome e limpa ao renderizar.
+ */
+function ga_queue_event(string $name, array $params = []): void
+{
+    $_SESSION['ga_queued_event'] = ['name' => $name, 'params' => $params];
+}
