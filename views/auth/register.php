@@ -77,7 +77,7 @@
           </div>
         </div>
 
-        <div class="mb-4">
+        <div class="mb-3">
           <label for="lang" class="form-label fw-semibold"><?= __t('auth.language') ?></label>
           <select id="lang" name="lang" class="form-select">
             <option value="pt" <?= (old('lang', DEFAULT_LANGUAGE) === 'pt') ? 'selected' : '' ?>>
@@ -87,6 +87,19 @@
               🇺🇸 English
             </option>
           </select>
+        </div>
+
+        <div class="mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="consent" id="consent" value="1"
+                   <?= old('consent') === '1' ? 'checked' : '' ?> required>
+            <label class="form-check-label small" for="consent">
+              <?= __t('auth.consent_label', [
+                  'privacy' => '<a href="' . APP_URL . '/privacy.php" target="_blank" class="fw-semibold text-decoration-none">' . __t('legal.privacy_link') . '</a>',
+                  'terms'   => '<a href="' . APP_URL . '/terms.php" target="_blank" class="fw-semibold text-decoration-none">' . __t('legal.terms_link') . '</a>',
+              ]) ?>
+            </label>
+          </div>
         </div>
 
         <div class="d-grid">
