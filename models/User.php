@@ -23,7 +23,8 @@ class User
                     u.plan_id, u.plan_status, u.plan_started_at, u.plan_expires_at,
                     p.name AS plan_name, p.price AS plan_price,
                     p.currency AS plan_currency, p.billing_cycle AS plan_billing_cycle,
-                    u.preferred_language, u.active, u.created_at
+                    u.preferred_language, u.active, u.created_at,
+                    u.analytics_consent_at
              FROM users u
              LEFT JOIN plans p ON p.id = u.plan_id
              WHERE u.id = ? LIMIT 1'
@@ -36,7 +37,8 @@ class User
     {
         $stmt = $this->pdo->prepare(
             'SELECT id, name, email, phone, password_hash, preferred_language,
-                    preferred_display_currency, profile_photo, plan_id, active
+                    preferred_display_currency, profile_photo, plan_id, active,
+                    analytics_consent_at
              FROM users WHERE email = ? LIMIT 1'
         );
         $stmt->execute([$email]);
@@ -121,6 +123,14 @@ class User
             'UPDATE users SET preferred_display_currency = ?, updated_at = NOW() WHERE id = ?'
         );
         return $stmt->execute([$currency, $id]);
+    }
+
+    public function setAnalyticsConsent(int $id, bool $consent): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET analytics_consent_at = ?, updated_at = NOW() WHERE id = ?'
+        );
+        return $stmt->execute([$consent ? date('Y-m-d H:i:s') : null, $id]);
     }
 
     // ----------------------------------------------------------

@@ -137,6 +137,13 @@ $planExpires = !empty($user['plan_expires_at'])
               <i class="bi bi-lock me-1"></i><?= __t('profile.tab_password') ?>
             </button>
           </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <?= $activeTab === 'privacy' ? 'active' : '' ?>"
+                    id="tab-privacy" data-bs-toggle="tab" data-bs-target="#pane-privacy"
+                    type="button" role="tab">
+              <i class="bi bi-shield-lock me-1"></i><?= __t('profile.tab_privacy') ?>
+            </button>
+          </li>
         </ul>
       </div>
 
@@ -231,6 +238,44 @@ $planExpires = !empty($user['plan_expires_at'])
 
               <button type="submit" class="btn btn-primary">
                 <i class="bi bi-shield-check me-1"></i><?= __t('profile.btn_change_password') ?>
+              </button>
+            </form>
+
+          </div>
+
+          <!-- ── Tab: Privacy preferences ───────────────────── -->
+          <div class="tab-pane fade <?= $activeTab === 'privacy' ? 'show active' : '' ?>"
+               id="pane-privacy" role="tabpanel">
+
+            <form method="POST" action="<?= APP_URL ?>/profile.php">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="update_privacy">
+
+              <div class="mb-4">
+                <h5 class="fw-bold mb-2"><?= __t('profile.privacy.analytics_title') ?></h5>
+                <p class="text-muted small mb-3"><?= __t('profile.privacy.analytics_body') ?></p>
+
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch"
+                         name="analytics_consent" id="analytics_consent" value="1"
+                         <?= !empty($user['analytics_consent_at']) ? 'checked' : '' ?>>
+                  <label class="form-check-label fw-semibold" for="analytics_consent">
+                    <?= __t('profile.privacy.analytics_toggle') ?>
+                  </label>
+                </div>
+
+                <?php if (!empty($user['analytics_consent_at'])): ?>
+                  <div class="text-muted small mt-2">
+                    <i class="bi bi-check-circle text-success me-1"></i>
+                    <?= __t('profile.privacy.consent_since', [
+                        'date' => date('d/m/Y H:i', strtotime($user['analytics_consent_at'])),
+                    ]) ?>
+                  </div>
+                <?php endif; ?>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i><?= __t('btn.save') ?>
               </button>
             </form>
 

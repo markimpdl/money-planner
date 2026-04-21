@@ -29,6 +29,26 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
     }
     .introjs-skipbutton:hover { color: #212529 !important; }
   </style>
+
+<?php
+// Google Analytics 4 — só carrega com ID configurado + consent opt-in explícito do usuário.
+$gaEnabled = GA4_MEASUREMENT_ID !== ''
+    && $isLogged
+    && !empty($authUser['analytics_consent_at']);
+?>
+<?php if ($gaEnabled): ?>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(GA4_MEASUREMENT_ID) ?>"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '<?= e(GA4_MEASUREMENT_ID) ?>', {
+      anonymize_ip: true,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+  </script>
+<?php endif; ?>
 </head>
 <body class="<?= $isLogged ? 'app-layout' : 'auth-layout' ?>">
 

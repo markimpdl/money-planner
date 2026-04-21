@@ -692,6 +692,11 @@ return [
     'profile.subtitle'         => 'Manage your personal information and security',
     'profile.tab_info'         => 'Personal Info',
     'profile.tab_password'     => 'Password',
+    'profile.tab_privacy'      => 'Privacy',
+    'profile.privacy.analytics_title'  => 'Usage analytics and metrics',
+    'profile.privacy.analytics_body'   => 'When enabled, we send anonymous aggregated navigation data (pages visited, flows used) to Google Analytics 4. This helps us understand how the platform is used and where to improve. Your financial data is NEVER sent. You can enable or disable at any time.',
+    'profile.privacy.analytics_toggle' => 'I accept sending aggregated usage data to Google Analytics 4',
+    'profile.privacy.consent_since'    => 'Consent granted on :date',
     'profile.name'             => 'Full name',
     'profile.email'            => 'Email',
     'profile.email_hint'       => 'Email cannot be changed.',
@@ -708,6 +713,7 @@ return [
 
     'flash.profile.updated'          => 'Profile updated successfully.',
     'flash.profile.password_changed' => 'Password changed successfully.',
+    'flash.profile.privacy_updated'  => 'Privacy preferences updated.',
     'flash.profile.photo_updated'    => 'Photo updated successfully.',
     'flash.profile.photo_error'      => 'Error uploading photo. Please try again.',
 

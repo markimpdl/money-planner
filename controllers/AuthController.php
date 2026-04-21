@@ -109,11 +109,12 @@ class AuthController
             // Inicia sessão autenticada
             session_regenerate_id(true);
             $_SESSION['user'] = [
-                'id'            => (int)$user['id'],
-                'name'          => $user['name'],
-                'email'         => $user['email'],
-                'profile_photo' => $user['profile_photo'] ?? null,
-                'plan_id'       => (int)($user['plan_id'] ?? 1),
+                'id'                   => (int)$user['id'],
+                'name'                 => $user['name'],
+                'email'                => $user['email'],
+                'profile_photo'        => $user['profile_photo'] ?? null,
+                'plan_id'              => (int)($user['plan_id'] ?? 1),
+                'analytics_consent_at' => $user['analytics_consent_at'] ?? null,
             ];
             $_SESSION['lang'] = $user['preferred_language'];
 
