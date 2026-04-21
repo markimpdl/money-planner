@@ -86,6 +86,28 @@ $fmtCur = fn(float $v): string =>
 </div>
 
 <!-- ================================================================
+     LINHA 1.5 — Saldo acumulado (fiat only, cutoff em hoje)
+     ================================================================ -->
+<div id="dash-accumulated-section" class="row g-3 mb-3">
+  <div class="col-12 col-xl-8">
+    <div class="card border-0 shadow-sm <?= $accumulatedAed >= 0 ? 'border-start border-4 border-success' : 'border-start border-4 border-danger' ?>">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-shrink-0 rounded-circle p-3 <?= $accumulatedAed >= 0 ? 'bg-success bg-opacity-10' : 'bg-danger bg-opacity-10' ?>">
+          <i class="bi bi-clipboard2-check-fill fs-3 <?= $accumulatedAed >= 0 ? 'text-success' : 'text-danger' ?>"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.accumulated_title') ?></div>
+          <div class="fw-bold fs-4 <?= $accumulatedAed >= 0 ? 'text-success' : 'text-danger' ?>">
+            <?= $accumulatedAed >= 0 ? '+' : '' ?><?= $fmtCur($accumulatedAed) ?>
+          </div>
+          <div class="text-muted small"><?= __t('dashboard.accumulated_hint') ?></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
      LINHA 2 — Patrimônio (Reservas + BTC + Assets)
      ================================================================ -->
 <div id="dash-patrimony-section" class="row g-3 mb-4">

@@ -4,18 +4,21 @@
 // =============================================================
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
+require_once ROOT_PATH . '/services/AccumulatedBalanceService.php';
 require_once ROOT_PATH . '/models/Budget.php';
 require_once ROOT_PATH . '/models/User.php';
 
 class DashboardController
 {
-    private ProjectionService $projService;
-    private Budget            $budgetModel;
+    private ProjectionService          $projService;
+    private AccumulatedBalanceService  $accumulatedService;
+    private Budget                     $budgetModel;
 
     public function __construct()
     {
-        $this->projService = new ProjectionService();
-        $this->budgetModel = new Budget();
+        $this->projService        = new ProjectionService();
+        $this->accumulatedService = new AccumulatedBalanceService();
+        $this->budgetModel        = new Budget();
     }
 
     public function index(): void
@@ -25,6 +28,9 @@ class DashboardController
 
         // Totais do mês atual (receitas, despesas reais, saldo)
         $month = $this->projService->currentMonthTotals($userId);
+
+        // Saldo acumulado até hoje (fiat only, em AED)
+        $accumulatedAed = $this->accumulatedService->calculateAed($userId);
 
         // Componentes do patrimônio total
         $reservesAed = $this->projService->reservesAed($userId);
@@ -65,6 +71,7 @@ class DashboardController
             $month['income']  = $cvt($month['income']);
             $month['expense'] = $cvt($month['expense']);
             $month['saldo']   = $cvt($month['saldo']);
+            $accumulatedAed   = $cvt($accumulatedAed);
             $reservesAed      = $cvt($reservesAed);
             $cryptoAed        = $cvt($cryptoAed);
             $cryptoUsd        = $cvt($cryptoUsd);

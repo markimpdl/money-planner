@@ -15,30 +15,33 @@ require_once ROOT_PATH . '/models/Reserve.php';
 require_once ROOT_PATH . '/models/BtcHolding.php';
 require_once ROOT_PATH . '/models/Asset.php';
 require_once ROOT_PATH . '/services/ProjectionService.php';
+require_once ROOT_PATH . '/services/AccumulatedBalanceService.php';
 
 class ConsultantDataService
 {
-    private int               $userId;
-    private ProjectionService $projService;
-    private Person            $personModel;
-    private Income            $incomeModel;
-    private Expense           $expenseModel;
-    private Budget            $budgetModel;
-    private Reserve           $reserveModel;
-    private BtcHolding        $btcModel;
-    private Asset             $assetModel;
+    private int                       $userId;
+    private ProjectionService         $projService;
+    private AccumulatedBalanceService $accumulatedService;
+    private Person                    $personModel;
+    private Income                    $incomeModel;
+    private Expense                   $expenseModel;
+    private Budget                    $budgetModel;
+    private Reserve                   $reserveModel;
+    private BtcHolding                $btcModel;
+    private Asset                     $assetModel;
 
     public function __construct(int $userId)
     {
-        $this->userId       = $userId;
-        $this->projService  = new ProjectionService();
-        $this->personModel  = new Person();
-        $this->incomeModel  = new Income();
-        $this->expenseModel = new Expense();
-        $this->budgetModel  = new Budget();
-        $this->reserveModel = new Reserve();
-        $this->btcModel     = new BtcHolding();
-        $this->assetModel   = new Asset();
+        $this->userId             = $userId;
+        $this->projService        = new ProjectionService();
+        $this->accumulatedService = new AccumulatedBalanceService();
+        $this->personModel        = new Person();
+        $this->incomeModel        = new Income();
+        $this->expenseModel       = new Expense();
+        $this->budgetModel        = new Budget();
+        $this->reserveModel       = new Reserve();
+        $this->btcModel           = new BtcHolding();
+        $this->assetModel         = new Asset();
     }
 
     /**
@@ -47,10 +50,11 @@ class ConsultantDataService
      */
     public function buildContext(): string
     {
-        $uid         = $this->userId;
-        $rate        = $this->projService->getRate();
-        $month       = $this->projService->currentMonthTotals($uid);
-        $reservesAed = $this->projService->reservesAed($uid);
+        $uid            = $this->userId;
+        $rate           = $this->projService->getRate();
+        $month          = $this->projService->currentMonthTotals($uid);
+        $accumulatedAed = $this->accumulatedService->calculateAed($uid);
+        $reservesAed    = $this->projService->reservesAed($uid);
         $btcAed      = $this->projService->btcAed($uid);
         $btcUsd      = $this->projService->btcUsd($uid);
         $btcQty      = $this->projService->totalBtcQty($uid);
@@ -69,6 +73,12 @@ class ConsultantDataService
         $lines[] = '  Receitas:  ' . $this->fmt($month['income'])  . ' AED';
         $lines[] = '  Despesas:  ' . $this->fmt($month['expense']) . ' AED';
         $lines[] = '  Saldo:     ' . ($month['saldo'] >= 0 ? '+' : '') . $this->fmt($month['saldo']) . ' AED';
+
+        // ── Saldo acumulado atual (fiat only, cutoff em hoje) ──
+        $lines[] = '';
+        $lines[] = '## SALDO ACUMULADO ATUAL (até ' . date('d/m/Y') . ')';
+        $lines[] = '  ' . ($accumulatedAed >= 0 ? '+' : '') . $this->fmt($accumulatedAed) . ' AED';
+        $lines[] = '  (receitas − despesas fiat com data <= hoje; não inclui reservas, cripto ou patrimônio)';
 
         // ── Patrimônio total ──────────────────────────────────
         $lines[] = '';

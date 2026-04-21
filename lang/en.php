@@ -469,6 +469,8 @@ return [
     'dashboard.month_income'  => "This month's income",
     'dashboard.month_expense' => "This month's expenses",
     'dashboard.month_balance' => "This month's balance",
+    'dashboard.accumulated_title' => 'Current accumulated balance',
+    'dashboard.accumulated_hint'  => 'Income − expenses up to today (fiat only). Excludes reserves, crypto and assets.',
     'dashboard.reserves'      => 'Reserves',
     'dashboard.btc'           => 'Cryptos',
     'dashboard.assets'        => 'Assets',
