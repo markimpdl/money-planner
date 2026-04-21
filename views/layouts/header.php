@@ -128,6 +128,13 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
     </li>
   </ul>
 
+  <!-- Links legais -->
+  <div class="px-3 pb-2 pt-2 small" style="font-size:0.7rem;">
+    <a href="<?= APP_URL ?>/privacy.php" class="text-secondary text-decoration-none me-2"><?= __t('legal.privacy_link') ?></a>
+    <span class="text-secondary">·</span>
+    <a href="<?= APP_URL ?>/terms.php" class="text-secondary text-decoration-none ms-2"><?= __t('legal.terms_link') ?></a>
+  </div>
+
   <!-- Usuário + idioma -->
   <div class="sidebar-footer border-top border-secondary mt-auto p-3">
     <a href="<?= APP_URL ?>/profile.php"
@@ -198,4 +205,11 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       </div>
     </div>
   <?php endif; ?>
+
+  <!-- Legal links (guest layout) -->
+  <div class="position-fixed bottom-0 start-50 translate-middle-x mb-3 text-center small" style="z-index:1000;">
+    <a href="<?= APP_URL ?>/privacy.php" class="text-white-50 text-decoration-none me-2"><?= __t('legal.privacy_link') ?></a>
+    <span class="text-white-50">·</span>
+    <a href="<?= APP_URL ?>/terms.php" class="text-white-50 text-decoration-none ms-2"><?= __t('legal.terms_link') ?></a>
+  </div>
 <?php endif; ?>

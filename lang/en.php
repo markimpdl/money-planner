@@ -743,4 +743,81 @@ return [
     'feature.ai_consultor'         => 'AI Financial Consultant',
     'feature.advanced_projections' => 'Advanced Projections',
     'feature.statement_pdf'        => 'Financial Statement (PDF)',
+
+    // =========================================================
+    // Legal — Privacy and Terms
+    // =========================================================
+    'legal.updated'         => 'Last updated: :date',
+    'legal.back_to_login'   => 'Back to login',
+    'legal.privacy_link'    => 'Privacy Policy',
+    'legal.terms_link'      => 'Terms of Use',
+    'legal.disclaimer'      => 'This document was drafted in compliance with the Brazilian General Data Protection Law (Lei nº 13.709/2018 — LGPD). Questions or requests should be directed to osaparecidos16@gmail.com.',
+
+    // ── Privacy Policy ────────────────────────────────────────
+    'legal.privacy.title'   => 'Privacy Policy',
+    'legal.privacy.intro'   => 'This Privacy Policy describes how Marcos Ortolani ("Controller") collects, uses, stores and shares personal data of users of the Money Planner platform ("Service"), in compliance with the LGPD.',
+
+    'legal.privacy.s1_title' => 'Who is the Controller',
+    'legal.privacy.s1_body'  => '<p>The data controller is <strong>Marcos Ortolani</strong>, the individual responsible for operating Money Planner. All contact regarding privacy, exercise of rights or incidents must be made via <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>.</p>',
+
+    'legal.privacy.s2_title' => 'Personal data we collect',
+    'legal.privacy.s2_body'  => '<p>We collect only the data strictly necessary to provide the Service:</p><ul><li><strong>Account:</strong> name, email, phone (optional), password (stored using bcrypt hash — never in plaintext) and profile photo (optional).</li><li><strong>Financial data you enter:</strong> incomes, expenses, reserves, crypto holdings, assets, budgets and related people. This data is owned by you and entered manually.</li><li><strong>Technical data:</strong> IP address, access date/time and session identifier, used exclusively for security and audit purposes.</li></ul>',
+
+    'legal.privacy.s3_title' => 'Purposes of processing',
+    'legal.privacy.s3_body'  => '<p>We use your data to:</p><ul><li>Authenticate your access and keep your account active.</li><li>Display, process and project your financial records on the dashboard.</li><li>Answer questions in the AI Consultant module (when you choose to use it).</li><li>Comply with applicable legal obligations.</li></ul><p>We do not use your financial data for advertising, sale to third parties or behavioral profiling.</p>',
+
+    'legal.privacy.s4_title' => 'Legal bases',
+    'legal.privacy.s4_body'  => '<p>Processing of your data relies on the following legal bases under art. 7 of the LGPD:</p><ul><li><strong>Performance of contract</strong> (art. 7, V): to provide the Service you signed up for.</li><li><strong>Consent</strong> (art. 7, I): for optional features, such as using the AI Consultant and usage analytics.</li><li><strong>Compliance with legal obligation</strong> (art. 7, II): when required by law or court order.</li></ul>',
+
+    'legal.privacy.s5_title' => 'Sharing with third parties (processors)',
+    'legal.privacy.s5_body'  => '<p>To operate the Service, we engage providers that process data on our behalf (processors, under LGPD terminology):</p><ul><li><strong>OpenRouter</strong> — provider of the AI models used by the AI Consultant. When you ask a question, the question content and a contextual summary of your financial data is sent to OpenRouter to generate the answer. OpenRouter does not store the content for training purposes.</li><li><strong>Hosting provider</strong> — responsible for the infrastructure hosting the database and application.</li><li><strong>Email provider (SMTP)</strong> — used only for transactional emails (password reset, confirmations).</li></ul><p>We do not share your data with third parties for commercial or advertising purposes.</p>',
+
+    'legal.privacy.s6_title' => 'Storage, retention and security',
+    'legal.privacy.s6_body'  => '<p>Your data is stored on servers contracted by the Controller, protected by access controls and encrypted transmission (TLS). Passwords are stored using bcrypt hash. We retain your data while your account is active. After a deletion request, data is removed within 30 days, unless subject to legal retention obligations.</p>',
+
+    'legal.privacy.s7_title' => 'Cookies and analytics',
+    'legal.privacy.s7_body'  => '<p>We use strictly necessary cookies to maintain your authenticated session and for the "Remember me" login feature. These cookies do not require consent.</p><p>In the future, we may use analytics tools (such as Google Analytics 4) to understand aggregate usage patterns. Such use will depend on your explicit consent, which can be granted or revoked at any time in your account settings.</p>',
+
+    'legal.privacy.s8_title' => 'Your rights as a data subject (LGPD, art. 18)',
+    'legal.privacy.s8_body'  => '<p>You may, at any time and free of charge:</p><ul><li>Confirm whether we process your data.</li><li>Access the data we hold about you.</li><li>Correct incomplete, inaccurate or outdated data.</li><li>Request anonymization, blocking or deletion of unnecessary data or data processed in non-compliance.</li><li>Request portability of your data.</li><li>Revoke consent previously granted.</li><li>Request the deletion of your account and data processed based on consent.</li></ul><p>To exercise any of these rights, send a request to <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>. We will respond within up to 15 calendar days.</p>',
+
+    'legal.privacy.s9_title' => 'International data transfer',
+    'legal.privacy.s9_body'  => '<p>Some processors (notably OpenRouter) may process data on servers located outside Brazil. Such transfers comply with the cases provided in art. 33 of the LGPD and include contractual protection mechanisms equivalent to those applied domestically.</p>',
+
+    'legal.privacy.s10_title' => 'Changes to this Policy',
+    'legal.privacy.s10_body'  => '<p>This Policy may be updated to reflect changes in the Service or applicable legislation. Material changes will be communicated by email or in-app notice. The current version will always be available on this page, with the date of the latest update.</p>',
+
+    // ── Terms of Use ──────────────────────────────────────────
+    'legal.terms.title'   => 'Terms of Use',
+    'legal.terms.intro'   => 'These Terms of Use govern the relationship between you (the user) and Marcos Ortolani (operator of Money Planner). By creating an account, you declare that you have read, understood and fully accepted the conditions described below.',
+
+    'legal.terms.s1_title' => 'Acceptance of terms',
+    'legal.terms.s1_body'  => '<p>Use of Money Planner is conditional upon acceptance of these Terms and the Privacy Policy. If you do not agree with any provision, you must not create an account or use the Service.</p>',
+
+    'legal.terms.s2_title' => 'Service description',
+    'legal.terms.s2_body'  => '<p>Money Planner is a personal finance management platform that allows users to record incomes, expenses, reserves, crypto holdings and other assets, visualize projections and interact with an AI Consultant about their own data. The Service is offered free of charge, with the future possibility of paid plans for additional features.</p>',
+
+    'legal.terms.s3_title' => 'Registration and account responsibility',
+    'legal.terms.s3_body'  => '<p>To use the Service, you must provide truthful data at registration and keep your credentials confidential. You are solely responsible for all activity performed under your account. Suspected unauthorized access must be reported immediately to <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>.</p>',
+
+    'legal.terms.s4_title' => 'Permitted use',
+    'legal.terms.s4_body'  => '<p>You agree to use the Service only for lawful personal purposes. It is forbidden to:</p><ul><li>Attempt unauthorized access to third-party accounts, the database or the infrastructure.</li><li>Perform reverse engineering, scraping or abusive automation of the application.</li><li>Use the Service to process third-party data without authorization.</li><li>Enter illegal, offensive or rights-infringing content.</li></ul>',
+
+    'legal.terms.s5_title' => 'Ownership of data',
+    'legal.terms.s5_body'  => '<p>All financial records, budgets, reserves and other data entered by you remain your property. The operator acts solely as the maintainer of the infrastructure that stores and processes such data for your benefit.</p>',
+
+    'legal.terms.s6_title' => 'Availability and absence of SLA',
+    'legal.terms.s6_body'  => '<p>The Service is provided on a best-effort basis. There is no formal guarantee of continuous availability (SLA). Scheduled or emergency maintenance may occur without prior notice. Any unavailability will be corrected as quickly as possible but does not entitle users to compensation.</p>',
+
+    'legal.terms.s7_title' => 'Important notice — not financial advice',
+    'legal.terms.s7_body'  => '<p>The information, projections and responses generated by Money Planner, including those produced by the AI Consultant, <strong>do not constitute financial, tax, accounting or legal advice</strong>. They are simply personal organization tools. Investment, credit, tax or similar decisions must be made with the support of a qualified professional. The operator is not liable for financial decisions taken based on the Service.</p>',
+
+    'legal.terms.s8_title' => 'Account termination',
+    'legal.terms.s8_body'  => '<p>You may terminate your account at any time by requesting deletion via email. The operator may suspend or terminate accounts that violate these Terms, with prior notice when possible. After termination, data is deleted as defined in the Privacy Policy.</p>',
+
+    'legal.terms.s9_title' => 'Limitation of liability',
+    'legal.terms.s9_body'  => '<p>To the maximum extent allowed by Brazilian law, the operator is not liable for indirect damages, loss of profits or financial losses arising from the use or unavailability of the Service, except in cases of willful misconduct or gross negligence. Use of the Service is at your own risk.</p>',
+
+    'legal.terms.s10_title' => 'Applicable law and jurisdiction',
+    'legal.terms.s10_body'  => '<p>These Terms are governed by the laws of the Federative Republic of Brazil. The courts of the operator\'s domicile are elected to settle any disputes, without prejudice to rights guaranteed by law to consumers to choose another forum.</p>',
 ];
