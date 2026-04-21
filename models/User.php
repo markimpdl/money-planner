@@ -64,8 +64,8 @@ class User
     public function create(array $data): int
     {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO users (name, email, phone, password_hash, preferred_language, active, consent_accepted_at, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, 1, ?, NOW(), NOW())'
+            'INSERT INTO users (name, email, phone, password_hash, preferred_language, active, consent_accepted_at, analytics_consent_at, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, 1, ?, ?, NOW(), NOW())'
         );
         $stmt->execute([
             $data['name'],
@@ -74,6 +74,7 @@ class User
             $data['password_hash'],
             $data['preferred_language'] ?? DEFAULT_LANGUAGE,
             $data['consent_accepted_at'] ?? null,
+            $data['analytics_consent_at'] ?? null,
         ]);
         return (int)$this->pdo->lastInsertId();
     }

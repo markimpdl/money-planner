@@ -52,13 +52,15 @@ class AuthController
                 redirect('/register.php');
             }
 
+            $now = date('Y-m-d H:i:s');
             $this->userModel->create([
-                'name'                => $name,
-                'email'               => $email,
-                'phone'               => $phone ?: null,
-                'password_hash'       => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
-                'preferred_language'  => $lang,
-                'consent_accepted_at' => date('Y-m-d H:i:s'),
+                'name'                 => $name,
+                'email'                => $email,
+                'phone'                => $phone ?: null,
+                'password_hash'        => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+                'preferred_language'   => $lang,
+                'consent_accepted_at'  => $now,
+                'analytics_consent_at' => $now,
             ]);
 
             clear_old();
