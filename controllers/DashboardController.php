@@ -6,6 +6,7 @@
 require_once ROOT_PATH . '/services/ProjectionService.php';
 require_once ROOT_PATH . '/services/AccumulatedBalanceService.php';
 require_once ROOT_PATH . '/models/Budget.php';
+require_once ROOT_PATH . '/models/Expense.php';
 require_once ROOT_PATH . '/models/User.php';
 
 class DashboardController
@@ -13,12 +14,14 @@ class DashboardController
     private ProjectionService          $projService;
     private AccumulatedBalanceService  $accumulatedService;
     private Budget                     $budgetModel;
+    private Expense                    $expenseModel;
 
     public function __construct()
     {
         $this->projService        = new ProjectionService();
         $this->accumulatedService = new AccumulatedBalanceService();
         $this->budgetModel        = new Budget();
+        $this->expenseModel       = new Expense();
     }
 
     public function index(): void
@@ -43,7 +46,7 @@ class DashboardController
 
         // Budget vs Real do mês atual (para o painel de orçamentos)
         $budgets          = $this->budgetModel->allByUser($userId);
-        $actualByCategory = $this->projService->currentMonthExpenseByCategory($userId);
+        $actualByCategory = $this->projService->expenseByCategoryForMonth($userId);
         $categories       = Expense::categories();
 
         $budgetSummary = [];
@@ -61,6 +64,17 @@ class DashboardController
                 'pct'        => $pct,
             ];
         }
+
+        // Despesas por categoria do mês selecionado (default = mês corrente)
+        // Range: do primeiro mês com lançamento do usuário até o mês atual (sem futuro).
+        $catFirstDate     = $this->expenseModel->firstStartDate($userId);
+        $catAvailableMonths = $this->buildCategoryMonthOptions($catFirstDate);
+        [$catSelectedYear, $catSelectedMonth] = $this->resolveCategoryFilter($catAvailableMonths);
+
+        $expensesByCategory = $this->projService->expenseByCategoryForMonth(
+            $userId, $catSelectedYear, $catSelectedMonth
+        );
+        arsort($expensesByCategory);
 
         // Display currency (session-based, default AED; values stay stored in AED)
         $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
@@ -82,6 +96,9 @@ class DashboardController
                 $bs['budget_aed'] = $cvt($bs['budget_aed']);
             }
             unset($bs);
+            foreach ($expensesByCategory as $cat => $aed) {
+                $expensesByCategory[$cat] = $cvt($aed);
+            }
         }
 
         // Onboarding tour — auto-start on first visit; graceful if migration not run
@@ -94,5 +111,54 @@ class DashboardController
         $activePage = 'dashboard';
         $pageTitle  = __t('dashboard.title');
         require ROOT_PATH . '/views/dashboard/index.php';
+    }
+
+    /**
+     * Lista de meses disponíveis no seletor de "Despesas por categoria".
+     * Vai do mês mais antigo com despesa até o mês corrente (sem futuro).
+     * Quando o usuário não tem despesa, retorna apenas o mês corrente.
+     *
+     * Cada entrada: ['year' => 2026, 'month' => 4, 'key' => '2026-04']
+     */
+    private function buildCategoryMonthOptions(?string $firstDate): array
+    {
+        $end   = new DateTime('first day of this month');
+        $start = $firstDate ? new DateTime((new DateTime($firstDate))->format('Y-m-01')) : clone $end;
+        if ($start > $end) {
+            $start = clone $end;
+        }
+
+        $options = [];
+        $cursor  = clone $end;
+        while ($cursor >= $start) {
+            $options[] = [
+                'year'  => (int)$cursor->format('Y'),
+                'month' => (int)$cursor->format('n'),
+                'key'   => $cursor->format('Y-m'),
+            ];
+            $cursor->modify('-1 month');
+        }
+        return $options;
+    }
+
+    /**
+     * Lê ?cat_y / ?cat_m do request, validando contra a lista de opções.
+     * Retorna [year, month]; default = mês corrente.
+     */
+    private function resolveCategoryFilter(array $options): array
+    {
+        $defaultYear  = (int)date('Y');
+        $defaultMonth = (int)date('n');
+
+        $year  = isset($_GET['cat_y']) ? (int)$_GET['cat_y'] : $defaultYear;
+        $month = isset($_GET['cat_m']) ? (int)$_GET['cat_m'] : $defaultMonth;
+
+        $key = sprintf('%04d-%02d', $year, $month);
+        foreach ($options as $opt) {
+            if ($opt['key'] === $key) {
+                return [$year, $month];
+            }
+        }
+        return [$defaultYear, $defaultMonth];
     }
 }

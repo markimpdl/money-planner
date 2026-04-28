@@ -59,7 +59,7 @@ Dataset reproduzível para teste manual:
 | `services/StatementService.php::computeOpeningBalance` | `start_date` / `end_date` | ✅ Correto | **Esta é a lógica canônica de saldo acumulado.** Itera mês a mês do registro mais antigo até o mês selecionado e soma tudo em AED. É aqui que o retroativo de março entra corretamente no opening balance de abril. |
 | `services/StatementService.php::occurrencesInMonth` | `start_date` / `end_date` | ✅ Correto | Unique: 1 se `startDate >= monthStart AND startDate <= monthEnd`. Recurring: respeita intervalos. |
 | `services/ProjectionService.php::currentMonthTotals` | `start_date` / `end_date` | ⚠️ Ver Nota A | Totaliza mês corrente inteiro (até o último dia do mês), **sem cutoff em `<= hoje`**. |
-| `services/ProjectionService.php::currentMonthExpenseByCategory` | `start_date` / `end_date` | ⚠️ Mesma nota | Idem. |
+| `services/ProjectionService.php::expenseByCategoryForMonth` | `start_date` / `end_date` | ⚠️ Mesma nota | Idem. |
 | `services/ProjectionService.php::generate` (projeção 12 meses) | `start_date` / `end_date` | ✅ Correto (forward-looking) | `$accumulated` começa em 0 no mês corrente e acumula só pra frente. **Não é** "saldo acumulado histórico" — é projeção futura. Ver Nota B. |
 | `services/YieldService.php` | `movement_date` (reservas) | ✅ Correto | Rendimento calculado sobre data de movimento da reserva. Fora do escopo do card BAL-03 (saldo acumulado não inclui reservas/crypto/assets). |
 | `services/FinancialIndexService.php` | `rate_date` | ✅ N/A | Cotações de índice. |
