@@ -21,12 +21,29 @@ class IncomeController
     {
         $userId   = auth_id();
         $showAuto = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
-        $showPast = isset($_GET['show_past']) && $_GET['show_past'] === '1';
-        $hidePast = !$showPast;
+        $viewAll  = ($_GET['view'] ?? '') === 'all';
 
-        $incomes    = $showAuto
-            ? $this->model->all($userId, $hidePast)
-            : $this->model->manual($userId, $hidePast);
+        if ($viewAll) {
+            $selectedYear  = null;
+            $selectedMonth = null;
+        } else {
+            $selectedYear  = isset($_GET['y']) ? (int)$_GET['y'] : (int)date('Y');
+            $selectedMonth = isset($_GET['m']) ? (int)$_GET['m'] : (int)date('n');
+            if ($selectedMonth < 1 || $selectedMonth > 12) {
+                $selectedMonth = (int)date('n');
+                $selectedYear  = (int)date('Y');
+            }
+        }
+
+        $incomes = $showAuto
+            ? $this->model->all($userId, $selectedYear, $selectedMonth)
+            : $this->model->manual($userId, $selectedYear, $selectedMonth);
+
+        $firstDate     = $this->model->firstStartDate($userId);
+        $firstYear     = $firstDate ? (int)substr($firstDate, 0, 4) : (int)date('Y');
+        $availableYears = range(min($firstYear, (int)date('Y')), (int)date('Y') + 2);
+        rsort($availableYears);
+
         $activePage = 'incomes';
         $pageTitle  = __t('income.title');
         require ROOT_PATH . '/views/incomes/index.php';

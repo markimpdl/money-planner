@@ -5,40 +5,57 @@
     <h4 class="mb-0 fw-bold"><i class="bi bi-arrow-up-circle me-2 text-success"></i><?= __t('income.title') ?></h4>
     <p class="text-muted mb-0 small"><?= __t('income.subtitle') ?></p>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex gap-2 align-items-center flex-wrap">
     <?php
-      // Build URLs preserving both toggle params
-      $autoParam = $showAuto ? 'show_auto=1' : '';
-      $pastParam  = $showPast ? 'show_past=1' : '';
-      $urlBase    = APP_URL . '/incomes.php';
-
-      $urlToggleAuto = $urlBase . '?' . implode('&', array_filter([
-          $showAuto ? '' : 'show_auto=1',
-          $pastParam,
-      ]));
-      $urlTogglePast = $urlBase . '?' . implode('&', array_filter([
-          $autoParam,
-          $showPast ? '' : 'show_past=1',
-      ]));
+      $baseParams       = $viewAll
+          ? ['view' => 'all']
+          : ['m' => $selectedMonth, 'y' => $selectedYear];
+      $autoExtra        = $showAuto ? ['show_auto' => 1] : [];
+      $urlToggleAuto    = APP_URL . '/incomes.php?' . http_build_query(array_merge(
+          $baseParams,
+          $showAuto ? [] : ['show_auto' => 1]
+      ));
+      $urlViewAll       = APP_URL . '/incomes.php?' . http_build_query(array_merge(
+          ['view' => 'all'], $autoExtra
+      ));
+      $urlBackToCurrent = APP_URL . '/incomes.php' . ($showAuto ? '?show_auto=1' : '');
     ?>
-    <?php if ($showPast): ?>
-      <a href="<?= $urlTogglePast ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-clock-history me-1"></i><?= __t('lbl.hide_past') ?>
+    <?php if ($viewAll): ?>
+      <span class="badge bg-info-subtle text-info border border-info-subtle py-2 px-3">
+        <i class="bi bi-eye me-1"></i><?= __t('lbl.showing_all') ?>
+      </span>
+      <a href="<?= $urlBackToCurrent ?>" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-calendar-month me-1"></i><?= __t('lbl.filter_by_month') ?>
       </a>
     <?php else: ?>
-      <a href="<?= $urlTogglePast ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-clock-history me-1"></i><?= __t('lbl.show_past') ?>
+      <form method="get" action="<?= APP_URL ?>/incomes.php" class="d-flex gap-1 align-items-center">
+        <?php if ($showAuto): ?><input type="hidden" name="show_auto" value="1"><?php endif; ?>
+        <select name="m" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('lbl.month')) ?>">
+          <?php for ($mm = 1; $mm <= 12; $mm++): ?>
+            <option value="<?= $mm ?>" <?= $mm === $selectedMonth ? 'selected' : '' ?>>
+              <?= __t('month.short.' . $mm) ?>
+            </option>
+          <?php endfor; ?>
+        </select>
+        <select name="y" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('lbl.year')) ?>">
+          <?php foreach ($availableYears as $yy): ?>
+            <option value="<?= $yy ?>" <?= $yy === $selectedYear ? 'selected' : '' ?>><?= $yy ?></option>
+          <?php endforeach; ?>
+        </select>
+      </form>
+      <a href="<?= $urlViewAll ?>" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-list-ul me-1"></i><?= __t('lbl.view_all') ?>
       </a>
     <?php endif; ?>
-    <?php if ($showAuto): ?>
-      <a href="<?= $urlToggleAuto ?>" class="btn btn-outline-secondary btn-sm">
+
+    <a href="<?= $urlToggleAuto ?>" class="btn btn-outline-secondary btn-sm">
+      <?php if ($showAuto): ?>
         <i class="bi bi-eye-slash me-1"></i><?= __t('lbl.hide_auto') ?>
-      </a>
-    <?php else: ?>
-      <a href="<?= $urlToggleAuto ?>" class="btn btn-outline-secondary btn-sm">
+      <?php else: ?>
         <i class="bi bi-eye me-1"></i><?= __t('lbl.show_auto') ?>
-      </a>
-    <?php endif; ?>
+      <?php endif; ?>
+    </a>
+
     <a href="<?= APP_URL ?>/incomes.php?action=form" class="btn btn-primary btn-sm">
       <i class="bi bi-plus-lg me-1"></i> <?= __t('income.new') ?>
     </a>
