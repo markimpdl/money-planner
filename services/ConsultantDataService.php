@@ -168,7 +168,7 @@ class ConsultantDataService
 
         // ── Orçamentos ────────────────────────────────────────
         $budgets           = $this->budgetModel->allByUser($uid);
-        $expByCategory     = $this->projService->currentMonthExpenseByCategory($uid);
+        $expByCategory     = $this->projService->expenseByCategoryForMonth($uid);
         $lines[]           = '';
         $lines[]           = '## ORÇAMENTOS MENSAIS (' . count($budgets) . ')';
         if (empty($budgets)) {

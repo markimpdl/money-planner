@@ -107,6 +107,19 @@ class Expense
         return $stmt->fetch() ?: null;
     }
 
+    /** Data (YYYY-MM-DD) da despesa mais antiga do usuário, ou null se não houver despesas. */
+    public function firstStartDate(int $userId): ?string
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT MIN(start_date) AS first_date
+             FROM expenses
+             WHERE user_id = ?'
+        );
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        return $row && $row['first_date'] ? $row['first_date'] : null;
+    }
+
     /** Despesas para cálculo de projeções. */
     public function forProjection(int $userId): array
     {

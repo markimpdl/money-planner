@@ -113,16 +113,20 @@ class ProjectionService
     }
 
     /**
-     * Retorna o total de despesas reais do mês atual por categoria, em AED.
-     * Usado pelo dashboard e pela tela de orçamentos para comparar budget vs real.
+     * Retorna o total de despesas reais por categoria em um mês/ano, em AED.
+     * Inclui fixas, variáveis, únicas e recorrentes (mesma regra de ocorrência das projeções).
+     * Sem argumentos = mês corrente. Categoria vazia/nula é agrupada como '' (uncategorized).
      *
-     * Exemplo: ['food' => 412.50, 'transport' => 180.00]
+     * Exemplo: ['food' => 412.50, 'transport' => 180.00, '' => 50.00]
      */
-    public function currentMonthExpenseByCategory(int $userId): array
+    public function expenseByCategoryForMonth(int $userId, ?int $year = null, ?int $month = null): array
     {
-        $now        = new DateTime();
-        $monthStart = $now->format('Y-m-01');
-        $monthEnd   = $now->format('Y-m-t');
+        $year  ??= (int)date('Y');
+        $month ??= (int)date('n');
+
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
 
         $expenses   = $this->expenseModel->forProjection($userId);
         $byCategory = [];
@@ -130,7 +134,7 @@ class ProjectionService
         foreach ($expenses as $exp) {
             $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
             if ($occ > 0) {
-                $cat = $exp['category'];
+                $cat = $exp['category'] ?? '';
                 $byCategory[$cat] = ($byCategory[$cat] ?? 0.0)
                     + $occ * $this->rateService->toAed(
                         (float)$exp['amount'], $exp['currency'], $this->rate

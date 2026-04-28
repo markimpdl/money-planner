@@ -225,11 +225,11 @@ $fmtCur = fn(float $v): string =>
 <?php endif; ?>
 
 <!-- ================================================================
-     LINHA 4 — Cotações + Gráfico do mês
+     LINHA 4 — Cotações + Despesas por categoria + Gráfico do mês
      ================================================================ -->
 <div class="row g-3 mb-3">
 
-  <div class="col-lg-5">
+  <div class="col-lg-4 col-md-6">
     <div class="card border-0 shadow-sm h-100">
       <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
         <span><i class="bi bi-graph-up me-2"></i><?= __t('dashboard.rates_title') ?></span>
@@ -285,7 +285,75 @@ $fmtCur = fn(float $v): string =>
     </div>
   </div>
 
-  <div class="col-lg-7">
+  <div class="col-lg-4 col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center gap-2">
+        <span class="text-truncate">
+          <i class="bi bi-tags me-2 text-primary"></i><?= __t('dashboard.expenses_by_category_title') ?>
+        </span>
+        <form method="get" action="<?= APP_URL ?>/dashboard.php" class="d-flex gap-1 flex-shrink-0">
+          <select name="cat_m" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('dashboard.filter_month')) ?>">
+            <?php for ($m = 1; $m <= 12; $m++): ?>
+              <option value="<?= $m ?>" <?= $m === $catSelectedMonth ? 'selected' : '' ?>>
+                <?= __t('month.short.' . $m) ?>
+              </option>
+            <?php endfor; ?>
+          </select>
+          <select name="cat_y" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('dashboard.filter_year')) ?>">
+            <?php
+              $years = [];
+              foreach ($catAvailableMonths as $opt) { $years[$opt['year']] = true; }
+              krsort($years);
+            ?>
+            <?php foreach (array_keys($years) as $y): ?>
+              <option value="<?= $y ?>" <?= $y === $catSelectedYear ? 'selected' : '' ?>><?= $y ?></option>
+            <?php endforeach; ?>
+          </select>
+        </form>
+      </div>
+      <div class="card-body p-0">
+        <?php if (empty($expensesByCategory)): ?>
+          <div class="p-3 text-muted small text-center">
+            <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+            <?= __t('dashboard.expenses_by_category_empty') ?>
+          </div>
+        <?php else: ?>
+          <?php $catTotal = array_sum($expensesByCategory); ?>
+          <table class="table table-sm align-middle mb-0">
+            <tbody>
+              <?php foreach ($expensesByCategory as $catCode => $aed): ?>
+                <?php
+                  $catLabel = $catCode === ''
+                      ? __t('expense.cat.uncategorized')
+                      : __t($categories[$catCode] ?? $catCode);
+                  $pct = $catTotal > 0 ? (int)round(($aed / $catTotal) * 100) : 0;
+                ?>
+                <tr>
+                  <td class="ps-3">
+                    <div class="text-truncate fw-semibold small"><?= e($catLabel) ?></div>
+                    <div class="text-muted" style="font-size:.7rem"><?= $pct ?>%</div>
+                  </td>
+                  <td class="text-end pe-3 fw-bold">
+                    <?= number_format($aed, 2, ',', '.') ?>
+                    <span class="text-muted fw-normal" style="font-size:.75rem"><?= $displayCurrency ?></span>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+              <tr class="table-light">
+                <td class="ps-3 fw-semibold small text-uppercase text-muted"><?= __t('dashboard.expenses_by_category_total') ?></td>
+                <td class="text-end pe-3 fw-bold">
+                  <?= number_format($catTotal, 2, ',', '.') ?>
+                  <span class="text-muted fw-normal" style="font-size:.75rem"><?= $displayCurrency ?></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-12">
     <div class="card border-0 shadow-sm h-100">
       <div class="card-header bg-transparent fw-semibold">
         <i class="bi bi-bar-chart-line me-2"></i><?= __t('dashboard.chart_title') ?>

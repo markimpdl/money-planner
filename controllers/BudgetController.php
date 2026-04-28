@@ -25,7 +25,7 @@ class BudgetController
         $rate       = $this->projService->getRate();
 
         // Gasto real do mês atual por categoria (em AED)
-        $actualByCategory = $this->projService->currentMonthExpenseByCategory($userId);
+        $actualByCategory = $this->projService->expenseByCategoryForMonth($userId);
 
         // Monta sumário para a view: budget_aed, actual_aed, %
         $summary = [];
