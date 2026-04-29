@@ -491,7 +491,7 @@ return [
     'dashboard.assets'        => 'Patrimônio',
     'dashboard.assets_hint'   => 'Imóveis, veículos e outros',
     'dashboard.total'         => 'Total Consolidado',
-    'dashboard.total_hint'    => 'Reservas + BTC + Patrimônio',
+    'dashboard.total_hint'    => 'Saldo Acumulado + Reservas + Cripto + Patrimônio',
     'dashboard.rates_title'   => 'Cotações do dia',
     'dashboard.rates_history' => 'Ver histórico',
     'dashboard.rates_empty'   => 'Sem cotação registrada.',
