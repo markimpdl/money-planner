@@ -145,6 +145,68 @@ class ProjectionService
         return array_map(fn($v) => round($v, 2), $byCategory);
     }
 
+    /**
+     * Receitas reais agrupadas por pessoa em um mês/ano, em AED.
+     * Mesma regra de ocorrência das projeções. Sem pessoa = chave ''.
+     *
+     * Exemplo: ['Marcos' => 5000.00, 'Maria' => 1200.00, '' => 200.00]
+     */
+    public function incomeByPersonForMonth(int $userId, ?int $year = null, ?int $month = null): array
+    {
+        $year  ??= (int)date('Y');
+        $month ??= (int)date('n');
+
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
+
+        $incomes  = $this->incomeModel->forProjection($userId);
+        $byPerson = [];
+
+        foreach ($incomes as $inc) {
+            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $person = (string)($inc['person_name'] ?? '');
+                $byPerson[$person] = ($byPerson[$person] ?? 0.0)
+                    + $occ * $this->rateService->toAed(
+                        (float)$inc['amount'], $inc['currency'], $this->rate
+                    );
+            }
+        }
+
+        return array_map(fn($v) => round($v, 2), $byPerson);
+    }
+
+    /**
+     * Despesas reais agrupadas por pessoa em um mês/ano, em AED.
+     * Mesma regra de ocorrência das projeções. Sem pessoa = chave ''.
+     */
+    public function expenseByPersonForMonth(int $userId, ?int $year = null, ?int $month = null): array
+    {
+        $year  ??= (int)date('Y');
+        $month ??= (int)date('n');
+
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
+
+        $expenses = $this->expenseModel->forProjection($userId);
+        $byPerson = [];
+
+        foreach ($expenses as $exp) {
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $person = (string)($exp['person_name'] ?? '');
+                $byPerson[$person] = ($byPerson[$person] ?? 0.0)
+                    + $occ * $this->rateService->toAed(
+                        (float)$exp['amount'], $exp['currency'], $this->rate
+                    );
+            }
+        }
+
+        return array_map(fn($v) => round($v, 2), $byPerson);
+    }
+
     // ----------------------------------------------------------------
     // Componentes do patrimônio atual
     // ----------------------------------------------------------------

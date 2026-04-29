@@ -103,7 +103,7 @@ class IncomeController
         $userId = auth_id();
         if ($id > 0) {
             $income = $this->model->find($id, $userId);
-            if ($income && !$income['auto_generated']) {
+            if ($income) {
                 $this->model->delete($id, $userId);
                 flash('success', __t('flash.income.deleted'));
             } else {

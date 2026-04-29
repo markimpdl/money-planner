@@ -86,4 +86,16 @@ class Person
         );
         return $stmt->execute([$id, $userId]);
     }
+
+    /**
+     * Exclui pessoa. Receitas/despesas vinculadas devem ser apagadas
+     * pelo controller antes — o FK em incomes/expenses é ON DELETE SET NULL.
+     */
+    public function delete(int $id, int $userId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM people WHERE id = ? AND user_id = ?'
+        );
+        return $stmt->execute([$id, $userId]);
+    }
 }

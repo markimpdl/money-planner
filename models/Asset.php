@@ -130,4 +130,12 @@ class Asset
         );
         return $stmt->execute([$id, $userId]);
     }
+
+    public function delete(int $id, int $userId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM assets WHERE id = ? AND user_id = ?'
+        );
+        return $stmt->execute([$id, $userId]);
+    }
 }

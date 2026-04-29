@@ -31,6 +31,9 @@ switch ($action) {
     case 'reactivate':
         $controller->reactivate($id);
         break;
+    case 'delete':
+        $controller->delete($id);
+        break;
     default:
         $controller->index();
 }

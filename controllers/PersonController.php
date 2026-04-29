@@ -93,6 +93,45 @@ class PersonController
         redirect('/people.php');
     }
 
+    /**
+     * Exclui pessoa e TODAS as receitas/despesas vinculadas, em transação.
+     * O usuário foi avisado na confirmação que essa cascata é definitiva.
+     */
+    public function delete(int $id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/people.php');
+        }
+        csrf_verify();
+
+        $userId = auth_id();
+        $person = $id > 0 ? $this->model->find($id, $userId) : null;
+        if (!$person) {
+            flash('danger', __t('flash.person.not_found'));
+            redirect('/people.php');
+        }
+
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
+
+            $stmt = $pdo->prepare('DELETE FROM incomes  WHERE person_id = ? AND user_id = ?');
+            $stmt->execute([$id, $userId]);
+
+            $stmt = $pdo->prepare('DELETE FROM expenses WHERE person_id = ? AND user_id = ?');
+            $stmt->execute([$id, $userId]);
+
+            $this->model->delete($id, $userId);
+
+            $pdo->commit();
+            flash('success', __t('flash.person.deleted'));
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            flash('danger', __t('flash.person.delete_error'));
+        }
+        redirect('/people.php');
+    }
+
     private function validate(array $data): array
     {
         $errors = [];

@@ -105,7 +105,7 @@ class ExpenseController
         $userId = auth_id();
         if ($id > 0) {
             $expense = $this->model->find($id, $userId);
-            if ($expense && !$expense['auto_generated']) {
+            if ($expense) {
                 $this->model->delete($id, $userId);
                 flash('success', __t('flash.expense.deleted'));
             } else {

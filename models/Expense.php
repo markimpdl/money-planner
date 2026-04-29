@@ -120,13 +120,15 @@ class Expense
         return $row && $row['first_date'] ? $row['first_date'] : null;
     }
 
-    /** Despesas para cálculo de projeções. */
+    /** Despesas para cálculo de projeções. Inclui person_name para agrupamentos por pessoa. */
     public function forProjection(int $userId): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT * FROM expenses
-             WHERE user_id = ?
-             ORDER BY start_date'
+            'SELECT e.*, p.name AS person_name
+             FROM expenses e
+             LEFT JOIN people p ON p.id = e.person_id
+             WHERE e.user_id = ?
+             ORDER BY e.start_date'
         );
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
@@ -197,11 +199,11 @@ class Expense
         ]);
     }
 
-    /** Exclui despesa manual (protege auto_generated). */
+    /** Exclui despesa do usuário. Inclui auto_generated — chamador é responsável por confirmar com o usuário. */
     public function delete(int $id, int $userId): bool
     {
         $stmt = $this->pdo->prepare(
-            'DELETE FROM expenses WHERE id = ? AND user_id = ? AND auto_generated = 0'
+            'DELETE FROM expenses WHERE id = ? AND user_id = ?'
         );
         return $stmt->execute([$id, $userId]);
     }
