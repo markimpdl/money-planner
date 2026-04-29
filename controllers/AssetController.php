@@ -118,6 +118,23 @@ class AssetController
         redirect('/assets.php');
     }
 
+    public function delete(int $id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/assets.php');
+        }
+        csrf_verify();
+
+        $userId = auth_id();
+        if ($id > 0 && $this->model->find($id, $userId)) {
+            $this->model->delete($id, $userId);
+            flash('success', __t('flash.asset.deleted'));
+        } else {
+            flash('danger', __t('flash.asset.not_found'));
+        }
+        redirect('/assets.php');
+    }
+
     // ----------------------------------------------------------
     // Helpers privados
     // ----------------------------------------------------------

@@ -164,11 +164,11 @@ class Income
         ]);
     }
 
-    /** Exclui receita manual (protege auto_generated). */
+    /** Exclui receita do usuário. Inclui auto_generated — chamador é responsável por confirmar com o usuário. */
     public function delete(int $id, int $userId): bool
     {
         $stmt = $this->pdo->prepare(
-            'DELETE FROM incomes WHERE id = ? AND user_id = ? AND auto_generated = 0'
+            'DELETE FROM incomes WHERE id = ? AND user_id = ?'
         );
         return $stmt->execute([$id, $userId]);
     }

@@ -170,6 +170,75 @@ $fmtCur = fn(float $v): string =>
 </div>
 
 <!-- ================================================================
+     LINHA 2.5 — Composição do Patrimônio Total (donut)
+     ================================================================ -->
+<?php
+$patrimonyChartData = [
+    'labels' => [
+        __t('dashboard.reserves'),
+        __t('dashboard.crypto'),
+        __t('dashboard.assets'),
+    ],
+    'values' => [
+        max(0.0, (float)$reservesAed),
+        max(0.0, (float)$cryptoAed),
+        max(0.0, (float)$assetsAed),
+    ],
+];
+$hasPatrimonyData = array_sum($patrimonyChartData['values']) > 0;
+?>
+<?php if ($hasPatrimonyData): ?>
+<div class="row g-3 mb-3">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">
+        <i class="bi bi-pie-chart me-2 text-primary"></i><?= __t('dashboard.patrimony_chart_title') ?>
+      </div>
+      <div class="card-body">
+        <div class="row align-items-center g-3">
+          <div class="col-md-5">
+            <canvas id="patrimonyChart" height="180"></canvas>
+          </div>
+          <div class="col-md-7">
+            <table class="table table-sm align-middle mb-0">
+              <tbody>
+                <?php
+                  $patrimonyTotal = array_sum($patrimonyChartData['values']);
+                  foreach ($patrimonyChartData['labels'] as $i => $label):
+                    $val = $patrimonyChartData['values'][$i];
+                    $pct = $patrimonyTotal > 0 ? round(($val / $patrimonyTotal) * 100, 1) : 0;
+                ?>
+                  <tr>
+                    <td class="ps-3">
+                      <span class="d-inline-block rounded-circle me-2"
+                            style="width:10px;height:10px;background:<?= ['#0d6efd','#ffc107','#0dcaf0'][$i] ?>"></span>
+                      <span class="fw-semibold small"><?= e($label) ?></span>
+                    </td>
+                    <td class="text-end pe-3">
+                      <span class="fw-bold"><?= number_format($val, 2, ',', '.') ?></span>
+                      <span class="text-muted small"><?= $displayCurrency ?></span>
+                      <span class="text-muted small ms-2">(<?= number_format($pct, 1, ',', '.') ?>%)</span>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+                <tr class="table-light">
+                  <td class="ps-3 fw-semibold small text-uppercase text-muted"><?= __t('dashboard.total') ?></td>
+                  <td class="text-end pe-3 fw-bold">
+                    <?= number_format($patrimonyTotal, 2, ',', '.') ?>
+                    <span class="text-muted fw-normal small"><?= $displayCurrency ?></span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
+<!-- ================================================================
      LINHA 3 — Budget do Mês (só exibe se houver orçamentos)
      ================================================================ -->
 <?php if (!empty($budgetSummary)): ?>
@@ -367,6 +436,73 @@ $fmtCur = fn(float $v): string =>
 </div>
 
 <!-- ================================================================
+     LINHA 5 — Receitas e despesas do mês por pessoa (2 pizzas no card)
+     ================================================================ -->
+<?php
+$incomeNoPersonLabel  = __t('dashboard.no_person');
+$expenseNoPersonLabel = __t('dashboard.no_person');
+
+$incomePersonLabels = [];
+$incomePersonValues = [];
+foreach ($incomeByPerson as $person => $val) {
+    if ($val <= 0) continue;
+    $incomePersonLabels[] = $person !== '' ? $person : $incomeNoPersonLabel;
+    $incomePersonValues[] = round((float)$val, 2);
+}
+
+$expensePersonLabels = [];
+$expensePersonValues = [];
+foreach ($expenseByPerson as $person => $val) {
+    if ($val <= 0) continue;
+    $expensePersonLabels[] = $person !== '' ? $person : $expenseNoPersonLabel;
+    $expensePersonValues[] = round((float)$val, 2);
+}
+
+$hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
+?>
+<?php if ($hasPersonData): ?>
+<div class="row g-3 mb-3">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">
+        <i class="bi bi-people me-2 text-primary"></i><?= __t('dashboard.persons_title') ?>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-center fw-semibold text-success small text-uppercase mb-2">
+              <i class="bi bi-arrow-up-circle me-1"></i><?= __t('dashboard.income_by_person') ?>
+            </div>
+            <?php if (empty($incomePersonValues)): ?>
+              <div class="text-muted small text-center py-4">
+                <i class="bi bi-inbox d-block mb-1 fs-4"></i>
+                <?= __t('dashboard.persons_empty') ?>
+              </div>
+            <?php else: ?>
+              <canvas id="incomePersonChart" height="180"></canvas>
+            <?php endif; ?>
+          </div>
+          <div class="col-md-6">
+            <div class="text-center fw-semibold text-danger small text-uppercase mb-2">
+              <i class="bi bi-arrow-down-circle me-1"></i><?= __t('dashboard.expense_by_person') ?>
+            </div>
+            <?php if (empty($expensePersonValues)): ?>
+              <div class="text-muted small text-center py-4">
+                <i class="bi bi-inbox d-block mb-1 fs-4"></i>
+                <?= __t('dashboard.persons_empty') ?>
+              </div>
+            <?php else: ?>
+              <canvas id="expensePersonChart" height="180"></canvas>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
+<!-- ================================================================
      Atalhos rápidos
      ================================================================ -->
 <div class="row g-3">
@@ -442,6 +578,81 @@ $fmtCur = fn(float $v): string =>
     });
 })();
 </script>
+
+<?php if ($hasPatrimonyData): ?>
+<script>
+(function () {
+    const ctx = document.getElementById('patrimonyChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: <?= json_encode($patrimonyChartData['labels'], JSON_UNESCAPED_UNICODE) ?>,
+            datasets: [{
+                data: <?= json_encode($patrimonyChartData['values']) ?>,
+                backgroundColor: ['#0d6efd', '#ffc107', '#0dcaf0'],
+                borderWidth: 1,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ctx.label + ': ' +
+                            new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2}).format(ctx.parsed) +
+                            ' <?= $displayCurrency ?>',
+                    }
+                }
+            }
+        }
+    });
+})();
+</script>
+<?php endif; ?>
+
+<?php if ($hasPersonData): ?>
+<script>
+(function () {
+    const palette = [
+        '#198754','#0d6efd','#ffc107','#dc3545','#0dcaf0',
+        '#6f42c1','#fd7e14','#20c997','#d63384','#6c757d'
+    ];
+    const fmt = v => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2}).format(v) + ' <?= $displayCurrency ?>';
+
+    function buildChart(elId, labels, values) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        new Chart(el, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+                    borderWidth: 1,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: ctx => ctx.label + ': ' + fmt(ctx.parsed) } }
+                }
+            }
+        });
+    }
+
+    buildChart('incomePersonChart',
+        <?= json_encode($incomePersonLabels, JSON_UNESCAPED_UNICODE) ?>,
+        <?= json_encode($incomePersonValues) ?>);
+    buildChart('expensePersonChart',
+        <?= json_encode($expensePersonLabels, JSON_UNESCAPED_UNICODE) ?>,
+        <?= json_encode($expensePersonValues) ?>);
+})();
+</script>
+<?php endif; ?>
 
 <?php
 $tourSteps = [

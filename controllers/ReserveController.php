@@ -369,6 +369,54 @@ class ReserveController
     }
 
     // ----------------------------------------------------------
+    // Exclusão definitiva: apaga reserva + movimentações (cascade) +
+    // lançamentos auto_generated vinculados
+    // ----------------------------------------------------------
+
+    public function delete(int $id): void
+    {
+        $this->requirePost();
+        csrf_verify();
+
+        $userId  = auth_id();
+        $reserve = $id > 0 ? $this->model->find($id, $userId) : null;
+        if (!$reserve) {
+            flash('danger', __t('flash.reserve.not_found'));
+            redirect('/reserves.php');
+        }
+
+        $movements = $this->movModel->allByReserve($id, $userId);
+        $incomeIds  = [];
+        $expenseIds = [];
+        foreach ($movements as $mov) {
+            if (!empty($mov['income_id']))  { $incomeIds[]  = (int)$mov['income_id']; }
+            if (!empty($mov['expense_id'])) { $expenseIds[] = (int)$mov['expense_id']; }
+        }
+
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
+
+            foreach ($incomeIds as $incId) {
+                $this->incomeModel->delete($incId, $userId);
+            }
+            foreach ($expenseIds as $expId) {
+                $this->expenseModel->delete($expId, $userId);
+            }
+
+            $this->model->delete($id, $userId);
+
+            $pdo->commit();
+            flash('success', __t('flash.reserve.deleted'));
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            flash('danger', __t('flash.reserve.delete_error'));
+        }
+
+        redirect('/reserves.php');
+    }
+
+    // ----------------------------------------------------------
     // Helpers privados
     // ----------------------------------------------------------
 

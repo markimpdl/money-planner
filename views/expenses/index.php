@@ -152,18 +152,19 @@
                        class="btn btn-sm btn-outline-primary me-1">
                       <i class="bi bi-pencil"></i> <?= __t('btn.edit') ?>
                     </a>
-                    <form method="POST" action="<?= APP_URL ?>/expenses.php" class="d-inline"
-                          onsubmit="return confirm('<?= addslashes(__t('confirm.delete', ['name' => $exp['description']])) ?>')">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="delete">
-                      <input type="hidden" name="id" value="<?= $exp['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-danger">
-                        <i class="bi bi-trash"></i> <?= __t('btn.delete') ?>
-                      </button>
-                    </form>
-                  <?php else: ?>
-                    <span class="text-muted small">—</span>
                   <?php endif; ?>
+                  <?php
+                    $confirmKey = $exp['auto_generated'] ? 'confirm.delete_auto' : 'confirm.delete';
+                  ?>
+                  <form method="POST" action="<?= APP_URL ?>/expenses.php" class="d-inline"
+                        onsubmit="return confirm('<?= addslashes(__t($confirmKey, ['name' => $exp['description']])) ?>')">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="<?= $exp['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-trash"></i> <?= __t('btn.delete') ?>
+                    </button>
+                  </form>
                 </td>
               </tr>
             <?php endforeach; ?>

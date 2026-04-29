@@ -76,6 +76,12 @@ class DashboardController
         );
         arsort($expensesByCategory);
 
+        // Receitas e despesas do mês corrente agrupadas por pessoa (AED)
+        $incomeByPerson  = $this->projService->incomeByPersonForMonth($userId);
+        $expenseByPerson = $this->projService->expenseByPersonForMonth($userId);
+        arsort($incomeByPerson);
+        arsort($expenseByPerson);
+
         // Display currency (session-based, default AED; values stay stored in AED)
         $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
 
@@ -98,6 +104,12 @@ class DashboardController
             unset($bs);
             foreach ($expensesByCategory as $cat => $aed) {
                 $expensesByCategory[$cat] = $cvt($aed);
+            }
+            foreach ($incomeByPerson as $person => $aed) {
+                $incomeByPerson[$person] = $cvt($aed);
+            }
+            foreach ($expenseByPerson as $person => $aed) {
+                $expenseByPerson[$person] = $cvt($aed);
             }
         }
 
