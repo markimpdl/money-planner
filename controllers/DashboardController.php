@@ -41,8 +41,9 @@ class DashboardController
         $cryptoUsd   = $this->projService->cryptosUsd($userId);
         $assetsAed   = $this->projService->assetsAed($userId);
 
-        // Patrimônio consolidado: reservas + Cryptos + ativos patrimoniais
-        $patrimonio = round($reservesAed + $cryptoAed + $assetsAed, 2);
+        // Patrimônio consolidado (Net Worth): saldo acumulado + reservas + cryptos + ativos
+        // Mesma definição usada na geração de projeções (ProjectionService::generate).
+        $patrimonio = round($accumulatedAed + $reservesAed + $cryptoAed + $assetsAed, 2);
 
         // Budget vs Real do mês atual (para o painel de orçamentos)
         $budgets          = $this->budgetModel->allByUser($userId);

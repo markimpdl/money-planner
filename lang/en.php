@@ -491,7 +491,7 @@ return [
     'dashboard.assets'        => 'Assets',
     'dashboard.assets_hint'   => 'Properties, vehicles and others',
     'dashboard.total'         => 'Total Net Worth',
-    'dashboard.total_hint'    => 'Reserves + BTC + Assets',
+    'dashboard.total_hint'    => 'Accumulated Balance + Reserves + Crypto + Assets',
     'dashboard.rates_title'   => "Today's rates",
     'dashboard.rates_history' => 'View history',
     'dashboard.rates_empty'   => 'No rate registered.',

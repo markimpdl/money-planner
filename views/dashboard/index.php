@@ -170,75 +170,6 @@ $fmtCur = fn(float $v): string =>
 </div>
 
 <!-- ================================================================
-     LINHA 2.5 — Composição do Patrimônio Total (donut)
-     ================================================================ -->
-<?php
-$patrimonyChartData = [
-    'labels' => [
-        __t('dashboard.reserves'),
-        __t('dashboard.crypto'),
-        __t('dashboard.assets'),
-    ],
-    'values' => [
-        max(0.0, (float)$reservesAed),
-        max(0.0, (float)$cryptoAed),
-        max(0.0, (float)$assetsAed),
-    ],
-];
-$hasPatrimonyData = array_sum($patrimonyChartData['values']) > 0;
-?>
-<?php if ($hasPatrimonyData): ?>
-<div class="row g-3 mb-3">
-  <div class="col-12">
-    <div class="card border-0 shadow-sm">
-      <div class="card-header bg-transparent fw-semibold">
-        <i class="bi bi-pie-chart me-2 text-primary"></i><?= __t('dashboard.patrimony_chart_title') ?>
-      </div>
-      <div class="card-body">
-        <div class="row align-items-center g-3">
-          <div class="col-md-5">
-            <canvas id="patrimonyChart" height="180"></canvas>
-          </div>
-          <div class="col-md-7">
-            <table class="table table-sm align-middle mb-0">
-              <tbody>
-                <?php
-                  $patrimonyTotal = array_sum($patrimonyChartData['values']);
-                  foreach ($patrimonyChartData['labels'] as $i => $label):
-                    $val = $patrimonyChartData['values'][$i];
-                    $pct = $patrimonyTotal > 0 ? round(($val / $patrimonyTotal) * 100, 1) : 0;
-                ?>
-                  <tr>
-                    <td class="ps-3">
-                      <span class="d-inline-block rounded-circle me-2"
-                            style="width:10px;height:10px;background:<?= ['#0d6efd','#ffc107','#0dcaf0'][$i] ?>"></span>
-                      <span class="fw-semibold small"><?= e($label) ?></span>
-                    </td>
-                    <td class="text-end pe-3">
-                      <span class="fw-bold"><?= number_format($val, 2, ',', '.') ?></span>
-                      <span class="text-muted small"><?= $displayCurrency ?></span>
-                      <span class="text-muted small ms-2">(<?= number_format($pct, 1, ',', '.') ?>%)</span>
-                    </td>
-                  </tr>
-                <?php endforeach; ?>
-                <tr class="table-light">
-                  <td class="ps-3 fw-semibold small text-uppercase text-muted"><?= __t('dashboard.total') ?></td>
-                  <td class="text-end pe-3 fw-bold">
-                    <?= number_format($patrimonyTotal, 2, ',', '.') ?>
-                    <span class="text-muted fw-normal small"><?= $displayCurrency ?></span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<?php endif; ?>
-
-<!-- ================================================================
      LINHA 3 — Budget do Mês (só exibe se houver orçamentos)
      ================================================================ -->
 <?php if (!empty($budgetSummary)): ?>
@@ -436,17 +367,14 @@ $hasPatrimonyData = array_sum($patrimonyChartData['values']) > 0;
 </div>
 
 <!-- ================================================================
-     LINHA 5 — Receitas e despesas do mês por pessoa (2 pizzas no card)
+     LINHA 5 — Pizzas compactas (por pessoa + composição do patrimônio)
      ================================================================ -->
 <?php
-$incomeNoPersonLabel  = __t('dashboard.no_person');
-$expenseNoPersonLabel = __t('dashboard.no_person');
-
 $incomePersonLabels = [];
 $incomePersonValues = [];
 foreach ($incomeByPerson as $person => $val) {
     if ($val <= 0) continue;
-    $incomePersonLabels[] = $person !== '' ? $person : $incomeNoPersonLabel;
+    $incomePersonLabels[] = $person !== '' ? $person : __t('dashboard.no_person');
     $incomePersonValues[] = round((float)$val, 2);
 }
 
@@ -454,22 +382,50 @@ $expensePersonLabels = [];
 $expensePersonValues = [];
 foreach ($expenseByPerson as $person => $val) {
     if ($val <= 0) continue;
-    $expensePersonLabels[] = $person !== '' ? $person : $expenseNoPersonLabel;
+    $expensePersonLabels[] = $person !== '' ? $person : __t('dashboard.no_person');
     $expensePersonValues[] = round((float)$val, 2);
 }
 
 $hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
+
+$patrimonyChartData = [
+    'labels'  => [
+        __t('dashboard.reserves'),
+        __t('dashboard.crypto'),
+        __t('dashboard.assets'),
+        __t('dashboard.accumulated_title'),
+    ],
+    // Valores reais (podem ser negativos) — usados na tabela e no total
+    'display' => [
+        (float)$reservesAed,
+        (float)$cryptoAed,
+        (float)$assetsAed,
+        (float)$accumulatedAed,
+    ],
+    // Valores para o gráfico (pizza não aceita fatia negativa, clampa em 0)
+    'chart'   => [
+        max(0.0, (float)$reservesAed),
+        max(0.0, (float)$cryptoAed),
+        max(0.0, (float)$assetsAed),
+        max(0.0, (float)$accumulatedAed),
+    ],
+    'colors'  => ['#0d6efd', '#ffc107', '#0dcaf0', '#198754'],
+];
+$patrimonyTotal   = array_sum($patrimonyChartData['display']);
+$hasPatrimonyData = array_sum($patrimonyChartData['chart']) > 0 || abs($patrimonyTotal) > 0.01;
 ?>
-<?php if ($hasPersonData): ?>
+<?php if ($hasPersonData || $hasPatrimonyData): ?>
 <div class="row g-3 mb-3">
-  <div class="col-12">
-    <div class="card border-0 shadow-sm">
+
+  <?php if ($hasPersonData): ?>
+  <div class="col-lg-<?= $hasPatrimonyData ? '6' : '12' ?> col-md-12">
+    <div class="card border-0 shadow-sm h-100">
       <div class="card-header bg-transparent fw-semibold">
         <i class="bi bi-people me-2 text-primary"></i><?= __t('dashboard.persons_title') ?>
       </div>
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-6">
+          <div class="col-6">
             <div class="text-center fw-semibold text-success small text-uppercase mb-2">
               <i class="bi bi-arrow-up-circle me-1"></i><?= __t('dashboard.income_by_person') ?>
             </div>
@@ -479,10 +435,12 @@ $hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
                 <?= __t('dashboard.persons_empty') ?>
               </div>
             <?php else: ?>
-              <canvas id="incomePersonChart" height="180"></canvas>
+              <div style="position:relative; height:180px;">
+                <canvas id="incomePersonChart"></canvas>
+              </div>
             <?php endif; ?>
           </div>
-          <div class="col-md-6">
+          <div class="col-6">
             <div class="text-center fw-semibold text-danger small text-uppercase mb-2">
               <i class="bi bi-arrow-down-circle me-1"></i><?= __t('dashboard.expense_by_person') ?>
             </div>
@@ -492,13 +450,65 @@ $hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
                 <?= __t('dashboard.persons_empty') ?>
               </div>
             <?php else: ?>
-              <canvas id="expensePersonChart" height="180"></canvas>
+              <div style="position:relative; height:180px;">
+                <canvas id="expensePersonChart"></canvas>
+              </div>
             <?php endif; ?>
           </div>
         </div>
       </div>
     </div>
   </div>
+  <?php endif; ?>
+
+  <?php if ($hasPatrimonyData): ?>
+  <div class="col-lg-<?= $hasPersonData ? '6' : '12' ?> col-md-12">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent fw-semibold">
+        <i class="bi bi-pie-chart me-2 text-primary"></i><?= __t('dashboard.patrimony_chart_title') ?>
+      </div>
+      <div class="card-body">
+        <div style="position:relative; height:180px;">
+          <canvas id="patrimonyChart"></canvas>
+        </div>
+        <table class="table table-sm align-middle mb-0 mt-3">
+          <tbody>
+            <?php foreach ($patrimonyChartData['labels'] as $i => $label):
+              $val = $patrimonyChartData['display'][$i];
+              // Percentual sobre a soma das fatias positivas (denominador do chart)
+              $positiveTotal = array_sum($patrimonyChartData['chart']);
+              $pct = $positiveTotal > 0 && $val > 0 ? round(($val / $positiveTotal) * 100, 1) : 0;
+              $valClass = $val < 0 ? 'text-danger' : '';
+            ?>
+              <tr>
+                <td class="ps-2 py-1">
+                  <span class="d-inline-block rounded-circle me-2"
+                        style="width:10px;height:10px;background:<?= $patrimonyChartData['colors'][$i] ?>"></span>
+                  <span class="fw-semibold small"><?= e($label) ?></span>
+                </td>
+                <td class="text-end pe-2 py-1">
+                  <span class="fw-bold small <?= $valClass ?>"><?= number_format($val, 2, ',', '.') ?></span>
+                  <span class="text-muted" style="font-size:.7rem"><?= $displayCurrency ?></span>
+                  <?php if ($val > 0): ?>
+                    <span class="text-muted ms-2" style="font-size:.7rem">(<?= number_format($pct, 1, ',', '.') ?>%)</span>
+                  <?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+            <tr class="table-light">
+              <td class="ps-2 py-1 fw-semibold text-uppercase text-muted" style="font-size:.7rem"><?= __t('dashboard.total') ?></td>
+              <td class="text-end pe-2 py-1 fw-bold small <?= $patrimonyTotal < 0 ? 'text-danger' : '' ?>">
+                <?= number_format($patrimonyTotal, 2, ',', '.') ?>
+                <span class="text-muted fw-normal" style="font-size:.7rem"><?= $displayCurrency ?></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
+
 </div>
 <?php endif; ?>
 
@@ -589,15 +599,16 @@ $hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
         data: {
             labels: <?= json_encode($patrimonyChartData['labels'], JSON_UNESCAPED_UNICODE) ?>,
             datasets: [{
-                data: <?= json_encode($patrimonyChartData['values']) ?>,
-                backgroundColor: ['#0d6efd', '#ffc107', '#0dcaf0'],
+                data: <?= json_encode($patrimonyChartData['chart']) ?>,
+                backgroundColor: <?= json_encode($patrimonyChartData['colors']) ?>,
                 borderWidth: 1,
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'bottom' },
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
                 tooltip: {
                     callbacks: {
                         label: ctx => ctx.label + ': ' +
@@ -636,8 +647,9 @@ $hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom' },
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
                     tooltip: { callbacks: { label: ctx => ctx.label + ': ' + fmt(ctx.parsed) } }
                 }
             }
