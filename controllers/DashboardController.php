@@ -97,9 +97,6 @@ class DashboardController
         [$chartSelectedYear, $chartSelectedMonth] = $this->resolveMonthFilter($chartAvailableMonths, 'chart_y', 'chart_m');
         $chartMonth = $this->projService->monthTotals($userId, $chartSelectedYear, $chartSelectedMonth);
 
-        // Saldo acumulado real (lifetime) — usado no contexto "accumulated" do card dinâmico
-        $accumulated = $this->projService->accumulatedTotals($userId);
-
         // Receitas e despesas do mês corrente agrupadas por pessoa (AED)
         $incomeByPerson  = $this->projService->incomeByPersonForMonth($userId);
         $expenseByPerson = $this->projService->expenseByPersonForMonth($userId);
@@ -173,9 +170,6 @@ class DashboardController
             $chartMonth['income']  = $cvt($chartMonth['income']);
             $chartMonth['expense'] = $cvt($chartMonth['expense']);
             $chartMonth['saldo']   = $cvt($chartMonth['saldo']);
-            $accumulated['income']  = $cvt($accumulated['income']);
-            $accumulated['expense'] = $cvt($accumulated['expense']);
-            $accumulated['saldo']   = $cvt($accumulated['saldo']);
         }
 
         // Onboarding tour — auto-start on first visit; graceful if migration not run

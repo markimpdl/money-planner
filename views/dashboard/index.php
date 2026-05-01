@@ -259,11 +259,17 @@ $dashContexts = [
         'expense' => (float)$month['expense'],
     ],
     'accumulated' => [
-        'title'   => __t('dashboard.context.accumulated'),
-        'icon'    => 'bi-clipboard2-check text-primary',
-        'type'    => 'bar',
-        'income'  => (float)$accumulated['income'],
-        'expense' => (float)$accumulated['expense'],
+        'title'      => __t('dashboard.context.accumulated'),
+        'icon'       => 'bi-clipboard2-check text-primary',
+        'type'       => 'waterfall',
+        'previous'   => round((float)$accumulatedAed - (float)$month['saldo'], 2),
+        'current'    => (float)$month['saldo'],
+        'cumulative' => (float)$accumulatedAed,
+        'labels'     => [
+            __t('dashboard.waterfall.previous'),
+            __t('dashboard.waterfall.month'),
+            __t('dashboard.waterfall.total'),
+        ],
     ],
     'reserves' => [
         'title' => __t('dashboard.context.reserves'),
@@ -777,6 +783,72 @@ $dashContexts = [
         });
     }
 
+    function buildWaterfall(ctxData) {
+        // 3 barras: anterior (0→prev), mês (floating prev→prev+cur), acumulado (0→cum).
+        const prev = Number(ctxData.previous) || 0;
+        const cur  = Number(ctxData.current)  || 0;
+        const cum  = Number(ctxData.cumulative) || 0;
+        const colorPrev  = '#6c757d';
+        const colorMonth = cur >= 0 ? 'rgba(25,135,84,.8)' : 'rgba(220,53,69,.8)';
+        const colorCum   = cum >= 0 ? '#0d6efd' : '#dc3545';
+        return new Chart(document.getElementById('contextChart'), {
+            type: 'bar',
+            data: {
+                labels: ctxData.labels,
+                datasets: [{
+                    data: [prev, [prev, prev + cur], cum],
+                    backgroundColor: [colorPrev, colorMonth, colorCum],
+                    borderWidth: 0,
+                    borderRadius: 4,
+                    barPercentage: 0.7,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: c => {
+                                const raw = c.raw;
+                                const v = Array.isArray(raw) ? (raw[1] - raw[0]) : raw;
+                                return c.label + ': ' + fmtCur(v);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) + ' ' + displayCurrency }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderWaterfallTable(ctxData) {
+        const rows = [
+            { label: ctxData.labels[0], value: Number(ctxData.previous)   || 0, color: '#6c757d' },
+            { label: ctxData.labels[1], value: Number(ctxData.current)    || 0, color: (Number(ctxData.current) || 0) >= 0 ? '#198754' : '#dc3545' },
+            { label: ctxData.labels[2], value: Number(ctxData.cumulative) || 0, color: (Number(ctxData.cumulative) || 0) >= 0 ? '#0d6efd' : '#dc3545' },
+        ];
+        let html = '';
+        rows.forEach(r => {
+            const v = r.value;
+            const cls = v < 0 ? 'text-danger' : '';
+            html += '<tr><td class="ps-2 py-1">'
+                  +   '<span class="d-inline-block rounded-circle me-2" style="width:10px;height:10px;background:' + r.color + '"></span>'
+                  +   '<span class="fw-semibold small">' + escapeHtml(r.label) + '</span>'
+                  + '</td>'
+                  + '<td class="text-end pe-2 py-1">'
+                  +   '<span class="fw-bold small ' + cls + '">' + fmtNum(v) + '</span>'
+                  +   ' <span class="text-muted" style="font-size:.7rem">' + displayCurrency + '</span>'
+                  + '</td></tr>';
+        });
+        tbodyEl.innerHTML = html;
+    }
+
     function render(key) {
         const ctx = contexts[key];
         if (!ctx) return;
@@ -789,6 +861,14 @@ $dashContexts = [
             emptyEl.classList.add('d-none');
             chartInstance = buildBar(Number(ctx.income) || 0, Number(ctx.expense) || 0);
             tbodyEl.innerHTML = '';
+            return;
+        }
+
+        if (ctx.type === 'waterfall') {
+            wrapEl.classList.remove('d-none');
+            emptyEl.classList.add('d-none');
+            chartInstance = buildWaterfall(ctx);
+            renderWaterfallTable(ctx);
             return;
         }
 
