@@ -262,8 +262,8 @@ $dashContexts = [
         'title'   => __t('dashboard.context.accumulated'),
         'icon'    => 'bi-clipboard2-check text-primary',
         'type'    => 'bar',
-        'income'  => (float)$month['income'],
-        'expense' => (float)$month['expense'],
+        'income'  => (float)$accumulated['income'],
+        'expense' => (float)$accumulated['expense'],
     ],
     'reserves' => [
         'title' => __t('dashboard.context.reserves'),
@@ -490,6 +490,12 @@ $dashContexts = [
           <i class="bi bi-tags me-2 text-primary"></i><?= __t('dashboard.expenses_by_category_title') ?>
         </span>
         <form method="get" action="<?= APP_URL ?>/dashboard.php" class="d-flex gap-1 flex-shrink-0">
+          <?php if (isset($_GET['chart_y'])): ?>
+            <input type="hidden" name="chart_y" value="<?= (int)$_GET['chart_y'] ?>">
+          <?php endif; ?>
+          <?php if (isset($_GET['chart_m'])): ?>
+            <input type="hidden" name="chart_m" value="<?= (int)$_GET['chart_m'] ?>">
+          <?php endif; ?>
           <select name="cat_m" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('dashboard.filter_month')) ?>">
             <?php for ($m = 1; $m <= 12; $m++): ?>
               <option value="<?= $m ?>" <?= $m === $catSelectedMonth ? 'selected' : '' ?>>
@@ -553,8 +559,35 @@ $dashContexts = [
 
   <div class="col-lg-4 col-md-12">
     <div class="card border-0 shadow-sm h-100">
-      <div class="card-header bg-transparent fw-semibold">
-        <i class="bi bi-bar-chart-line me-2"></i><?= __t('dashboard.chart_title') ?>
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center gap-2">
+        <span class="text-truncate">
+          <i class="bi bi-bar-chart-line me-2"></i><?= __t('dashboard.chart_title') ?>
+        </span>
+        <form method="get" action="<?= APP_URL ?>/dashboard.php" class="d-flex gap-1 flex-shrink-0">
+          <?php if (isset($_GET['cat_y'])): ?>
+            <input type="hidden" name="cat_y" value="<?= (int)$_GET['cat_y'] ?>">
+          <?php endif; ?>
+          <?php if (isset($_GET['cat_m'])): ?>
+            <input type="hidden" name="cat_m" value="<?= (int)$_GET['cat_m'] ?>">
+          <?php endif; ?>
+          <select name="chart_m" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('dashboard.filter_month')) ?>">
+            <?php for ($m = 1; $m <= 12; $m++): ?>
+              <option value="<?= $m ?>" <?= $m === $chartSelectedMonth ? 'selected' : '' ?>>
+                <?= __t('month.short.' . $m) ?>
+              </option>
+            <?php endfor; ?>
+          </select>
+          <select name="chart_y" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('dashboard.filter_year')) ?>">
+            <?php
+              $chartYears = [];
+              foreach ($chartAvailableMonths as $opt) { $chartYears[$opt['year']] = true; }
+              krsort($chartYears);
+            ?>
+            <?php foreach (array_keys($chartYears) as $y): ?>
+              <option value="<?= $y ?>" <?= $y === $chartSelectedYear ? 'selected' : '' ?>><?= $y ?></option>
+            <?php endforeach; ?>
+          </select>
+        </form>
       </div>
       <div class="card-body">
         <canvas id="monthChart" height="120"></canvas>
@@ -597,11 +630,11 @@ $dashContexts = [
     new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ['<?= date('M/Y') ?>'],
+            labels: ['<?= addslashes(__t('month.short.' . $chartSelectedMonth) . '/' . $chartSelectedYear) ?>'],
             datasets: [
                 {
                     label: '<?= addslashes(__t('projection.chart_income')) ?>',
-                    data: [<?= $month['income'] ?>],
+                    data: [<?= $chartMonth['income'] ?>],
                     backgroundColor: 'rgba(25, 135, 84, 0.7)',
                     borderColor: 'rgba(25, 135, 84, 1)',
                     borderWidth: 1,
@@ -609,7 +642,7 @@ $dashContexts = [
                 },
                 {
                     label: '<?= addslashes(__t('projection.chart_expense')) ?>',
-                    data: [<?= $month['expense'] ?>],
+                    data: [<?= $chartMonth['expense'] ?>],
                     backgroundColor: 'rgba(220, 53, 69, 0.7)',
                     borderColor: 'rgba(220, 53, 69, 1)',
                     borderWidth: 1,
