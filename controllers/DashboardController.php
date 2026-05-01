@@ -6,6 +6,7 @@
 require_once ROOT_PATH . '/services/ProjectionService.php';
 require_once ROOT_PATH . '/services/AccumulatedBalanceService.php';
 require_once ROOT_PATH . '/models/Budget.php';
+require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
 require_once ROOT_PATH . '/models/Reserve.php';
 require_once ROOT_PATH . '/models/Asset.php';
@@ -16,6 +17,7 @@ class DashboardController
     private ProjectionService          $projService;
     private AccumulatedBalanceService  $accumulatedService;
     private Budget                     $budgetModel;
+    private Income                     $incomeModel;
     private Expense                    $expenseModel;
     private Reserve                    $reserveModel;
     private Asset                      $assetModel;
@@ -25,6 +27,7 @@ class DashboardController
         $this->projService        = new ProjectionService();
         $this->accumulatedService = new AccumulatedBalanceService();
         $this->budgetModel        = new Budget();
+        $this->incomeModel        = new Income();
         $this->expenseModel       = new Expense();
         $this->reserveModel       = new Reserve();
         $this->assetModel         = new Asset();
@@ -74,14 +77,28 @@ class DashboardController
 
         // Despesas por categoria do mês selecionado (default = mês corrente)
         // Range: do primeiro mês com lançamento do usuário até o mês atual (sem futuro).
-        $catFirstDate     = $this->expenseModel->firstStartDate($userId);
-        $catAvailableMonths = $this->buildCategoryMonthOptions($catFirstDate);
-        [$catSelectedYear, $catSelectedMonth] = $this->resolveCategoryFilter($catAvailableMonths);
+        $catFirstDate       = $this->expenseModel->firstStartDate($userId);
+        $catAvailableMonths = $this->buildMonthOptions($catFirstDate);
+        [$catSelectedYear, $catSelectedMonth] = $this->resolveMonthFilter($catAvailableMonths, 'cat_y', 'cat_m');
 
         $expensesByCategory = $this->projService->expenseByCategoryForMonth(
             $userId, $catSelectedYear, $catSelectedMonth
         );
         arsort($expensesByCategory);
+
+        // Visão geral do mês — totais filtráveis por mês/ano (default = mês corrente).
+        // Range engloba o primeiro lançamento entre receitas e despesas.
+        $chartFirstCandidates = array_filter([
+            $this->incomeModel->firstStartDate($userId),
+            $this->expenseModel->firstStartDate($userId),
+        ]);
+        $chartFirstDate       = $chartFirstCandidates ? min($chartFirstCandidates) : null;
+        $chartAvailableMonths = $this->buildMonthOptions($chartFirstDate);
+        [$chartSelectedYear, $chartSelectedMonth] = $this->resolveMonthFilter($chartAvailableMonths, 'chart_y', 'chart_m');
+        $chartMonth = $this->projService->monthTotals($userId, $chartSelectedYear, $chartSelectedMonth);
+
+        // Saldo acumulado real (lifetime) — usado no contexto "accumulated" do card dinâmico
+        $accumulated = $this->projService->accumulatedTotals($userId);
 
         // Receitas e despesas do mês corrente agrupadas por pessoa (AED)
         $incomeByPerson  = $this->projService->incomeByPersonForMonth($userId);
@@ -153,6 +170,12 @@ class DashboardController
             unset($row);
             foreach ($assetsByItem as &$row)   { $row['aed'] = $cvt($row['aed']); }
             unset($row);
+            $chartMonth['income']  = $cvt($chartMonth['income']);
+            $chartMonth['expense'] = $cvt($chartMonth['expense']);
+            $chartMonth['saldo']   = $cvt($chartMonth['saldo']);
+            $accumulated['income']  = $cvt($accumulated['income']);
+            $accumulated['expense'] = $cvt($accumulated['expense']);
+            $accumulated['saldo']   = $cvt($accumulated['saldo']);
         }
 
         // Onboarding tour — auto-start on first visit; graceful if migration not run
@@ -168,13 +191,13 @@ class DashboardController
     }
 
     /**
-     * Lista de meses disponíveis no seletor de "Despesas por categoria".
-     * Vai do mês mais antigo com despesa até o mês corrente (sem futuro).
-     * Quando o usuário não tem despesa, retorna apenas o mês corrente.
+     * Lista de meses disponíveis num seletor mês/ano do dashboard.
+     * Vai do mês mais antigo com lançamento até o mês corrente (sem futuro).
+     * Quando o usuário não tem nada, retorna apenas o mês corrente.
      *
      * Cada entrada: ['year' => 2026, 'month' => 4, 'key' => '2026-04']
      */
-    private function buildCategoryMonthOptions(?string $firstDate): array
+    private function buildMonthOptions(?string $firstDate): array
     {
         $end   = new DateTime('first day of this month');
         $start = $firstDate ? new DateTime((new DateTime($firstDate))->format('Y-m-01')) : clone $end;
@@ -196,16 +219,16 @@ class DashboardController
     }
 
     /**
-     * Lê ?cat_y / ?cat_m do request, validando contra a lista de opções.
-     * Retorna [year, month]; default = mês corrente.
+     * Lê os parâmetros de ano/mês do request (via $yearKey/$monthKey),
+     * validando contra a lista de opções. Default = mês corrente.
      */
-    private function resolveCategoryFilter(array $options): array
+    private function resolveMonthFilter(array $options, string $yearKey, string $monthKey): array
     {
         $defaultYear  = (int)date('Y');
         $defaultMonth = (int)date('n');
 
-        $year  = isset($_GET['cat_y']) ? (int)$_GET['cat_y'] : $defaultYear;
-        $month = isset($_GET['cat_m']) ? (int)$_GET['cat_m'] : $defaultMonth;
+        $year  = isset($_GET[$yearKey])  ? (int)$_GET[$yearKey]  : $defaultYear;
+        $month = isset($_GET[$monthKey]) ? (int)$_GET[$monthKey] : $defaultMonth;
 
         $key = sprintf('%04d-%02d', $year, $month);
         foreach ($options as $opt) {
