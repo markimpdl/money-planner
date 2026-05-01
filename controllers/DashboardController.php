@@ -7,6 +7,8 @@ require_once ROOT_PATH . '/services/ProjectionService.php';
 require_once ROOT_PATH . '/services/AccumulatedBalanceService.php';
 require_once ROOT_PATH . '/models/Budget.php';
 require_once ROOT_PATH . '/models/Expense.php';
+require_once ROOT_PATH . '/models/Reserve.php';
+require_once ROOT_PATH . '/models/Asset.php';
 require_once ROOT_PATH . '/models/User.php';
 
 class DashboardController
@@ -15,6 +17,8 @@ class DashboardController
     private AccumulatedBalanceService  $accumulatedService;
     private Budget                     $budgetModel;
     private Expense                    $expenseModel;
+    private Reserve                    $reserveModel;
+    private Asset                      $assetModel;
 
     public function __construct()
     {
@@ -22,6 +26,8 @@ class DashboardController
         $this->accumulatedService = new AccumulatedBalanceService();
         $this->budgetModel        = new Budget();
         $this->expenseModel       = new Expense();
+        $this->reserveModel       = new Reserve();
+        $this->assetModel         = new Asset();
     }
 
     public function index(): void
@@ -83,6 +89,35 @@ class DashboardController
         arsort($incomeByPerson);
         arsort($expenseByPerson);
 
+        // Breakdowns para os gráficos contextuais (clicar nos KPIs)
+        $reservesByItem = [];
+        foreach ($this->reserveModel->active($userId) as $r) {
+            $reservesByItem[] = [
+                'label' => (string)$r['name'],
+                'aed'   => round($this->projService->toAed((float)$r['balance'], $r['currency']), 2),
+            ];
+        }
+        usort($reservesByItem, fn($a, $b) => $b['aed'] <=> $a['aed']);
+
+        $cryptosByCoin = [];
+        foreach ($this->projService->cryptoBreakdown($userId) as $symbol => $row) {
+            if ($row['aed'] <= 0) continue;
+            $cryptosByCoin[] = [
+                'label' => (string)$symbol,
+                'aed'   => round((float)$row['aed'], 2),
+            ];
+        }
+        usort($cryptosByCoin, fn($a, $b) => $b['aed'] <=> $a['aed']);
+
+        $assetsByItem = [];
+        foreach ($this->assetModel->active($userId) as $a) {
+            $assetsByItem[] = [
+                'label' => (string)$a['name'],
+                'aed'   => round($this->projService->toAed((float)$a['value'], $a['currency']), 2),
+            ];
+        }
+        usort($assetsByItem, fn($a, $b) => $b['aed'] <=> $a['aed']);
+
         // Display currency (session-based, default AED; values stay stored in AED)
         $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
 
@@ -112,6 +147,12 @@ class DashboardController
             foreach ($expenseByPerson as $person => $aed) {
                 $expenseByPerson[$person] = $cvt($aed);
             }
+            foreach ($reservesByItem as &$row) { $row['aed'] = $cvt($row['aed']); }
+            unset($row);
+            foreach ($cryptosByCoin as &$row)  { $row['aed'] = $cvt($row['aed']); }
+            unset($row);
+            foreach ($assetsByItem as &$row)   { $row['aed'] = $cvt($row['aed']); }
+            unset($row);
         }
 
         // Onboarding tour — auto-start on first visit; graceful if migration not run
