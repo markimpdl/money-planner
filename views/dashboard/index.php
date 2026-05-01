@@ -5,6 +5,13 @@ $fmtCur = fn(float $v): string =>
     number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">' . $displayCurrency . '</span>';
 ?>
 
+<style>
+  .dash-kpi { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+  .dash-kpi:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.1) !important; }
+  .dash-kpi.is-active { box-shadow: 0 0 0 2px var(--bs-primary), 0 .5rem 1rem rgba(0,0,0,.08) !important; }
+  .dash-kpi.is-active.bg-dark { box-shadow: 0 0 0 2px #ffffff, 0 .5rem 1rem rgba(0,0,0,.4) !important; }
+</style>
+
 <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
   <div>
     <h4 class="mb-0 fw-bold"><i class="bi bi-speedometer2 me-2 text-primary"></i><?= __t('dashboard.title') ?></h4>
@@ -40,7 +47,7 @@ $fmtCur = fn(float $v): string =>
 <div id="dash-month-section" class="row g-3 mb-3">
 
   <div class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm">
+    <div class="card dash-kpi h-100 border-0 shadow-sm" data-context="income" role="button" tabindex="0">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle bg-success bg-opacity-10 p-3">
           <i class="bi bi-arrow-up-circle-fill text-success fs-3"></i>
@@ -54,7 +61,7 @@ $fmtCur = fn(float $v): string =>
   </div>
 
   <div class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm">
+    <div class="card dash-kpi h-100 border-0 shadow-sm" data-context="expense" role="button" tabindex="0">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle bg-danger bg-opacity-10 p-3">
           <i class="bi bi-arrow-down-circle-fill text-danger fs-3"></i>
@@ -68,7 +75,7 @@ $fmtCur = fn(float $v): string =>
   </div>
 
   <div class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm <?= $month['saldo'] >= 0 ? 'border-start border-4 border-success' : 'border-start border-4 border-danger' ?>">
+    <div class="card dash-kpi h-100 border-0 shadow-sm <?= $month['saldo'] >= 0 ? 'border-start border-4 border-success' : 'border-start border-4 border-danger' ?>" data-context="balance" role="button" tabindex="0">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle p-3 <?= $month['saldo'] >= 0 ? 'bg-success bg-opacity-10' : 'bg-danger bg-opacity-10' ?>">
           <i class="bi bi-wallet2 fs-3 <?= $month['saldo'] >= 0 ? 'text-success' : 'text-danger' ?>"></i>
@@ -84,7 +91,7 @@ $fmtCur = fn(float $v): string =>
   </div>
 
   <div id="dash-accumulated-section" class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm <?= $accumulatedAed >= 0 ? 'border-start border-4 border-success' : 'border-start border-4 border-danger' ?>" title="<?= e(__t('dashboard.accumulated_hint')) ?>">
+    <div class="card dash-kpi h-100 border-0 shadow-sm <?= $accumulatedAed >= 0 ? 'border-start border-4 border-success' : 'border-start border-4 border-danger' ?>" data-context="accumulated" role="button" tabindex="0" title="<?= e(__t('dashboard.accumulated_hint')) ?>">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle p-3 <?= $accumulatedAed >= 0 ? 'bg-success bg-opacity-10' : 'bg-danger bg-opacity-10' ?>">
           <i class="bi bi-clipboard2-check-fill fs-3 <?= $accumulatedAed >= 0 ? 'text-success' : 'text-danger' ?>"></i>
@@ -107,7 +114,7 @@ $fmtCur = fn(float $v): string =>
 <div id="dash-patrimony-section" class="row g-3 mb-4">
 
   <div class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm">
+    <div class="card dash-kpi h-100 border-0 shadow-sm" data-context="reserves" role="button" tabindex="0">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle bg-primary bg-opacity-10 p-3">
           <i class="bi bi-piggy-bank-fill text-primary fs-3"></i>
@@ -121,7 +128,7 @@ $fmtCur = fn(float $v): string =>
   </div>
 
   <div class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm">
+    <div class="card dash-kpi h-100 border-0 shadow-sm" data-context="crypto" role="button" tabindex="0">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle bg-warning bg-opacity-10 p-3">
           <i class="bi bi-coin text-warning fs-3"></i>
@@ -138,7 +145,7 @@ $fmtCur = fn(float $v): string =>
   </div>
 
   <div class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm">
+    <div class="card dash-kpi h-100 border-0 shadow-sm" data-context="assets" role="button" tabindex="0">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle bg-info bg-opacity-10 p-3">
           <i class="bi bi-building text-info fs-3"></i>
@@ -153,7 +160,7 @@ $fmtCur = fn(float $v): string =>
   </div>
 
   <div class="col-sm-6 col-xl-3">
-    <div class="card h-100 border-0 shadow-sm bg-dark text-white">
+    <div class="card dash-kpi h-100 border-0 shadow-sm bg-dark text-white is-active" data-context="patrimony" role="button" tabindex="0">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="flex-shrink-0 rounded-circle bg-white bg-opacity-10 p-3">
           <i class="bi bi-bank2 text-white fs-3"></i>
@@ -170,7 +177,198 @@ $fmtCur = fn(float $v): string =>
 </div>
 
 <!-- ================================================================
-     LINHA 3 — Budget do Mês (só exibe se houver orçamentos)
+     LINHA 3 — Card dinâmico (esquerda) + Receitas/despesas por pessoa (direita)
+     ================================================================ -->
+<?php
+$incomePersonLabels = [];
+$incomePersonValues = [];
+foreach ($incomeByPerson as $person => $val) {
+    if ($val <= 0) continue;
+    $incomePersonLabels[] = $person !== '' ? $person : __t('dashboard.no_person');
+    $incomePersonValues[] = round((float)$val, 2);
+}
+
+$expensePersonLabels = [];
+$expensePersonValues = [];
+foreach ($expenseByPerson as $person => $val) {
+    if ($val <= 0) continue;
+    $expensePersonLabels[] = $person !== '' ? $person : __t('dashboard.no_person');
+    $expensePersonValues[] = round((float)$val, 2);
+}
+
+$hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
+
+// Composição do patrimônio (default do card dinâmico)
+$patrimonyLabels = [
+    __t('dashboard.reserves'),
+    __t('dashboard.crypto'),
+    __t('dashboard.assets'),
+    __t('dashboard.accumulated_title'),
+];
+$patrimonyDisplay = [
+    (float)$reservesAed,
+    (float)$cryptoAed,
+    (float)$assetsAed,
+    (float)$accumulatedAed,
+];
+$patrimonyColors = ['#0d6efd', '#ffc107', '#0dcaf0', '#198754'];
+
+// Despesas por categoria: reutilizamos $expensesByCategory; quando o usuário troca o
+// filtro do card "Despesas por categoria" lá embaixo, o gráfico contextual de despesas
+// passa a refletir o mesmo mês — comportamento intencional pra manter os dois sincronizados.
+
+// ── Contextos disponíveis no card dinâmico (chave = data-context dos KPIs) ──
+$expensesCategoryRows = [];
+foreach ($expensesByCategory as $catCode => $aed) {
+    $catLabel = $catCode === ''
+        ? __t('expense.cat.uncategorized')
+        : __t($categories[$catCode] ?? $catCode);
+    $expensesCategoryRows[] = ['label' => $catLabel, 'value' => round((float)$aed, 2)];
+}
+
+$patrimonyRows = [];
+foreach ($patrimonyLabels as $i => $label) {
+    $patrimonyRows[] = [
+        'label' => $label,
+        'value' => $patrimonyDisplay[$i],
+        'color' => $patrimonyColors[$i],
+    ];
+}
+
+$dashContexts = [
+    'income' => [
+        'title' => __t('dashboard.context.income'),
+        'icon'  => 'bi-arrow-up-circle text-success',
+        'type'  => 'doughnut',
+        'rows'  => array_map(
+            fn($lbl, $val) => ['label' => $lbl, 'value' => (float)$val],
+            $incomePersonLabels, $incomePersonValues
+        ),
+    ],
+    'expense' => [
+        'title' => __t('dashboard.context.expense'),
+        'icon'  => 'bi-arrow-down-circle text-danger',
+        'type'  => 'doughnut',
+        'rows'  => $expensesCategoryRows,
+    ],
+    'balance' => [
+        'title'   => __t('dashboard.context.balance'),
+        'icon'    => 'bi-wallet2 text-primary',
+        'type'    => 'bar',
+        'income'  => (float)$month['income'],
+        'expense' => (float)$month['expense'],
+    ],
+    'accumulated' => [
+        'title'   => __t('dashboard.context.accumulated'),
+        'icon'    => 'bi-clipboard2-check text-primary',
+        'type'    => 'bar',
+        'income'  => (float)$month['income'],
+        'expense' => (float)$month['expense'],
+    ],
+    'reserves' => [
+        'title' => __t('dashboard.context.reserves'),
+        'icon'  => 'bi-piggy-bank-fill text-primary',
+        'type'  => 'doughnut',
+        'rows'  => array_map(fn($r) => ['label' => $r['label'], 'value' => $r['aed']], $reservesByItem),
+    ],
+    'crypto' => [
+        'title' => __t('dashboard.context.crypto'),
+        'icon'  => 'bi-coin text-warning',
+        'type'  => 'doughnut',
+        'rows'  => array_map(fn($r) => ['label' => $r['label'], 'value' => $r['aed']], $cryptosByCoin),
+    ],
+    'assets' => [
+        'title' => __t('dashboard.context.assets'),
+        'icon'  => 'bi-building text-info',
+        'type'  => 'doughnut',
+        'rows'  => array_map(fn($r) => ['label' => $r['label'], 'value' => $r['aed']], $assetsByItem),
+    ],
+    'patrimony' => [
+        'title' => __t('dashboard.patrimony_chart_title'),
+        'icon'  => 'bi-pie-chart text-primary',
+        'type'  => 'doughnut',
+        'rows'  => $patrimonyRows,
+    ],
+];
+?>
+<div class="row g-3 mb-3">
+
+  <div class="col-lg-6 col-md-12">
+    <div id="dash-context-card" class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2">
+        <i id="contextIcon" class="bi bi-pie-chart text-primary"></i>
+        <span id="contextTitle"><?= __t('dashboard.patrimony_chart_title') ?></span>
+      </div>
+      <div class="card-body">
+        <div id="contextChartWrap" style="position:relative; height:180px;">
+          <canvas id="contextChart"></canvas>
+        </div>
+        <div id="contextEmpty" class="text-muted small text-center py-4 d-none">
+          <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+          <span><?= __t('dashboard.context.empty') ?></span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0 mt-3">
+            <tbody id="contextTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 col-md-12">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent fw-semibold">
+        <i class="bi bi-people me-2 text-primary"></i><?= __t('dashboard.persons_title') ?>
+      </div>
+      <div class="card-body">
+        <?php if (!$hasPersonData): ?>
+          <div class="text-muted small text-center py-4">
+            <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+            <?= __t('dashboard.persons_empty') ?>
+          </div>
+        <?php else: ?>
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="text-center fw-semibold text-success small text-uppercase mb-2">
+                <i class="bi bi-arrow-up-circle me-1"></i><?= __t('dashboard.income_by_person') ?>
+              </div>
+              <?php if (empty($incomePersonValues)): ?>
+                <div class="text-muted small text-center py-4">
+                  <i class="bi bi-inbox d-block mb-1 fs-4"></i>
+                  <?= __t('dashboard.persons_empty') ?>
+                </div>
+              <?php else: ?>
+                <div style="position:relative; height:180px;">
+                  <canvas id="incomePersonChart"></canvas>
+                </div>
+              <?php endif; ?>
+            </div>
+            <div class="col-6">
+              <div class="text-center fw-semibold text-danger small text-uppercase mb-2">
+                <i class="bi bi-arrow-down-circle me-1"></i><?= __t('dashboard.expense_by_person') ?>
+              </div>
+              <?php if (empty($expensePersonValues)): ?>
+                <div class="text-muted small text-center py-4">
+                  <i class="bi bi-inbox d-block mb-1 fs-4"></i>
+                  <?= __t('dashboard.persons_empty') ?>
+                </div>
+              <?php else: ?>
+                <div style="position:relative; height:180px;">
+                  <canvas id="expensePersonChart"></canvas>
+                </div>
+              <?php endif; ?>
+            </div>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================================================================
+     LINHA 4 — Budget do Mês (só exibe se houver orçamentos)
      ================================================================ -->
 <?php if (!empty($budgetSummary)): ?>
 <div class="row g-3 mb-3">
@@ -367,152 +565,6 @@ $fmtCur = fn(float $v): string =>
 </div>
 
 <!-- ================================================================
-     LINHA 5 — Pizzas compactas (por pessoa + composição do patrimônio)
-     ================================================================ -->
-<?php
-$incomePersonLabels = [];
-$incomePersonValues = [];
-foreach ($incomeByPerson as $person => $val) {
-    if ($val <= 0) continue;
-    $incomePersonLabels[] = $person !== '' ? $person : __t('dashboard.no_person');
-    $incomePersonValues[] = round((float)$val, 2);
-}
-
-$expensePersonLabels = [];
-$expensePersonValues = [];
-foreach ($expenseByPerson as $person => $val) {
-    if ($val <= 0) continue;
-    $expensePersonLabels[] = $person !== '' ? $person : __t('dashboard.no_person');
-    $expensePersonValues[] = round((float)$val, 2);
-}
-
-$hasPersonData = !empty($incomePersonValues) || !empty($expensePersonValues);
-
-$patrimonyChartData = [
-    'labels'  => [
-        __t('dashboard.reserves'),
-        __t('dashboard.crypto'),
-        __t('dashboard.assets'),
-        __t('dashboard.accumulated_title'),
-    ],
-    // Valores reais (podem ser negativos) — usados na tabela e no total
-    'display' => [
-        (float)$reservesAed,
-        (float)$cryptoAed,
-        (float)$assetsAed,
-        (float)$accumulatedAed,
-    ],
-    // Valores para o gráfico (pizza não aceita fatia negativa, clampa em 0)
-    'chart'   => [
-        max(0.0, (float)$reservesAed),
-        max(0.0, (float)$cryptoAed),
-        max(0.0, (float)$assetsAed),
-        max(0.0, (float)$accumulatedAed),
-    ],
-    'colors'  => ['#0d6efd', '#ffc107', '#0dcaf0', '#198754'],
-];
-$patrimonyTotal   = array_sum($patrimonyChartData['display']);
-$hasPatrimonyData = array_sum($patrimonyChartData['chart']) > 0 || abs($patrimonyTotal) > 0.01;
-?>
-<?php if ($hasPersonData || $hasPatrimonyData): ?>
-<div class="row g-3 mb-3">
-
-  <?php if ($hasPersonData): ?>
-  <div class="col-lg-<?= $hasPatrimonyData ? '6' : '12' ?> col-md-12">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-header bg-transparent fw-semibold">
-        <i class="bi bi-people me-2 text-primary"></i><?= __t('dashboard.persons_title') ?>
-      </div>
-      <div class="card-body">
-        <div class="row g-3">
-          <div class="col-6">
-            <div class="text-center fw-semibold text-success small text-uppercase mb-2">
-              <i class="bi bi-arrow-up-circle me-1"></i><?= __t('dashboard.income_by_person') ?>
-            </div>
-            <?php if (empty($incomePersonValues)): ?>
-              <div class="text-muted small text-center py-4">
-                <i class="bi bi-inbox d-block mb-1 fs-4"></i>
-                <?= __t('dashboard.persons_empty') ?>
-              </div>
-            <?php else: ?>
-              <div style="position:relative; height:180px;">
-                <canvas id="incomePersonChart"></canvas>
-              </div>
-            <?php endif; ?>
-          </div>
-          <div class="col-6">
-            <div class="text-center fw-semibold text-danger small text-uppercase mb-2">
-              <i class="bi bi-arrow-down-circle me-1"></i><?= __t('dashboard.expense_by_person') ?>
-            </div>
-            <?php if (empty($expensePersonValues)): ?>
-              <div class="text-muted small text-center py-4">
-                <i class="bi bi-inbox d-block mb-1 fs-4"></i>
-                <?= __t('dashboard.persons_empty') ?>
-              </div>
-            <?php else: ?>
-              <div style="position:relative; height:180px;">
-                <canvas id="expensePersonChart"></canvas>
-              </div>
-            <?php endif; ?>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <?php endif; ?>
-
-  <?php if ($hasPatrimonyData): ?>
-  <div class="col-lg-<?= $hasPersonData ? '6' : '12' ?> col-md-12">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-header bg-transparent fw-semibold">
-        <i class="bi bi-pie-chart me-2 text-primary"></i><?= __t('dashboard.patrimony_chart_title') ?>
-      </div>
-      <div class="card-body">
-        <div style="position:relative; height:180px;">
-          <canvas id="patrimonyChart"></canvas>
-        </div>
-        <table class="table table-sm align-middle mb-0 mt-3">
-          <tbody>
-            <?php foreach ($patrimonyChartData['labels'] as $i => $label):
-              $val = $patrimonyChartData['display'][$i];
-              // Percentual sobre a soma das fatias positivas (denominador do chart)
-              $positiveTotal = array_sum($patrimonyChartData['chart']);
-              $pct = $positiveTotal > 0 && $val > 0 ? round(($val / $positiveTotal) * 100, 1) : 0;
-              $valClass = $val < 0 ? 'text-danger' : '';
-            ?>
-              <tr>
-                <td class="ps-2 py-1">
-                  <span class="d-inline-block rounded-circle me-2"
-                        style="width:10px;height:10px;background:<?= $patrimonyChartData['colors'][$i] ?>"></span>
-                  <span class="fw-semibold small"><?= e($label) ?></span>
-                </td>
-                <td class="text-end pe-2 py-1">
-                  <span class="fw-bold small <?= $valClass ?>"><?= number_format($val, 2, ',', '.') ?></span>
-                  <span class="text-muted" style="font-size:.7rem"><?= $displayCurrency ?></span>
-                  <?php if ($val > 0): ?>
-                    <span class="text-muted ms-2" style="font-size:.7rem">(<?= number_format($pct, 1, ',', '.') ?>%)</span>
-                  <?php endif; ?>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-            <tr class="table-light">
-              <td class="ps-2 py-1 fw-semibold text-uppercase text-muted" style="font-size:.7rem"><?= __t('dashboard.total') ?></td>
-              <td class="text-end pe-2 py-1 fw-bold small <?= $patrimonyTotal < 0 ? 'text-danger' : '' ?>">
-                <?= number_format($patrimonyTotal, 2, ',', '.') ?>
-                <span class="text-muted fw-normal" style="font-size:.7rem"><?= $displayCurrency ?></span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <?php endif; ?>
-
-</div>
-<?php endif; ?>
-
-<!-- ================================================================
      Atalhos rápidos
      ================================================================ -->
 <div class="row g-3">
@@ -589,39 +641,155 @@ $hasPatrimonyData = array_sum($patrimonyChartData['chart']) > 0 || abs($patrimon
 })();
 </script>
 
-<?php if ($hasPatrimonyData): ?>
 <script>
 (function () {
-    const ctx = document.getElementById('patrimonyChart');
-    if (!ctx) return;
-    new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: <?= json_encode($patrimonyChartData['labels'], JSON_UNESCAPED_UNICODE) ?>,
-            datasets: [{
-                data: <?= json_encode($patrimonyChartData['chart']) ?>,
-                backgroundColor: <?= json_encode($patrimonyChartData['colors']) ?>,
-                borderWidth: 1,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
-                tooltip: {
-                    callbacks: {
-                        label: ctx => ctx.label + ': ' +
-                            new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2}).format(ctx.parsed) +
-                            ' <?= $displayCurrency ?>',
+    const contexts = <?= json_encode($dashContexts, JSON_UNESCAPED_UNICODE) ?>;
+    const displayCurrency = '<?= addslashes($displayCurrency) ?>';
+    const monthLabel = '<?= addslashes(date('M/Y')) ?>';
+    const labelIncome  = '<?= addslashes(__t('projection.chart_income')) ?>';
+    const labelExpense = '<?= addslashes(__t('projection.chart_expense')) ?>';
+    const labelTotal   = '<?= addslashes(__t('dashboard.total')) ?>';
+    const palette = [
+        '#0d6efd','#ffc107','#0dcaf0','#198754','#dc3545',
+        '#6f42c1','#fd7e14','#20c997','#d63384','#6c757d'
+    ];
+    const fmtNum = v => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2}).format(v);
+    const fmtCur = v => fmtNum(v) + ' ' + displayCurrency;
+
+    const titleEl = document.getElementById('contextTitle');
+    const iconEl  = document.getElementById('contextIcon');
+    const wrapEl  = document.getElementById('contextChartWrap');
+    const emptyEl = document.getElementById('contextEmpty');
+    const tbodyEl = document.getElementById('contextTableBody');
+    let chartInstance = null;
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function destroyChart() {
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    }
+
+    function renderTable(rows, colors) {
+        if (!rows || !rows.length) { tbodyEl.innerHTML = ''; return; }
+        const positiveTotal = rows.reduce((s, r) => s + Math.max(0, Number(r.value) || 0), 0);
+        const total = rows.reduce((s, r) => s + (Number(r.value) || 0), 0);
+        let html = '';
+        rows.forEach((r, i) => {
+            const v = Number(r.value) || 0;
+            const pct = positiveTotal > 0 && v > 0 ? ((v / positiveTotal) * 100).toFixed(1).replace('.', ',') : null;
+            const cls = v < 0 ? 'text-danger' : '';
+            const dot = colors[i] || palette[i % palette.length];
+            html += '<tr><td class="ps-2 py-1">'
+                  +   '<span class="d-inline-block rounded-circle me-2" style="width:10px;height:10px;background:' + dot + '"></span>'
+                  +   '<span class="fw-semibold small">' + escapeHtml(r.label) + '</span>'
+                  + '</td>'
+                  + '<td class="text-end pe-2 py-1">'
+                  +   '<span class="fw-bold small ' + cls + '">' + fmtNum(v) + '</span>'
+                  +   ' <span class="text-muted" style="font-size:.7rem">' + displayCurrency + '</span>'
+                  +   (pct ? ' <span class="text-muted ms-2" style="font-size:.7rem">(' + pct + '%)</span>' : '')
+                  + '</td></tr>';
+        });
+        html += '<tr class="table-light">'
+              +   '<td class="ps-2 py-1 fw-semibold text-uppercase text-muted" style="font-size:.7rem">' + labelTotal + '</td>'
+              +   '<td class="text-end pe-2 py-1 fw-bold small ' + (total < 0 ? 'text-danger' : '') + '">'
+              +     fmtNum(total) + ' <span class="text-muted fw-normal" style="font-size:.7rem">' + displayCurrency + '</span>'
+              +   '</td>'
+              + '</tr>';
+        tbodyEl.innerHTML = html;
+    }
+
+    function buildBar(income, expense) {
+        return new Chart(document.getElementById('contextChart'), {
+            type: 'bar',
+            data: {
+                labels: [monthLabel],
+                datasets: [
+                    { label: labelIncome,  data: [income],  backgroundColor: 'rgba(25,135,84,.7)',  borderColor: 'rgba(25,135,84,1)',  borderWidth: 1, borderRadius: 6 },
+                    { label: labelExpense, data: [expense], backgroundColor: 'rgba(220,53,69,.7)', borderColor: 'rgba(220,53,69,1)', borderWidth: 1, borderRadius: 6 },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                    tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmtCur(c.parsed.y) } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) + ' ' + displayCurrency }
                     }
                 }
             }
+        });
+    }
+
+    function buildDoughnut(rows, colors) {
+        const labels = rows.map(r => r.label);
+        const values = rows.map(r => Math.max(0, Number(r.value) || 0));
+        return new Chart(document.getElementById('contextChart'), {
+            type: 'doughnut',
+            data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 1 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                    tooltip: { callbacks: { label: c => c.label + ': ' + fmtCur(c.parsed) } }
+                }
+            }
+        });
+    }
+
+    function render(key) {
+        const ctx = contexts[key];
+        if (!ctx) return;
+        titleEl.textContent = ctx.title;
+        iconEl.className = 'bi ' + ctx.icon;
+        destroyChart();
+
+        if (ctx.type === 'bar') {
+            wrapEl.classList.remove('d-none');
+            emptyEl.classList.add('d-none');
+            chartInstance = buildBar(Number(ctx.income) || 0, Number(ctx.expense) || 0);
+            tbodyEl.innerHTML = '';
+            return;
         }
+
+        const rows = ctx.rows || [];
+        const positiveSum = rows.reduce((s, r) => s + Math.max(0, Number(r.value) || 0), 0);
+        if (!rows.length || positiveSum <= 0) {
+            wrapEl.classList.add('d-none');
+            emptyEl.classList.remove('d-none');
+            tbodyEl.innerHTML = '';
+            return;
+        }
+        wrapEl.classList.remove('d-none');
+        emptyEl.classList.add('d-none');
+        const explicit = rows.every(r => r.color);
+        const colors = explicit ? rows.map(r => r.color) : rows.map((_, i) => palette[i % palette.length]);
+        chartInstance = buildDoughnut(rows, colors);
+        renderTable(rows, colors);
+    }
+
+    document.querySelectorAll('.dash-kpi').forEach(el => {
+        const trigger = () => {
+            document.querySelectorAll('.dash-kpi.is-active').forEach(a => a.classList.remove('is-active'));
+            el.classList.add('is-active');
+            render(el.dataset.context);
+        };
+        el.addEventListener('click', trigger);
+        el.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); }
+        });
     });
+
+    render('patrimony');
 })();
 </script>
-<?php endif; ?>
 
 <?php if ($hasPersonData): ?>
 <script>
