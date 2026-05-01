@@ -122,62 +122,6 @@ class ProjectionService
     }
 
     /**
-     * Totais acumulados (lifetime) em AED: soma de receitas e despesas do
-     * primeiro lançamento até o fim do mês corrente. Usado pelo gráfico
-     * contextual de "Saldo acumulado" no dashboard.
-     *
-     * Exemplo: ['income' => 120000.00, 'expense' => 95000.00, 'saldo' => 25000.00]
-     */
-    public function accumulatedTotals(int $userId): array
-    {
-        $incomes  = $this->incomeModel->forProjection($userId);
-        $expenses = $this->expenseModel->forProjection($userId);
-
-        $firstIncome  = $this->incomeModel->firstStartDate($userId);
-        $firstExpense = $this->expenseModel->firstStartDate($userId);
-        $firstDates   = array_filter([$firstIncome, $firstExpense]);
-        if (empty($firstDates)) {
-            return ['income' => 0.0, 'expense' => 0.0, 'saldo' => 0.0];
-        }
-        $firstDate = min($firstDates);
-
-        $cursor = new DateTime((new DateTime($firstDate))->format('Y-m-01'));
-        $end    = new DateTime('first day of this month');
-
-        $totalIncome  = 0.0;
-        $totalExpense = 0.0;
-
-        while ($cursor <= $end) {
-            $monthStart = $cursor->format('Y-m-01');
-            $monthEnd   = $cursor->format('Y-m-t');
-
-            foreach ($incomes as $inc) {
-                $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
-                if ($occ > 0) {
-                    $totalIncome += $occ * $this->rateService->toAed(
-                        (float)$inc['amount'], $inc['currency'], $this->rate
-                    );
-                }
-            }
-            foreach ($expenses as $exp) {
-                $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
-                if ($occ > 0) {
-                    $totalExpense += $occ * $this->rateService->toAed(
-                        (float)$exp['amount'], $exp['currency'], $this->rate
-                    );
-                }
-            }
-            $cursor->modify('+1 month');
-        }
-
-        return [
-            'income'  => round($totalIncome, 2),
-            'expense' => round($totalExpense, 2),
-            'saldo'   => round($totalIncome - $totalExpense, 2),
-        ];
-    }
-
-    /**
      * Retorna o total de despesas reais por categoria em um mês/ano, em AED.
      * Inclui fixas, variáveis, únicas e recorrentes (mesma regra de ocorrência das projeções).
      * Sem argumentos = mês corrente. Categoria vazia/nula é agrupada como '' (uncategorized).
