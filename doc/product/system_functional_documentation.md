@@ -701,6 +701,87 @@ After this functionality is implemented, the platform should support:
 
 ---
 
+# 📋 Module: Audit Log (AUDIT)
+
+GitHub epic: #94
+
+## Objective
+
+Provide users with full transparency over their CUD (create / update / delete) actions across the platform. Each operation is recorded with module, action type, before snapshot, after snapshot, and timestamp. Records are visible in **Tools → Auditoria** with filters and a 30-day retention enforced via cron.
+
+This module is also the **source of truth for the UNDO module** — a user clicks "Desfazer" and the platform restores state from `audit_log.data_before`.
+
+## Decisions
+
+- **Feature gate:** free for all users (transparency / security baseline).
+- **Scope v1:** Income, Expense, Reserve, Asset, Crypto/BtcHolding, Budget, Person, Profile.
+- **Retention:** 30 days, hard delete via daily cron.
+- **Auto-generated entries** (recurrences, reserve movements) are NOT audited (noise).
+
+## Schema
+
+```sql
+CREATE TABLE audit_log (
+    id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id       INT UNSIGNED NOT NULL,
+    module        VARCHAR(50) NOT NULL,
+    action        ENUM('create','update','delete') NOT NULL,
+    entity_id     INT UNSIGNED NULL,
+    entity_label  VARCHAR(255) NULL,
+    data_before   JSON NULL,
+    data_after    JSON NULL,
+    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_audit_user_created (user_id, created_at),
+    INDEX idx_audit_user_module_created (user_id, module, created_at)
+);
+```
+
+## UI
+
+- Page `/audit.php` with DataTables.
+- Filters: range (1 / 7 / 30 days), action (create/update/delete/all), module (all CRUD modules).
+- Row expand → diff view (only changed fields for `update`; full snapshot for `create`/`delete`).
+- Sidebar: new entry "Auditoria" under **Tools** group.
+
+## Cron purge
+
+Daily script `scripts/cron/purge-audit-log.php` runs `DELETE FROM audit_log WHERE created_at < NOW() - INTERVAL 30 DAY`. Scheduled in cPanel cron at 03:00.
+
+---
+
+# ↩️ Module: Undo (UNDO)
+
+GitHub epic: #103
+
+## Objective
+
+After every CUD operation on Income or Expense, show a Bootstrap toast at the bottom-right corner with a 10-second countdown and an "Desfazer" button. Clicking the button reverts the operation.
+
+This module is **dependent on AUDIT** — it uses `audit_log.data_before` / `data_after` to revert.
+
+## Decisions
+
+- **Architecture:** commit immediately, revert via audit log (not deferred-commit queue).
+- **Window:** 10 seconds from `audit_log.created_at`. Expired tokens return "Tempo esgotado".
+- **Scope v1:** Income and Expense only. Endpoint accepts any module — extending later is just adding handlers.
+
+## Reversal table
+
+| Original action | Reversal |
+|---|---|
+| `create` | `DELETE` by `entity_id` (if still exists) |
+| `update` | `UPDATE` applying `data_before` |
+| `delete` | `INSERT` from `data_before` (preserving `id` when possible) |
+
+## UX
+
+- Toast with `aria-live=polite`.
+- Text: "Se arrependeu? Você pode desfazer (Xs)" — `X` decreases each second.
+- Auto-dismiss at 10s; manual dismiss available.
+- Hidden form POST to `/undo.php` carrying CSRF token + `audit_id`.
+
+---
+
 # 📌 Expected Results
 
 After implementation, the system will support:
@@ -711,5 +792,7 @@ After implementation, the system will support:
 - Accurate accumulated balance
 - Secure administrative control
 - Scalable SaaS architecture
+- Full audit trail per user (30-day retention)
+- 10-second undo window for income/expense CUD operations
 
 ---
