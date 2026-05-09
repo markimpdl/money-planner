@@ -84,9 +84,13 @@ function redirect(string $path): never
 // Flash messages
 // -------------------------------------------------------------
 
-function flash(string $type, string $message): void
+function flash(string $type, string $message, ?int $auditId = null): void
 {
-    $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+    $_SESSION['flash'] = [
+        'type'     => $type,
+        'message'  => $message,
+        'audit_id' => $auditId,
+    ];
 }
 
 function get_flash(): ?array

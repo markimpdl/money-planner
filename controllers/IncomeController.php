@@ -5,16 +5,19 @@
 
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Person.php';
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class IncomeController
 {
-    private Income $model;
-    private Person $personModel;
+    private Income        $model;
+    private Person        $personModel;
+    private AuditService  $audit;
 
     public function __construct()
     {
         $this->model       = new Income();
         $this->personModel = new Person();
+        $this->audit       = new AuditService();
     }
 
     public function index(): void
@@ -75,11 +78,32 @@ class IncomeController
 
             if (empty($errors)) {
                 if ($id !== null) {
+                    $before = $income;
                     $this->model->update($id, $userId, $data);
-                    flash('success', __t('flash.income.updated'));
+                    $after  = $this->model->find($id, $userId);
+                    $auditId = $this->audit->record(
+                        $userId,
+                        'income',
+                        AuditService::ACTION_UPDATE,
+                        $id,
+                        $this->entityLabel($after ?? $data),
+                        $before,
+                        $after,
+                    );
+                    flash('success', __t('flash.income.updated'), $auditId ?: null);
                 } else {
-                    $this->model->create($userId, $data);
-                    flash('success', __t('flash.income.created'));
+                    $newId = $this->model->create($userId, $data);
+                    $after = $this->model->find($newId, $userId);
+                    $auditId = $this->audit->record(
+                        $userId,
+                        'income',
+                        AuditService::ACTION_CREATE,
+                        $newId,
+                        $this->entityLabel($after ?? $data),
+                        null,
+                        $after,
+                    );
+                    flash('success', __t('flash.income.created'), $auditId ?: null);
                     ga_queue_event('add_income_completed');
                 }
                 redirect('/incomes.php');
@@ -105,7 +129,18 @@ class IncomeController
             $income = $this->model->find($id, $userId);
             if ($income) {
                 $this->model->delete($id, $userId);
-                flash('success', __t('flash.income.deleted'));
+                $auditId = empty($income['auto_generated'])
+                    ? $this->audit->record(
+                        $userId,
+                        'income',
+                        AuditService::ACTION_DELETE,
+                        $id,
+                        $this->entityLabel($income),
+                        $income,
+                        null,
+                    )
+                    : 0;
+                flash('success', __t('flash.income.deleted'), $auditId ?: null);
             } else {
                 flash('danger', __t('flash.income.cannot_delete'));
             }
@@ -166,5 +201,18 @@ class IncomeController
         }
 
         return $errors;
+    }
+
+    /**
+     * Builds the human-readable label stored in audit_log.entity_label.
+     * Survives the original row being deleted, so listings stay readable
+     * even after the entity is gone.
+     */
+    private function entityLabel(array $row): string
+    {
+        $description = (string)($row['description'] ?? '');
+        $amount      = number_format((float)($row['amount'] ?? 0), 2, ',', '.');
+        $currency    = (string)($row['currency'] ?? '');
+        return mb_substr(trim("{$description} — {$amount} {$currency}"), 0, 255);
     }
 }
