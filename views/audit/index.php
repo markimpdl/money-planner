@@ -80,6 +80,7 @@ $actionBadge = [
           <th><?= __t('audit.col_module') ?></th>
           <th><?= __t('audit.col_action') ?></th>
           <th><?= __t('audit.col_label') ?></th>
+          <th class="text-end"><?= __t('audit.col_details') ?></th>
         </tr>
       </thead>
       <tbody>
@@ -102,11 +103,61 @@ $actionBadge = [
             <td class="fw-semibold">
               <?= e((string)($row['entity_label'] ?? '')) ?>
             </td>
+            <td class="text-end">
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      data-bs-toggle="modal"
+                      data-bs-target="#auditDetailModal"
+                      data-audit-id="<?= (int)$row['id'] ?>"
+                      data-audit-label="<?= e((string)($row['entity_label'] ?? '')) ?>"
+                      data-audit-action="<?= e((string)$row['action']) ?>"
+                      title="<?= e(__t('audit.col_details')) ?>">
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
           </tr>
         <?php endforeach; ?>
       </tbody>
     </table>
   </div>
+
+  <!-- Modal compartilhada — conteúdo vem do detailHtmlMap via JS -->
+  <div class="modal fade" id="auditDetailModal" tabindex="-1" aria-labelledby="auditDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="auditDetailModalLabel"><?= __t('audit.diff.title') ?></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="auditDetailMeta" class="text-muted small mb-3"></div>
+          <div id="auditDetailBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+      const detailMap = <?= json_encode($detailHtmlMap, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+      const modalEl   = document.getElementById('auditDetailModal');
+      if (!modalEl) return;
+
+      modalEl.addEventListener('show.bs.modal', function (ev) {
+          const trigger = ev.relatedTarget;
+          if (!trigger) return;
+          const id     = trigger.dataset.auditId;
+          const label  = trigger.dataset.auditLabel || '';
+          const action = trigger.dataset.auditAction || '';
+
+          const meta = document.getElementById('auditDetailMeta');
+          const body = document.getElementById('auditDetailBody');
+
+          meta.textContent = label + ' · ' + action;
+          body.innerHTML   = detailMap[id] || '';
+      });
+  })();
+  </script>
 <?php endif; ?>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>
