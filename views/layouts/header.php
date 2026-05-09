@@ -219,6 +219,7 @@ if (!empty($_SESSION['ga_queued_event'])) {
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <?php endif; ?>
+  <?php require ROOT_PATH . '/views/partials/undo_toast.php'; ?>
 
 <?php else: ?>
 <!-- ============================================================
