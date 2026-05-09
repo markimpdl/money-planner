@@ -51,7 +51,9 @@ const EXCLUDE_PATHS = [
     "node_modules",
     "package.json",
     "package-lock.json",
-    "scripts",
+    // Only the local-only deploy tooling is excluded; scripts/cron/* IS shipped
+    // because it contains production cron jobs (e.g. purge-audit-log.php).
+    "scripts/deploy",
     "CLAUDE.md",
     "README.md",
     // Arquivos órfãos de ferramentas externas que aparecem na raiz
@@ -118,11 +120,16 @@ function saveState(state) {
 }
 
 function isExcluded(relPath) {
-    const parts = relPath.split(/[\\/]/);
-    for (const ex of EXCLUDE_PATHS) {
-        if (parts[0] === ex) return true;
-    }
     const posixPath = relPath.split(/\\/).join("/");
+    for (const ex of EXCLUDE_PATHS) {
+        // Single-segment entries match the first path component;
+        // multi-segment entries (e.g. "scripts/deploy") match a path prefix.
+        if (ex.includes("/")) {
+            if (posixPath === ex || posixPath.startsWith(ex + "/")) return true;
+        } else {
+            if (posixPath.split("/")[0] === ex) return true;
+        }
+    }
     for (const re of EXCLUDE_PATTERNS) {
         if (re.test(posixPath)) return true;
     }
