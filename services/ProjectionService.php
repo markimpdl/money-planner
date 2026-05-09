@@ -187,6 +187,105 @@ class ProjectionService
     }
 
     /**
+     * Receitas e despesas do mês agrupadas pela moeda **original** do lançamento
+     * (sem conversão). Útil para mostrar o breakdown por moeda nos cards do
+     * dashboard, ao lado do total já convertido para a display currency.
+     *
+     * Retorna ['income' => ['AED' => 5000.0, 'BRL' => 1200.0], 'expense' => [...]].
+     * Moedas sem lançamentos não aparecem.
+     */
+    public function monthTotalsByCurrency(int $userId, ?int $year = null, ?int $month = null): array
+    {
+        $year  ??= (int)date('Y');
+        $month ??= (int)date('n');
+
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
+
+        $incomes  = $this->incomeModel->forProjection($userId);
+        $expenses = $this->expenseModel->forProjection($userId);
+
+        $incomeByCurrency  = [];
+        $expenseByCurrency = [];
+
+        foreach ($incomes as $inc) {
+            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $cur = (string)$inc['currency'];
+                $incomeByCurrency[$cur] = ($incomeByCurrency[$cur] ?? 0.0)
+                    + $occ * (float)$inc['amount'];
+            }
+        }
+
+        foreach ($expenses as $exp) {
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $cur = (string)$exp['currency'];
+                $expenseByCurrency[$cur] = ($expenseByCurrency[$cur] ?? 0.0)
+                    + $occ * (float)$exp['amount'];
+            }
+        }
+
+        return [
+            'income'  => array_map(fn($v) => round($v, 2), $incomeByCurrency),
+            'expense' => array_map(fn($v) => round($v, 2), $expenseByCurrency),
+        ];
+    }
+
+    /**
+     * Saldo acumulado (income − expense) até o fim do mês corrente, agrupado
+     * pela moeda **original** do lançamento. Mesma regra de ocorrência das
+     * projeções, iterando do mês mais antigo até o mês corrente.
+     *
+     * Retorna ['AED' => 12345.67, 'BRL' => -200.00, ...]. Moedas com saldo
+     * exatamente zero permanecem na lista (a view filtra se quiser).
+     */
+    public function accumulatedByCurrency(int $userId): array
+    {
+        $incomes  = $this->incomeModel->forProjection($userId);
+        $expenses = $this->expenseModel->forProjection($userId);
+
+        $earliest = null;
+        foreach (array_merge($incomes, $expenses) as $entry) {
+            if ($earliest === null || $entry['start_date'] < $earliest) {
+                $earliest = $entry['start_date'];
+            }
+        }
+        if ($earliest === null) {
+            return [];
+        }
+
+        $totals  = [];
+        $cursor  = new DateTime(substr($earliest, 0, 7) . '-01');
+        $endRef  = new DateTime('first day of this month');
+
+        while ($cursor <= $endRef) {
+            $mStart = $cursor->format('Y-m-01');
+            $mEnd   = $cursor->format('Y-m-t');
+
+            foreach ($incomes as $inc) {
+                $occ = $this->occurrencesInMonth($inc, $mStart, $mEnd);
+                if ($occ > 0) {
+                    $cur = (string)$inc['currency'];
+                    $totals[$cur] = ($totals[$cur] ?? 0.0) + $occ * (float)$inc['amount'];
+                }
+            }
+            foreach ($expenses as $exp) {
+                $occ = $this->occurrencesInMonth($exp, $mStart, $mEnd);
+                if ($occ > 0) {
+                    $cur = (string)$exp['currency'];
+                    $totals[$cur] = ($totals[$cur] ?? 0.0) - $occ * (float)$exp['amount'];
+                }
+            }
+
+            $cursor->modify('+1 month');
+        }
+
+        return array_map(fn($v) => round($v, 2), $totals);
+    }
+
+    /**
      * Despesas reais agrupadas por pessoa em um mês/ano, em AED.
      * Mesma regra de ocorrência das projeções. Sem pessoa = chave ''.
      */

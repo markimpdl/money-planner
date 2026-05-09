@@ -44,6 +44,21 @@ class DashboardController
         // Saldo acumulado até hoje (fiat only, em AED)
         $accumulatedAed = $this->accumulatedService->calculateAed($userId);
 
+        // Breakdown por moeda original (mês corrente + acumulado lifetime + reservas).
+        // Exibido em letras menores abaixo do total convertido nos cards do dashboard.
+        $monthByCurrency       = $this->projService->monthTotalsByCurrency($userId);
+        $accumulatedByCurrency = $this->projService->accumulatedByCurrency($userId);
+        $reservesByCurrency    = [];
+        foreach ($this->reserveModel->totalByCurrency($userId) as $row) {
+            $reservesByCurrency[(string)$row['currency']] = round((float)$row['total'], 2);
+        }
+
+        // Balance por moeda = income − expense por moeda (operação no espaço original).
+        $balanceByCurrency = $monthByCurrency['income'];
+        foreach ($monthByCurrency['expense'] as $cur => $val) {
+            $balanceByCurrency[$cur] = round(($balanceByCurrency[$cur] ?? 0.0) - $val, 2);
+        }
+
         // Componentes do patrimônio total
         $reservesAed = $this->projService->reservesAed($userId);
         $cryptoAed   = $this->projService->cryptosAed($userId);

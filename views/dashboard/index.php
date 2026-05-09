@@ -2,7 +2,37 @@
 
 <?php
 $fmtCur = fn(float $v): string =>
-    number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">' . $displayCurrency . '</span>';
+    number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">' . e($displayCurrency) . '</span>';
+
+/**
+ * Renderiza o breakdown por moeda original em letras menores.
+ * Retorna string vazia quando não há dados úteis (lista vazia, tudo zero,
+ * ou moeda única igual à display — caso em que o total acima já basta).
+ */
+$fmtBreakdown = function (array $byCurrency) use ($displayCurrency): string {
+    $byCurrency = array_filter($byCurrency, fn($v) => abs((float)$v) > 0.0049);
+    if (empty($byCurrency)) {
+        return '';
+    }
+    if (count($byCurrency) === 1 && array_key_first($byCurrency) === $displayCurrency) {
+        return '';
+    }
+    $out   = '';
+    $first = true;
+    foreach ($byCurrency as $cur => $val) {
+        $val = (float)$val;
+        $curEscaped = e((string)$cur);
+        if ($first) {
+            $out .= number_format($val, 2, ',', '.') . ' ' . $curEscaped;
+            $first = false;
+        } elseif ($val >= 0) {
+            $out .= ' + ' . number_format($val, 2, ',', '.') . ' ' . $curEscaped;
+        } else {
+            $out .= ' − ' . number_format(-$val, 2, ',', '.') . ' ' . $curEscaped;
+        }
+    }
+    return '<div class="text-muted" style="font-size:.7rem">' . $out . '</div>';
+};
 ?>
 
 <style>
@@ -55,6 +85,7 @@ $fmtCur = fn(float $v): string =>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_income') ?></div>
           <div class="fw-bold fs-5"><?= $fmtCur($month['income']) ?></div>
+          <?= $fmtBreakdown($monthByCurrency['income']) ?>
         </div>
       </div>
     </div>
@@ -69,6 +100,7 @@ $fmtCur = fn(float $v): string =>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.month_expense') ?></div>
           <div class="fw-bold fs-5"><?= $fmtCur($month['expense']) ?></div>
+          <?= $fmtBreakdown($monthByCurrency['expense']) ?>
         </div>
       </div>
     </div>
@@ -85,6 +117,7 @@ $fmtCur = fn(float $v): string =>
           <div class="fw-bold fs-5 <?= $month['saldo'] >= 0 ? 'text-success' : 'text-danger' ?>">
             <?= $month['saldo'] >= 0 ? '+' : '' ?><?= $fmtCur($month['saldo']) ?>
           </div>
+          <?= $fmtBreakdown($balanceByCurrency) ?>
         </div>
       </div>
     </div>
@@ -101,6 +134,7 @@ $fmtCur = fn(float $v): string =>
           <div class="fw-bold fs-5 <?= $accumulatedAed >= 0 ? 'text-success' : 'text-danger' ?>">
             <?= $accumulatedAed >= 0 ? '+' : '' ?><?= $fmtCur($accumulatedAed) ?>
           </div>
+          <?= $fmtBreakdown($accumulatedByCurrency) ?>
         </div>
       </div>
     </div>
@@ -122,6 +156,7 @@ $fmtCur = fn(float $v): string =>
         <div>
           <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.reserves') ?></div>
           <div class="fw-bold fs-5"><?= $fmtCur($reservesAed) ?></div>
+          <?= $fmtBreakdown($reservesByCurrency) ?>
         </div>
       </div>
     </div>
@@ -167,7 +202,7 @@ $fmtCur = fn(float $v): string =>
         </div>
         <div>
           <div class="text-white-50 small text-uppercase fw-semibold mb-1"><?= __t('dashboard.total') ?></div>
-          <div class="fw-bold fs-5"><?= number_format($patrimonio, 2, ',', '.') ?> <?= $displayCurrency ?></div>
+          <div class="fw-bold fs-5"><?= number_format($patrimonio, 2, ',', '.') ?> <?= e($displayCurrency) ?></div>
           <div class="text-white-50 small"><?= __t('dashboard.total_hint') ?></div>
         </div>
       </div>
