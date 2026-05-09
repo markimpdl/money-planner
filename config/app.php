@@ -4,7 +4,7 @@
 // =============================================================
 
 define('APP_NAME',    'Money Planner');
-define('APP_VERSION', '2.0.0');
+define('APP_VERSION', '2.1.0');
 
 // URL base — sem barra no final. Configurável via .env (APP_URL).
 define('APP_URL', rtrim(
