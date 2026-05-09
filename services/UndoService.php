@@ -12,7 +12,14 @@
 //   create  → DELETE the entity by id (still belongs to user)
 //   update  → UPDATE the entity, applying data_before
 //   delete  → INSERT the entity from data_before (preserving id)
+//
+// On success, the audit row gets marked with undone_at = NOW() so
+// the audit listing can hide / strikethrough it. The mark itself is
+// outside the SQL transaction (best-effort) — failing to mark does
+// not undo the revert.
 // =============================================================
+
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class UndoService
 {
@@ -44,6 +51,13 @@ class UndoService
         'income'  => 'incomes',
         'expense' => 'expenses',
     ];
+
+    private AuditService $audit;
+
+    public function __construct()
+    {
+        $this->audit = new AuditService();
+    }
 
     /**
      * Reverts the action recorded in $audit. The audit row is assumed to
@@ -92,6 +106,12 @@ class UndoService
             }
 
             $pdo->commit();
+
+            // Best-effort: mark the audit row as undone so the listing
+            // hides it by default. A failure here doesn't roll back the
+            // revert — the user's data is already restored.
+            $this->audit->markUndone((int)$audit['id'], $userId);
+
             return self::RESULT_OK;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {

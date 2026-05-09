@@ -108,8 +108,19 @@ class AuditService
         ?string $module = null,
         ?string $action = null,
         ?int $sinceDays = null,
+        bool $includeUndone = false,
     ): array {
-        return $this->model->listByUser($userId, $module, $action, $sinceDays);
+        return $this->model->listByUser($userId, $module, $action, $sinceDays, $includeUndone);
+    }
+
+    /**
+     * Marks an audit row as undone. Idempotent — already-undone rows
+     * return false. Called by UndoService::revert() after a successful
+     * inverse SQL operation.
+     */
+    public function markUndone(int $auditId, int $userId): bool
+    {
+        return $this->model->markUndone($auditId, $userId);
     }
 
     // ----------------------------------------------------------
