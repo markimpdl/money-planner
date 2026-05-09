@@ -2,7 +2,7 @@
 
 <?php
 $fmtCur = fn(float $v): string =>
-    number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">' . $displayCurrency . '</span>';
+    number_format($v, 2, ',', '.') . ' <span class="text-muted fs-6">' . e($displayCurrency) . '</span>';
 
 /**
  * Renderiza o breakdown por moeda original em letras menores.
@@ -21,13 +21,14 @@ $fmtBreakdown = function (array $byCurrency) use ($displayCurrency): string {
     $first = true;
     foreach ($byCurrency as $cur => $val) {
         $val = (float)$val;
+        $curEscaped = e((string)$cur);
         if ($first) {
-            $out .= number_format($val, 2, ',', '.') . ' ' . $cur;
+            $out .= number_format($val, 2, ',', '.') . ' ' . $curEscaped;
             $first = false;
         } elseif ($val >= 0) {
-            $out .= ' + ' . number_format($val, 2, ',', '.') . ' ' . $cur;
+            $out .= ' + ' . number_format($val, 2, ',', '.') . ' ' . $curEscaped;
         } else {
-            $out .= ' − ' . number_format(-$val, 2, ',', '.') . ' ' . $cur;
+            $out .= ' − ' . number_format(-$val, 2, ',', '.') . ' ' . $curEscaped;
         }
     }
     return '<div class="text-muted" style="font-size:.7rem">' . $out . '</div>';
@@ -201,7 +202,7 @@ $fmtBreakdown = function (array $byCurrency) use ($displayCurrency): string {
         </div>
         <div>
           <div class="text-white-50 small text-uppercase fw-semibold mb-1"><?= __t('dashboard.total') ?></div>
-          <div class="fw-bold fs-5"><?= number_format($patrimonio, 2, ',', '.') ?> <?= $displayCurrency ?></div>
+          <div class="fw-bold fs-5"><?= number_format($patrimonio, 2, ',', '.') ?> <?= e($displayCurrency) ?></div>
           <div class="text-white-50 small"><?= __t('dashboard.total_hint') ?></div>
         </div>
       </div>
