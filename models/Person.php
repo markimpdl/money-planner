@@ -51,13 +51,14 @@ class Person
     // Escrita
     // ----------------------------------------------------------
 
-    public function create(int $userId, array $data): bool
+    public function create(int $userId, array $data): int
     {
         $stmt = $this->pdo->prepare(
             'INSERT INTO people (user_id, name, active, created_at, updated_at)
              VALUES (?, ?, 1, NOW(), NOW())'
         );
-        return $stmt->execute([$userId, $data['name']]);
+        $stmt->execute([$userId, $data['name']]);
+        return (int)$this->pdo->lastInsertId();
     }
 
     public function update(int $id, int $userId, array $data): bool
@@ -83,6 +84,18 @@ class Person
         $stmt = $this->pdo->prepare(
             'UPDATE people SET active = 1, updated_at = NOW()
              WHERE id = ? AND user_id = ?'
+        );
+        return $stmt->execute([$id, $userId]);
+    }
+
+    /**
+     * Exclui pessoa. Receitas/despesas vinculadas devem ser apagadas
+     * pelo controller antes — o FK em incomes/expenses é ON DELETE SET NULL.
+     */
+    public function delete(int $id, int $userId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM people WHERE id = ? AND user_id = ?'
         );
         return $stmt->execute([$id, $userId]);
     }

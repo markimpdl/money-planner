@@ -53,7 +53,7 @@
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="deactivate">
                       <input type="hidden" name="id" value="<?= $p['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="<?= __t('btn.deactivate') ?>">
                         <i class="bi bi-slash-circle"></i> <?= __t('btn.deactivate') ?>
                       </button>
                     </form>
@@ -62,11 +62,20 @@
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="reactivate">
                       <input type="hidden" name="id" value="<?= $p['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-success">
+                      <button type="submit" class="btn btn-sm btn-outline-success me-1" title="<?= __t('btn.reactivate') ?>">
                         <i class="bi bi-check-circle"></i> <?= __t('btn.reactivate') ?>
                       </button>
                     </form>
                   <?php endif; ?>
+                  <form method="POST" action="<?= APP_URL ?>/people.php" class="d-inline"
+                        onsubmit="return confirm('<?= addslashes(__t('confirm.delete_person', ['name' => $p['name']])) ?>')">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="<?= $p['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __t('btn.delete') ?>">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
                 </td>
               </tr>
             <?php endforeach; ?>

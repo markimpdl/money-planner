@@ -29,6 +29,38 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
     }
     .introjs-skipbutton:hover { color: #212529 !important; }
   </style>
+
+<?php
+// Google Analytics 4 — só carrega com ID configurado + consent opt-in explícito do usuário.
+$gaEnabled = GA4_MEASUREMENT_ID !== ''
+    && $isLogged
+    && !empty($authUser['analytics_consent_at']);
+?>
+<?php
+// Consome evento enfileirado pelo request anterior (independe de $gaEnabled
+// pra não deixar eventos stale presos na sessão quando o consent é revogado).
+$queuedEvent = null;
+if (!empty($_SESSION['ga_queued_event'])) {
+    $queuedEvent = $_SESSION['ga_queued_event'];
+    unset($_SESSION['ga_queued_event']);
+}
+?>
+<?php if ($gaEnabled): ?>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(GA4_MEASUREMENT_ID) ?>"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '<?= e(GA4_MEASUREMENT_ID) ?>', {
+      anonymize_ip: true,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+    <?php if ($queuedEvent): ?>
+    gtag('event', <?= json_encode($queuedEvent['name']) ?>, <?= json_encode($queuedEvent['params'] ?: new stdClass) ?>);
+    <?php endif; ?>
+  </script>
+<?php endif; ?>
 </head>
 <body class="<?= $isLogged ? 'app-layout' : 'auth-layout' ?>">
 
@@ -121,12 +153,25 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       </a>
     </li>
     <li class="nav-item">
+      <a id="nav-audit" href="<?= APP_URL ?>/audit.php"
+         class="nav-link <?= ($activePage ?? '') === 'audit' ? 'active' : '' ?>">
+        <i class="bi bi-clock-history"></i> <?= __t('nav.audit') ?>
+      </a>
+    </li>
+    <li class="nav-item">
       <a href="<?= APP_URL ?>/plans.php"
          class="nav-link <?= ($activePage ?? '') === 'plans' ? 'active' : '' ?>">
         <i class="bi bi-stars"></i> <?= __t('nav.plans') ?>
       </a>
     </li>
   </ul>
+
+  <!-- Links legais -->
+  <div class="px-3 pb-2 pt-2 small" style="font-size:0.7rem;">
+    <a href="<?= APP_URL ?>/privacy.php" class="text-secondary text-decoration-none me-2"><?= __t('legal.privacy_link') ?></a>
+    <span class="text-secondary">·</span>
+    <a href="<?= APP_URL ?>/terms.php" class="text-secondary text-decoration-none ms-2"><?= __t('legal.terms_link') ?></a>
+  </div>
 
   <!-- Usuário + idioma -->
   <div class="sidebar-footer border-top border-secondary mt-auto p-3">
@@ -174,6 +219,7 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <?php endif; ?>
+  <?php require ROOT_PATH . '/views/partials/undo_toast.php'; ?>
 
 <?php else: ?>
 <!-- ============================================================
@@ -198,4 +244,11 @@ $lang     = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
       </div>
     </div>
   <?php endif; ?>
+
+  <!-- Legal links (guest layout) -->
+  <div class="position-fixed bottom-0 start-50 translate-middle-x mb-3 text-center small" style="z-index:1000;">
+    <a href="<?= APP_URL ?>/privacy.php" class="text-white-50 text-decoration-none me-2"><?= __t('legal.privacy_link') ?></a>
+    <span class="text-white-50">·</span>
+    <a href="<?= APP_URL ?>/terms.php" class="text-white-50 text-decoration-none ms-2"><?= __t('legal.terms_link') ?></a>
+  </div>
 <?php endif; ?>

@@ -5,16 +5,19 @@
 
 require_once ROOT_PATH . '/models/Budget.php';
 require_once ROOT_PATH . '/services/ProjectionService.php';
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class BudgetController
 {
     private Budget            $model;
     private ProjectionService $projService;
+    private AuditService      $audit;
 
     public function __construct()
     {
         $this->model       = new Budget();
         $this->projService = new ProjectionService();
+        $this->audit       = new AuditService();
     }
 
     public function index(): void
@@ -25,7 +28,7 @@ class BudgetController
         $rate       = $this->projService->getRate();
 
         // Gasto real do mês atual por categoria (em AED)
-        $actualByCategory = $this->projService->currentMonthExpenseByCategory($userId);
+        $actualByCategory = $this->projService->expenseByCategoryForMonth($userId);
 
         // Monta sumário para a view: budget_aed, actual_aed, %
         $summary = [];
@@ -73,11 +76,24 @@ class BudgetController
 
             if (empty($errors)) {
                 if ($id !== null) {
+                    $before = $budget;
                     $this->model->update($id, $userId, $data);
-                    flash('success', __t('flash.budget.updated'));
+                    $after  = $this->model->find($id, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'budget', AuditService::ACTION_UPDATE,
+                        $id, $this->entityLabel($after ?? $data),
+                        $before, $after,
+                    );
+                    flash('success', __t('flash.budget.updated'), $auditId ?: null);
                 } else {
-                    $this->model->create($userId, $data);
-                    flash('success', __t('flash.budget.created'));
+                    $newId = $this->model->create($userId, $data);
+                    $after = $this->model->find($newId, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'budget', AuditService::ACTION_CREATE,
+                        $newId, $this->entityLabel($after ?? $data),
+                        null, $after,
+                    );
+                    flash('success', __t('flash.budget.created'), $auditId ?: null);
                 }
                 redirect('/budgets.php');
             }
@@ -99,8 +115,16 @@ class BudgetController
 
         $userId = auth_id();
         if ($id > 0) {
+            $budget = $this->model->find($id, $userId);
             $this->model->delete($id, $userId);
-            flash('success', __t('flash.budget.deleted'));
+            $auditId = $budget
+                ? $this->audit->record(
+                    $userId, 'budget', AuditService::ACTION_DELETE,
+                    $id, $this->entityLabel($budget),
+                    $budget, null,
+                )
+                : 0;
+            flash('success', __t('flash.budget.deleted'), $auditId ?: null);
         }
         redirect('/budgets.php');
     }
@@ -143,5 +167,13 @@ class BudgetController
         }
 
         return $errors;
+    }
+
+    private function entityLabel(array $row): string
+    {
+        $category = (string)($row['category'] ?? '');
+        $amount   = number_format((float)($row['amount'] ?? 0), 2, ',', '.');
+        $currency = (string)($row['currency'] ?? '');
+        return mb_substr(trim("{$category} — {$amount} {$currency}"), 0, 255);
     }
 }

@@ -36,21 +36,31 @@ class AuthController
             $lang     = in_array($_POST['lang'] ?? '', ['pt', 'en'])
                         ? $_POST['lang']
                         : DEFAULT_LANGUAGE;
+            $consent  = ($_POST['consent'] ?? '') === '1';
 
-            $errors = $this->validateRegister($name, $email, $password, $confirm);
+            $errors = $this->validateRegister($name, $email, $password, $confirm, $consent);
 
             if (!empty($errors)) {
-                flash_old(['name' => $name, 'email' => $email, 'phone' => $phone, 'lang' => $lang]);
+                flash_old([
+                    'name'    => $name,
+                    'email'   => $email,
+                    'phone'   => $phone,
+                    'lang'    => $lang,
+                    'consent' => $consent ? '1' : '',
+                ]);
                 $_SESSION['errors'] = $errors;
                 redirect('/register.php');
             }
 
+            $now = date('Y-m-d H:i:s');
             $this->userModel->create([
-                'name'               => $name,
-                'email'              => $email,
-                'phone'              => $phone ?: null,
-                'password_hash'      => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
-                'preferred_language' => $lang,
+                'name'                 => $name,
+                'email'                => $email,
+                'phone'                => $phone ?: null,
+                'password_hash'        => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+                'preferred_language'   => $lang,
+                'consent_accepted_at'  => $now,
+                'analytics_consent_at' => $now,
             ]);
 
             clear_old();
@@ -101,11 +111,12 @@ class AuthController
             // Inicia sessão autenticada
             session_regenerate_id(true);
             $_SESSION['user'] = [
-                'id'            => (int)$user['id'],
-                'name'          => $user['name'],
-                'email'         => $user['email'],
-                'profile_photo' => $user['profile_photo'] ?? null,
-                'plan_id'       => (int)($user['plan_id'] ?? 1),
+                'id'                   => (int)$user['id'],
+                'name'                 => $user['name'],
+                'email'                => $user['email'],
+                'profile_photo'        => $user['profile_photo'] ?? null,
+                'plan_id'              => (int)($user['plan_id'] ?? 1),
+                'analytics_consent_at' => $user['analytics_consent_at'] ?? null,
             ];
             $_SESSION['lang'] = $user['preferred_language'];
 
@@ -263,7 +274,8 @@ class AuthController
         string $name,
         string $email,
         string $password,
-        string $confirm
+        string $confirm,
+        bool   $consent
     ): array {
         $errors = [];
 
@@ -283,6 +295,10 @@ class AuthController
 
         if ($password !== $confirm) {
             $errors[] = __t('validation.password_confirm');
+        }
+
+        if (!$consent) {
+            $errors[] = __t('validation.consent_required');
         }
 
         return $errors;

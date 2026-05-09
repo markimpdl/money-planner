@@ -48,10 +48,10 @@ money-planner/
 
 ```bash
 git fetch main
-git reset --hard main/main
+git checkout -b feat/<nome> main/develop
 ```
 
-> O remote neste projeto se chama `main` (não `origin`).
+> O remote neste projeto se chama `main` (não `origin`). A branch base das features é **`develop`**, seguindo gitflow — não `main`.
 
 ### 2. Story Breakdown (opcional em demandas grandes)
 
@@ -81,7 +81,7 @@ Checklist de segurança (OWASP), PHP 8+, prepared statements, CSRF, `htmlspecial
 
 ### 6. Abrir o PR
 
-Criar via `gh pr create` ou API do GitHub. O base branch é sempre `main`.
+Criar via `gh pr create --base develop` ou API do GitHub. O base branch de features é sempre **`develop`**. Só release branches e hotfixes apontam para `main`.
 
 ### 7. Release
 
@@ -93,21 +93,24 @@ Sugere bump semver e gera CHANGELOG a partir dos commits.
 
 ---
 
-## Branching Strategy
+## Branching Strategy (gitflow)
 
 ```
-main                         ← produção (tag de versão)
-feat/<nome-da-feature>       ← uma branch por demanda
-fix/<nome-do-bug>            ← uma branch por bug
-release/<versao>             ← preparação de release (opcional)
+main                         ← produção (tags vX.Y.Z)
+develop                      ← integração — base das features
+feat/<nome-da-feature>       ← uma branch por demanda (sai de develop)
+fix/<nome-do-bug>            ← uma branch por bug não urgente (sai de develop)
+release/<versao>             ← preparação de release (sai de develop)
+hotfix/<nome>                ← correção urgente em produção (sai de main)
 ```
 
 **Regras:**
 
-- Nunca commitar direto na `main`
-- Toda branch parte da `main` atualizada (`git fetch main && git reset --hard main/main`)
-- PRs de `feat/*` e `fix/*` apontam para `main`
-- Após merge, criar tag `vX.Y.Z` quando for release
+- Nunca commitar direto em `main` ou `develop`
+- Features e fixes não urgentes saem de `develop`: `git fetch main && git checkout -b feat/<nome> main/develop`
+- PRs de `feat/*` e `fix/*` apontam para **`develop`**
+- Release: `release/vX.Y.Z` sai de `develop`, merge em `main` (com tag `vX.Y.Z`) **e** de volta em `develop`
+- Hotfix: `hotfix/<nome>` sai de `main`, merge em `main` (com tag `vX.Y.Z+1`) **e** em `develop`
 
 ---
 

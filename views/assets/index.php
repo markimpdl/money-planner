@@ -113,7 +113,7 @@
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="deactivate">
                       <input type="hidden" name="id" value="<?= $ast['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __t('btn.deactivate') ?>">
+                      <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="<?= __t('btn.deactivate') ?>">
                         <i class="bi bi-slash-circle"></i>
                       </button>
                     </form>
@@ -122,11 +122,20 @@
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="reactivate">
                       <input type="hidden" name="id" value="<?= $ast['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-success" title="<?= __t('btn.reactivate') ?>">
+                      <button type="submit" class="btn btn-sm btn-outline-success me-1" title="<?= __t('btn.reactivate') ?>">
                         <i class="bi bi-check-circle"></i>
                       </button>
                     </form>
                   <?php endif; ?>
+                  <form method="POST" action="<?= APP_URL ?>/assets.php" class="d-inline"
+                        onsubmit="return confirm('<?= addslashes(__t('confirm.delete_asset', ['name' => $ast['name']])) ?>')">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="<?= $ast['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __t('btn.delete') ?>">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
                 </td>
               </tr>
             <?php endforeach; ?>

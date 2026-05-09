@@ -4,14 +4,17 @@
 // =============================================================
 
 require_once ROOT_PATH . '/models/User.php';
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class ProfileController
 {
-    private User $model;
+    private User         $model;
+    private AuditService $audit;
 
     public function __construct()
     {
         $this->model = new User();
+        $this->audit = new AuditService();
     }
 
     // ----------------------------------------------------------
@@ -59,12 +62,23 @@ class ProfileController
             redirect('/profile.php?tab=info');
         }
 
+        $userBefore = $this->model->findById($userId);
+        $before = [
+            'name'  => $userBefore['name']  ?? null,
+            'phone' => $userBefore['phone'] ?? null,
+        ];
+
         $this->model->updateProfile($userId, ['name' => $name, 'phone' => $phone]);
 
         // Keep session name in sync
         $_SESSION['user']['name'] = $name;
 
-        flash('success', __t('flash.profile.updated'));
+        $auditId = $this->audit->record(
+            $userId, 'profile', AuditService::ACTION_UPDATE,
+            $userId, 'Profile (name, phone)',
+            $before, ['name' => $name, 'phone' => $phone],
+        );
+        flash('success', __t('flash.profile.updated'), $auditId ?: null);
         redirect('/profile.php?tab=info');
     }
 
@@ -105,8 +119,47 @@ class ProfileController
         $hash = password_hash($new, PASSWORD_BCRYPT, ['cost' => 12]);
         $this->model->updatePassword($userId, $hash);
 
-        flash('success', __t('flash.profile.password_changed'));
+        // Log only the action — never the hash. Scrubbing in AuditService
+        // is a safety net; not relying on it for password changes.
+        $auditId = $this->audit->record(
+            $userId, 'profile', AuditService::ACTION_UPDATE,
+            $userId, 'Password change',
+            ['password_hash' => '***'],
+            ['password_hash' => '***'],
+        );
+        flash('success', __t('flash.profile.password_changed'), $auditId ?: null);
         redirect('/profile.php?tab=password');
+    }
+
+    // ----------------------------------------------------------
+    // Update privacy preferences (analytics opt-in)
+    // ----------------------------------------------------------
+
+    public function updatePrivacy(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/profile.php');
+        }
+        csrf_verify();
+
+        $userId  = auth_id();
+        $consent = ($_POST['analytics_consent'] ?? '') === '1';
+
+        $userBefore = $this->model->findById($userId);
+        $before = ['analytics_consent_at' => $userBefore['analytics_consent_at'] ?? null];
+
+        $this->model->setAnalyticsConsent($userId, $consent);
+
+        $newConsentAt = $consent ? date('Y-m-d H:i:s') : null;
+        $_SESSION['user']['analytics_consent_at'] = $newConsentAt;
+
+        $auditId = $this->audit->record(
+            $userId, 'profile', AuditService::ACTION_UPDATE,
+            $userId, 'Privacy settings',
+            $before, ['analytics_consent_at' => $newConsentAt],
+        );
+        flash('success', __t('flash.profile.privacy_updated'), $auditId ?: null);
+        redirect('/profile.php?tab=privacy');
     }
 
     // ----------------------------------------------------------
@@ -175,8 +228,13 @@ class ProfileController
         // Keep session in sync — sidebar reflects new photo immediately
         $_SESSION['user']['profile_photo'] = $filename;
 
-
-        flash('success', __t('flash.profile.photo_updated'));
+        $auditId = $this->audit->record(
+            $userId, 'profile', AuditService::ACTION_UPDATE,
+            $userId, 'Profile photo',
+            ['profile_photo' => $current['profile_photo'] ?? null],
+            ['profile_photo' => $filename],
+        );
+        flash('success', __t('flash.profile.photo_updated'), $auditId ?: null);
         redirect('/profile.php?tab=info');
     }
 }

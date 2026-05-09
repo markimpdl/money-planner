@@ -5,28 +5,48 @@
 
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Person.php';
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class IncomeController
 {
-    private Income $model;
-    private Person $personModel;
+    private Income        $model;
+    private Person        $personModel;
+    private AuditService  $audit;
 
     public function __construct()
     {
         $this->model       = new Income();
         $this->personModel = new Person();
+        $this->audit       = new AuditService();
     }
 
     public function index(): void
     {
         $userId   = auth_id();
         $showAuto = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
-        $showPast = isset($_GET['show_past']) && $_GET['show_past'] === '1';
-        $hidePast = !$showPast;
+        $viewAll  = ($_GET['view'] ?? '') === 'all';
 
-        $incomes    = $showAuto
-            ? $this->model->all($userId, $hidePast)
-            : $this->model->manual($userId, $hidePast);
+        if ($viewAll) {
+            $selectedYear  = null;
+            $selectedMonth = null;
+        } else {
+            $selectedYear  = isset($_GET['y']) ? (int)$_GET['y'] : (int)date('Y');
+            $selectedMonth = isset($_GET['m']) ? (int)$_GET['m'] : (int)date('n');
+            if ($selectedMonth < 1 || $selectedMonth > 12) {
+                $selectedMonth = (int)date('n');
+                $selectedYear  = (int)date('Y');
+            }
+        }
+
+        $incomes = $showAuto
+            ? $this->model->all($userId, $selectedYear, $selectedMonth)
+            : $this->model->manual($userId, $selectedYear, $selectedMonth);
+
+        $firstDate     = $this->model->firstStartDate($userId);
+        $firstYear     = $firstDate ? (int)substr($firstDate, 0, 4) : (int)date('Y');
+        $availableYears = range(min($firstYear, (int)date('Y')), (int)date('Y') + 2);
+        rsort($availableYears);
+
         $activePage = 'incomes';
         $pageTitle  = __t('income.title');
         require ROOT_PATH . '/views/incomes/index.php';
@@ -58,11 +78,33 @@ class IncomeController
 
             if (empty($errors)) {
                 if ($id !== null) {
+                    $before = $income;
                     $this->model->update($id, $userId, $data);
-                    flash('success', __t('flash.income.updated'));
+                    $after  = $this->model->find($id, $userId);
+                    $auditId = $this->audit->record(
+                        $userId,
+                        'income',
+                        AuditService::ACTION_UPDATE,
+                        $id,
+                        $this->entityLabel($after ?? $data),
+                        $before,
+                        $after,
+                    );
+                    flash('success', __t('flash.income.updated'), $auditId ?: null);
                 } else {
-                    $this->model->create($userId, $data);
-                    flash('success', __t('flash.income.created'));
+                    $newId = $this->model->create($userId, $data);
+                    $after = $this->model->find($newId, $userId);
+                    $auditId = $this->audit->record(
+                        $userId,
+                        'income',
+                        AuditService::ACTION_CREATE,
+                        $newId,
+                        $this->entityLabel($after ?? $data),
+                        null,
+                        $after,
+                    );
+                    flash('success', __t('flash.income.created'), $auditId ?: null);
+                    ga_queue_event('add_income_completed');
                 }
                 redirect('/incomes.php');
             }
@@ -85,9 +127,20 @@ class IncomeController
         $userId = auth_id();
         if ($id > 0) {
             $income = $this->model->find($id, $userId);
-            if ($income && !$income['auto_generated']) {
+            if ($income) {
                 $this->model->delete($id, $userId);
-                flash('success', __t('flash.income.deleted'));
+                $auditId = empty($income['auto_generated'])
+                    ? $this->audit->record(
+                        $userId,
+                        'income',
+                        AuditService::ACTION_DELETE,
+                        $id,
+                        $this->entityLabel($income),
+                        $income,
+                        null,
+                    )
+                    : 0;
+                flash('success', __t('flash.income.deleted'), $auditId ?: null);
             } else {
                 flash('danger', __t('flash.income.cannot_delete'));
             }
@@ -148,5 +201,18 @@ class IncomeController
         }
 
         return $errors;
+    }
+
+    /**
+     * Builds the human-readable label stored in audit_log.entity_label.
+     * Survives the original row being deleted, so listings stay readable
+     * even after the entity is gone.
+     */
+    private function entityLabel(array $row): string
+    {
+        $description = (string)($row['description'] ?? '');
+        $amount      = number_format((float)($row['amount'] ?? 0), 2, ',', '.');
+        $currency    = (string)($row['currency'] ?? '');
+        return mb_substr(trim("{$description} — {$amount} {$currency}"), 0, 255);
     }
 }

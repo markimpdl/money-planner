@@ -12,5 +12,6 @@ switch ($action) {
     case 'update_profile':   $controller->updateProfile();   break;
     case 'change_password':  $controller->changePassword();  break;
     case 'update_photo':     $controller->updatePhoto();     break;
+    case 'update_privacy':   $controller->updatePrivacy();   break;
     default:                 $controller->index();
 }

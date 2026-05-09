@@ -17,58 +17,71 @@ class Income
     // Consultas
     // ----------------------------------------------------------
 
-    /** Todas as receitas do usuário com nome da pessoa. */
-    public function all(int $userId, bool $hidePast = false): array
+    /**
+     * Todas as receitas do usuário com nome da pessoa. Quando $year e $month são
+     * informados, retorna apenas registros que incidem naquele mês — unique com
+     * start_date dentro do mês, ou recurring cujo período cobre o mês.
+     */
+    public function all(int $userId, ?int $year = null, ?int $month = null): array
     {
-        $cutoffClause = $hidePast ? $this->pastClause() : '';
+        [$clause, $extra] = $this->monthClause($year, $month);
         $stmt = $this->pdo->prepare(
             'SELECT i.*, p.name AS person_name
              FROM incomes i
              LEFT JOIN people p ON p.id = i.person_id
-             WHERE i.user_id = ?' . $cutoffClause . '
+             WHERE i.user_id = ?' . $clause . '
              ORDER BY i.start_date DESC, i.description'
         );
-        $params = [$userId];
-        if ($hidePast) {
-            $params[] = date('Y-m-01');
-            $params[] = date('Y-m-01');
-        }
-        $stmt->execute($params);
+        $stmt->execute(array_merge([$userId], $extra));
         return $stmt->fetchAll();
     }
 
-    /** Receitas manuais (não auto-geradas) do usuário. */
-    public function manual(int $userId, bool $hidePast = false): array
+    /** Receitas manuais (não auto-geradas) do usuário. Mesmo filtro mês/ano de all(). */
+    public function manual(int $userId, ?int $year = null, ?int $month = null): array
     {
-        $cutoffClause = $hidePast ? $this->pastClause() : '';
+        [$clause, $extra] = $this->monthClause($year, $month);
         $stmt = $this->pdo->prepare(
             'SELECT i.*, p.name AS person_name
              FROM incomes i
              LEFT JOIN people p ON p.id = i.person_id
-             WHERE i.user_id = ? AND i.auto_generated = 0' . $cutoffClause . '
+             WHERE i.user_id = ? AND i.auto_generated = 0' . $clause . '
              ORDER BY i.start_date DESC, i.description'
         );
-        $params = [$userId];
-        if ($hidePast) {
-            $params[] = date('Y-m-01');
-            $params[] = date('Y-m-01');
-        }
-        $stmt->execute($params);
+        $stmt->execute(array_merge([$userId], $extra));
         return $stmt->fetchAll();
+    }
+
+    /** Data (YYYY-MM-DD) da receita mais antiga do usuário, ou null se não houver. */
+    public function firstStartDate(int $userId): ?string
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT MIN(start_date) AS first_date
+             FROM incomes
+             WHERE user_id = ?'
+        );
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        return $row && $row['first_date'] ? $row['first_date'] : null;
     }
 
     /**
-     * Cláusula SQL que filtra registros passados.
-     * Passado = unique com start_date antes do mês atual
-     *         OU recurring com end_date antes do mês atual.
-     * Requer 2 bindings: cutoff, cutoff.
+     * Cláusula SQL para filtrar lançamentos que incidem em um mês/ano.
+     * Sem mês/ano retorna ['', []] (sem filtro). Com mês/ano retorna a cláusula
+     * AND (...) e os bindings na ordem correta: monthStart, monthEnd, monthEnd, monthStart.
      */
-    private function pastClause(): string
+    private function monthClause(?int $year, ?int $month): array
     {
-        return ' AND (
-            (i.entry_type = \'unique\'    AND i.start_date >= ?)
-         OR (i.entry_type = \'recurring\' AND (i.end_date IS NULL OR i.end_date >= ?))
+        if ($year === null || $month === null) {
+            return ['', []];
+        }
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
+        $clause = ' AND (
+            (i.entry_type = \'unique\'    AND i.start_date BETWEEN ? AND ?)
+         OR (i.entry_type = \'recurring\' AND i.start_date <= ? AND (i.end_date IS NULL OR i.end_date >= ?))
         )';
+        return [$clause, [$monthStart, $monthEnd, $monthEnd, $monthStart]];
     }
 
     /** Busca receita por ID validando que pertence ao usuário. */
@@ -151,11 +164,11 @@ class Income
         ]);
     }
 
-    /** Exclui receita manual (protege auto_generated). */
+    /** Exclui receita do usuário. Inclui auto_generated — chamador é responsável por confirmar com o usuário. */
     public function delete(int $id, int $userId): bool
     {
         $stmt = $this->pdo->prepare(
-            'DELETE FROM incomes WHERE id = ? AND user_id = ? AND auto_generated = 0'
+            'DELETE FROM incomes WHERE id = ? AND user_id = ?'
         );
         return $stmt->execute([$id, $userId]);
     }

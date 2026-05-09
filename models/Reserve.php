@@ -162,4 +162,13 @@ class Reserve
         );
         return $stmt->execute([$id, $userId]);
     }
+
+    /** Exclui reserva. FK ON DELETE CASCADE remove reserve_movements automaticamente. */
+    public function delete(int $id, int $userId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM reserves WHERE id = ? AND user_id = ?'
+        );
+        return $stmt->execute([$id, $userId]);
+    }
 }

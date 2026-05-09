@@ -23,6 +23,7 @@ return [
     'nav.toggle_lang' => 'English',
     'nav.tools'       => 'Ferramentas',
     'nav.consultant'  => 'Consultor',
+    'nav.audit'       => 'Auditoria',
 
     // =========================================================
     // Consultor Financeiro
@@ -53,6 +54,7 @@ return [
     'auth.name'                => 'Nome completo',
     'auth.phone'               => 'Celular',
     'auth.language'            => 'Idioma',
+    'auth.consent_label'       => 'Li e aceito a :privacy e os :terms.',
     'auth.no_account'          => 'Ainda não tem conta?',
     'auth.have_account'        => 'Já tem conta?',
     'auth.remember_password'   => 'Lembrou a senha?',
@@ -77,6 +79,7 @@ return [
     'validation.email'               => 'Informe um e-mail válido.',
     'validation.password_min'        => 'A senha deve ter pelo menos 8 caracteres.',
     'validation.password_confirm'    => 'As senhas não conferem.',
+    'validation.consent_required'    => 'Para criar sua conta, você precisa ler e aceitar a Política de Privacidade e os Termos de Uso.',
     'validation.email_taken'         => 'Este e-mail já está cadastrado.',
     'validation.invalid_credentials' => 'E-mail ou senha incorretos.',
     'validation.account_inactive'    => 'Conta inativa. Entre em contato com o suporte.',
@@ -130,14 +133,21 @@ return [
     'lbl.none_f'      => '— Nenhuma —',
     'lbl.origin'      => 'Origem',
     'lbl.variation'   => 'Variação',
-    'lbl.show_auto'   => 'Mostrar automáticos',
-    'lbl.hide_auto'   => 'Ocultar automáticos',
-    'lbl.show_past'   => 'Exibir passadas',
-    'lbl.hide_past'   => 'Ocultar passadas',
-    'lbl.auto_badge'  => 'Automático',
+    'lbl.show_auto'      => 'Mostrar automáticos',
+    'lbl.hide_auto'      => 'Ocultar automáticos',
+    'lbl.view_all'       => 'Ver tudo',
+    'lbl.showing_all'    => 'Mostrando todos os lançamentos',
+    'lbl.filter_by_month'=> 'Filtrar por mês',
+    'lbl.month'          => 'Mês',
+    'lbl.year'           => 'Ano',
+    'lbl.auto_badge'     => 'Automático',
 
-    'confirm.deactivate' => 'Inativar ":name"?',
-    'confirm.delete'     => 'Excluir ":name"?',
+    'confirm.deactivate'     => 'Inativar ":name"?',
+    'confirm.delete'         => 'Excluir ":name"?',
+    'confirm.delete_reserve' => 'Tem certeza que deseja excluir a reserva ":name"? Todo o histórico desta reserva (movimentações e lançamentos automáticos vinculados) será removido permanentemente. Esta ação não pode ser desfeita.',
+    'confirm.delete_auto'    => 'Excluir ":name"? Este lançamento foi gerado automaticamente pelo módulo de Reservas. Removê-lo pode comprometer a veracidade das informações financeiras (saldo da reserva e extrato deixarão de bater). Esta ação não pode ser desfeita. Tem certeza?',
+    'confirm.delete_person'  => 'Tem certeza que deseja EXCLUIR ":name"? TODAS as receitas e despesas vinculadas a esta pessoa serão apagadas permanentemente. Se você quer apenas ocultar essa pessoa, cancele e use a opção Inativar. Esta ação não pode ser desfeita.',
+    'confirm.delete_asset'   => 'Tem certeza que deseja excluir o patrimônio ":name"? Esta ação não pode ser desfeita. Se você quer apenas ocultá-lo, use a opção Inativar.',
     'empty.first'        => 'Cadastre o primeiro.',
     'empty.first_f'      => 'Cadastre a primeira.',
 
@@ -152,11 +162,13 @@ return [
     'people.name_placeholder'=> 'Nome completo',
     'people.name_hint'       => 'Máximo 100 caracteres.',
 
-    'flash.person.created'    => 'Pessoa cadastrada.',
-    'flash.person.updated'    => 'Pessoa atualizada.',
-    'flash.person.deactivated'=> 'Pessoa inativada.',
-    'flash.person.reactivated'=> 'Pessoa reativada.',
-    'flash.person.not_found'  => 'Pessoa não encontrada.',
+    'flash.person.created'      => 'Pessoa cadastrada.',
+    'flash.person.updated'      => 'Pessoa atualizada.',
+    'flash.person.deactivated'  => 'Pessoa inativada.',
+    'flash.person.reactivated'  => 'Pessoa reativada.',
+    'flash.person.deleted'      => 'Pessoa e todas as receitas/despesas vinculadas foram excluídas.',
+    'flash.person.delete_error' => 'Erro ao excluir a pessoa. Tente novamente.',
+    'flash.person.not_found'    => 'Pessoa não encontrada.',
 
     'err.person.name_required' => 'O nome é obrigatório.',
     'err.person.name_max'      => 'O nome deve ter no máximo 100 caracteres.',
@@ -241,6 +253,7 @@ return [
     'expense.cat.credit_card'    => 'Cartão de Crédito',
     'expense.cat.family_support' => 'Suporte Familiar',
     'expense.cat.other'          => 'Outros',
+    'expense.cat.uncategorized'  => 'Sem categoria',
 
     'flash.expense.created'       => 'Despesa cadastrada.',
     'flash.expense.updated'       => 'Despesa atualizada.',
@@ -323,12 +336,14 @@ return [
     'reserve.type.travel'     => 'Viagem',
     'reserve.type.other'      => 'Outro',
 
-    'flash.reserve.created'    => 'Reserva cadastrada.',
-    'flash.reserve.updated'    => 'Reserva atualizada.',
-    'flash.reserve.deactivated'=> 'Reserva inativada.',
-    'flash.reserve.reactivated'=> 'Reserva reativada.',
-    'flash.reserve.not_found'  => 'Reserva não encontrada.',
-    'flash.reserve.inactive'   => 'Reserva não encontrada ou inativa.',
+    'flash.reserve.created'      => 'Reserva cadastrada.',
+    'flash.reserve.updated'      => 'Reserva atualizada.',
+    'flash.reserve.deactivated'  => 'Reserva inativada.',
+    'flash.reserve.reactivated'  => 'Reserva reativada.',
+    'flash.reserve.deleted'      => 'Reserva e todo o seu histórico foram excluídos.',
+    'flash.reserve.delete_error' => 'Erro ao excluir a reserva. Tente novamente.',
+    'flash.reserve.not_found'    => 'Reserva não encontrada.',
+    'flash.reserve.inactive'     => 'Reserva não encontrada ou inativa.',
 
     'err.reserve.name_required'  => 'O nome é obrigatório.',
     'err.reserve.name_max'       => 'O nome deve ter no máximo 100 caracteres.',
@@ -452,6 +467,7 @@ return [
     'flash.asset.updated'    => 'Patrimônio atualizado.',
     'flash.asset.deactivated'=> 'Patrimônio inativado.',
     'flash.asset.reactivated'=> 'Patrimônio reativado.',
+    'flash.asset.deleted'    => 'Patrimônio excluído.',
     'flash.asset.not_found'  => 'Patrimônio não encontrado.',
 
     'err.asset.name_required'   => 'O nome é obrigatório.',
@@ -469,17 +485,42 @@ return [
     'dashboard.month_income'  => 'Receitas do mês',
     'dashboard.month_expense' => 'Despesas do mês',
     'dashboard.month_balance' => 'Saldo do mês',
+    'dashboard.accumulated_title' => 'Saldo acumulado',
+    'dashboard.accumulated_hint'  => 'Receitas − despesas projetadas até o fim do mês (fiat). Não inclui reservas, cripto ou patrimônio.',
     'dashboard.reserves'      => 'Reservas',
     'dashboard.btc'           => 'Criptos',
     'dashboard.assets'        => 'Patrimônio',
     'dashboard.assets_hint'   => 'Imóveis, veículos e outros',
     'dashboard.total'         => 'Total Consolidado',
-    'dashboard.total_hint'    => 'Reservas + BTC + Patrimônio',
+    'dashboard.total_hint'    => 'Saldo Acumulado + Reservas + Cripto + Patrimônio',
     'dashboard.rates_title'   => 'Cotações do dia',
     'dashboard.rates_history' => 'Ver histórico',
     'dashboard.rates_empty'   => 'Sem cotação registrada.',
     'dashboard.rates_fetch'   => 'Buscar agora',
     'dashboard.chart_title'   => 'Visão geral do mês',
+    'dashboard.expenses_by_category_title' => 'Despesas por categoria',
+    'dashboard.expenses_by_category_empty' => 'Nenhuma despesa neste mês.',
+    'dashboard.expenses_by_category_total' => 'Total',
+    'dashboard.persons_title'              => 'Receitas e despesas do mês por pessoa',
+    'dashboard.persons_empty'              => 'Sem lançamentos no mês.',
+    'dashboard.income_by_person'           => 'Receitas por pessoa',
+    'dashboard.expense_by_person'          => 'Despesas por pessoa',
+    'dashboard.no_person'                  => 'Sem pessoa',
+    'dashboard.patrimony_chart_title'      => 'Composição do Patrimônio Total',
+    'dashboard.context_hint'               => 'Clique em um indicador acima para ver o gráfico correspondente.',
+    'dashboard.context.income'             => 'Receitas do mês por pessoa',
+    'dashboard.context.expense'            => 'Despesas do mês por categoria',
+    'dashboard.context.balance'            => 'Saldo do mês — Receitas vs Despesas',
+    'dashboard.context.accumulated'        => 'Saldo acumulado — composição do mês',
+    'dashboard.context.reserves'           => 'Reservas por item',
+    'dashboard.context.crypto'             => 'Criptos por moeda',
+    'dashboard.context.assets'             => 'Patrimônio por item',
+    'dashboard.context.empty'              => 'Sem dados para este indicador.',
+    'dashboard.waterfall.previous'         => 'Saldo anterior',
+    'dashboard.waterfall.month'            => '+ Saldo do mês',
+    'dashboard.waterfall.total'            => '= Saldo acumulado',
+    'dashboard.filter_month'  => 'Mês',
+    'dashboard.filter_year'   => 'Ano',
     'dashboard.quick_links'   => 'Atalhos rápidos',
     'dashboard.new_income'    => 'Nova Receita',
     'dashboard.new_expense'   => 'Nova Despesa',
@@ -677,6 +718,8 @@ return [
     'onboarding.step_projections_body'  => 'Veja receitas, despesas e patrimônio projetados para os próximos 12, 24 ou 36 meses.',
     'onboarding.step_consultant_title'  => 'Consultor IA',
     'onboarding.step_consultant_body'   => 'Pergunte qualquer coisa sobre suas finanças. O IA tem acesso aos seus dados e pode ajudar no planejamento.',
+    'onboarding.step_audit_title'       => 'Auditoria',
+    'onboarding.step_audit_body'        => 'Veja aqui o histórico de tudo que você cadastrou, editou ou excluiu nos últimos 30 dias — útil para conferir mudanças ou desfazer pequenos enganos.',
     'onboarding.step_done_title'        => 'Tudo pronto!',
     'onboarding.step_done_body'         => 'Agora você conhece as principais funcionalidades. Reabra este guia pelo botão <strong>Mostrar Guia</strong> no dashboard.',
 
@@ -688,6 +731,11 @@ return [
     'profile.subtitle'         => 'Gerencie suas informações pessoais e segurança',
     'profile.tab_info'         => 'Dados Pessoais',
     'profile.tab_password'     => 'Senha',
+    'profile.tab_privacy'      => 'Privacidade',
+    'profile.privacy.analytics_title'  => 'Analytics e métricas de uso',
+    'profile.privacy.analytics_body'   => 'Quando ativado, enviamos dados agregados e anônimos de navegação (páginas visitadas, fluxos usados) ao Google Analytics 4. Isso nos ajuda a entender como a plataforma é usada e onde melhorar. Seus dados financeiros NUNCA são enviados. Você pode ativar ou desativar a qualquer momento.',
+    'profile.privacy.analytics_toggle' => 'Aceito o envio de dados agregados de uso ao Google Analytics 4',
+    'profile.privacy.consent_since'    => 'Consentimento registrado em :date',
     'profile.name'             => 'Nome completo',
     'profile.email'            => 'E-mail',
     'profile.email_hint'       => 'O e-mail não pode ser alterado.',
@@ -704,6 +752,7 @@ return [
 
     'flash.profile.updated'          => 'Perfil atualizado com sucesso.',
     'flash.profile.password_changed' => 'Senha alterada com sucesso.',
+    'flash.profile.privacy_updated'  => 'Preferências de privacidade atualizadas.',
     'flash.profile.photo_updated'    => 'Foto atualizada com sucesso.',
     'flash.profile.photo_error'      => 'Erro ao enviar a foto. Tente novamente.',
 
@@ -741,4 +790,175 @@ return [
     'feature.ai_consultor'         => 'Consultor IA Financeiro',
     'feature.advanced_projections' => 'Projeções Avançadas',
     'feature.statement_pdf'        => 'Extrato Financeiro (PDF)',
+
+    // =========================================================
+    // Legal — Privacidade e Termos
+    // =========================================================
+    'legal.updated'         => 'Última atualização: :date',
+    'legal.back_to_login'   => 'Voltar para login',
+    'legal.privacy_link'    => 'Política de Privacidade',
+    'legal.terms_link'      => 'Termos de Uso',
+    'legal.disclaimer'      => 'Este documento foi redigido em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD). Dúvidas ou solicitações devem ser direcionadas a osaparecidos16@gmail.com.',
+
+    // ── Política de Privacidade ──────────────────────────────
+    'legal.privacy.title'   => 'Política de Privacidade',
+    'legal.privacy.intro'   => 'Esta Política de Privacidade descreve como Marcos Ortolani ("Controlador") coleta, utiliza, armazena e compartilha os dados pessoais dos usuários da plataforma Money Planner ("Serviço"), em conformidade com a LGPD.',
+
+    'legal.privacy.s1_title' => 'Quem é o Controlador',
+    'legal.privacy.s1_body'  => '<p>O Controlador dos dados pessoais é <strong>Marcos Ortolani</strong>, pessoa física responsável pela operação do Money Planner. Todo contato relacionado a privacidade, exercício de direitos ou incidentes deve ser feito pelo e-mail <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>.</p>',
+
+    'legal.privacy.s2_title' => 'Dados pessoais que coletamos',
+    'legal.privacy.s2_body'  => '<p>Coletamos apenas os dados estritamente necessários para prestar o Serviço:</p><ul><li><strong>Cadastro:</strong> nome, e-mail, telefone (opcional), senha (armazenada com hash bcrypt — nunca em texto claro) e foto de perfil (opcional).</li><li><strong>Dados financeiros que você registra:</strong> receitas, despesas, reservas, criptoativos, ativos patrimoniais, orçamentos e pessoas relacionadas. Todos estes dados são de sua titularidade e inserção manual.</li><li><strong>Dados técnicos:</strong> endereço IP, data/hora de acesso e identificador de sessão, usados exclusivamente para fins de segurança e auditoria.</li></ul>',
+
+    'legal.privacy.s3_title' => 'Finalidades do tratamento',
+    'legal.privacy.s3_body'  => '<p>Utilizamos seus dados para:</p><ul><li>Autenticar seu acesso e manter sua conta ativa.</li><li>Exibir, processar e projetar seus registros financeiros no painel.</li><li>Responder perguntas no módulo de Consultor IA (quando você optar por usá-lo).</li><li>Cumprir obrigações legais aplicáveis.</li></ul><p>Não utilizamos seus dados financeiros para fins publicitários, venda a terceiros ou perfilamento comportamental.</p>',
+
+    'legal.privacy.s4_title' => 'Bases legais',
+    'legal.privacy.s4_body'  => '<p>O tratamento dos seus dados se apoia nas seguintes bases legais previstas no art. 7º da LGPD:</p><ul><li><strong>Execução de contrato</strong> (art. 7º, V): para prestar o Serviço ao qual você aderiu ao se cadastrar.</li><li><strong>Consentimento</strong> (art. 7º, I): para funcionalidades opcionais, como o uso do Consultor IA e a coleta de analytics de uso.</li><li><strong>Cumprimento de obrigação legal</strong> (art. 7º, II): quando exigido por lei ou decisão judicial.</li></ul>',
+
+    'legal.privacy.s5_title' => 'Compartilhamento com terceiros (subcontratados)',
+    'legal.privacy.s5_body'  => '<p>Para operar o Serviço, contratamos prestadores que processam dados em nosso nome (operadores, na terminologia da LGPD):</p><ul><li><strong>OpenRouter</strong> — provedor de modelos de IA usados pelo Consultor IA. Quando você envia uma pergunta ao Consultor, o conteúdo da pergunta e um resumo contextual dos seus dados financeiros é enviado à OpenRouter para geração da resposta. A OpenRouter não armazena o conteúdo para treinamento.</li><li><strong>Provedor de hospedagem</strong> — responsável pela infraestrutura onde o banco de dados e a aplicação estão hospedados.</li><li><strong>Provedor de e-mail (SMTP)</strong> — usado apenas para envio de e-mails transacionais (recuperação de senha, confirmações).</li></ul><p>Não compartilhamos seus dados com terceiros para fins comerciais ou publicitários.</p>',
+
+    'legal.privacy.s6_title' => 'Armazenamento, retenção e segurança',
+    'legal.privacy.s6_body'  => '<p>Seus dados são armazenados em servidores contratados pelo Controlador, protegidos por controles de acesso e transmissão criptografada (TLS). Senhas são armazenadas com hash bcrypt. Mantemos seus dados enquanto sua conta estiver ativa. Após solicitação de exclusão, os dados são apagados em até 30 dias, salvo obrigação legal de retenção.</p>',
+
+    'legal.privacy.s7_title' => 'Cookies e analytics',
+    'legal.privacy.s7_body'  => '<p>Utilizamos cookies estritamente necessários para manter sua sessão autenticada e para a funcionalidade "Lembrar-me" no login. Esses cookies não requerem consentimento.</p><p>Utilizamos o Google Analytics 4 para entender padrões de uso agregado da plataforma (páginas visitadas, fluxos usados). <strong>Nenhum dado financeiro é enviado</strong> — apenas métricas de navegação. Esse tratamento ocorre por padrão ao criar sua conta, e você pode revogar o consentimento a qualquer momento na aba "Privacidade" do seu perfil (<a href="/profile.php?tab=privacy">/profile.php</a>). Ao revogar, o rastreamento é interrompido imediatamente no próximo carregamento de página.</p>',
+
+    'legal.privacy.s8_title' => 'Seus direitos como titular (LGPD, art. 18)',
+    'legal.privacy.s8_body'  => '<p>Você pode, a qualquer momento e gratuitamente:</p><ul><li>Confirmar a existência de tratamento dos seus dados.</li><li>Acessar os dados que mantemos sobre você.</li><li>Corrigir dados incompletos, inexatos ou desatualizados.</li><li>Solicitar a anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade.</li><li>Solicitar a portabilidade dos seus dados.</li><li>Revogar o consentimento previamente concedido.</li><li>Solicitar a eliminação da sua conta e dos dados tratados com base no consentimento.</li></ul><p>Para exercer qualquer desses direitos, envie uma solicitação para <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>. Responderemos no prazo máximo de 15 dias corridos.</p>',
+
+    'legal.privacy.s9_title' => 'Transferência internacional de dados',
+    'legal.privacy.s9_body'  => '<p>Alguns subcontratados (em especial a OpenRouter) podem processar dados em servidores localizados fora do Brasil. Essa transferência observa as hipóteses previstas no art. 33 da LGPD e inclui mecanismos contratuais de proteção equivalentes aos aplicados no território nacional.</p>',
+
+    'legal.privacy.s10_title' => 'Alterações nesta Política',
+    'legal.privacy.s10_body'  => '<p>Esta Política pode ser atualizada para refletir mudanças no Serviço ou na legislação aplicável. Mudanças relevantes serão comunicadas pelo e-mail cadastrado ou por aviso no painel. A versão vigente estará sempre disponível nesta página, com a data da última atualização.</p>',
+
+    // ── Termos de Uso ────────────────────────────────────────
+    'legal.terms.title'   => 'Termos de Uso',
+    'legal.terms.intro'   => 'Estes Termos de Uso regulam a relação entre você (usuário) e Marcos Ortolani (operador do Money Planner). Ao criar uma conta, você declara ter lido, compreendido e aceito integralmente as condições descritas abaixo.',
+
+    'legal.terms.s1_title' => 'Aceitação dos termos',
+    'legal.terms.s1_body'  => '<p>O uso do Money Planner está condicionado ao aceite destes Termos e da Política de Privacidade. Se você não concordar com qualquer disposição, não deve criar conta nem utilizar o Serviço.</p>',
+
+    'legal.terms.s2_title' => 'Descrição do Serviço',
+    'legal.terms.s2_body'  => '<p>Money Planner é uma plataforma de gestão financeira pessoal que permite ao usuário registrar receitas, despesas, reservas, criptoativos e outros ativos, visualizar projeções e interagir com um Consultor IA sobre seus próprios dados. O Serviço é oferecido em modalidade gratuita, com possibilidade futura de planos pagos para recursos adicionais.</p>',
+
+    'legal.terms.s3_title' => 'Cadastro e responsabilidade da conta',
+    'legal.terms.s3_body'  => '<p>Para utilizar o Serviço, você deve fornecer dados verdadeiros no cadastro e manter suas credenciais em sigilo. Você é o único responsável por todas as atividades realizadas em sua conta. Suspeita de acesso não autorizado deve ser comunicada imediatamente para <a href="mailto:osaparecidos16@gmail.com">osaparecidos16@gmail.com</a>.</p>',
+
+    'legal.terms.s4_title' => 'Uso permitido',
+    'legal.terms.s4_body'  => '<p>Você se compromete a utilizar o Serviço exclusivamente para fins pessoais lícitos. É vedado:</p><ul><li>Tentar obter acesso não autorizado a contas de terceiros, ao banco de dados ou à infraestrutura.</li><li>Realizar engenharia reversa, scraping ou automatização abusiva da aplicação.</li><li>Utilizar o Serviço para processar dados de terceiros sem autorização.</li><li>Inserir conteúdo ilegal, ofensivo ou que infrinja direitos de terceiros.</li></ul>',
+
+    'legal.terms.s5_title' => 'Titularidade dos dados',
+    'legal.terms.s5_body'  => '<p>Todos os registros financeiros, orçamentos, reservas e demais dados inseridos por você permanecem de sua titularidade. O operador atua apenas como mantenedor da infraestrutura que armazena e processa esses dados em seu benefício.</p>',
+
+    'legal.terms.s6_title' => 'Disponibilidade e ausência de SLA',
+    'legal.terms.s6_body'  => '<p>O Serviço é prestado em regime de melhor esforço ("best effort"). Não há garantia formal de disponibilidade contínua (SLA). Manutenções programadas ou emergenciais podem ocorrer sem aviso prévio. Eventuais indisponibilidades serão corrigidas o mais rápido possível, mas não geram direito a indenização.</p>',
+
+    'legal.terms.s7_title' => 'Aviso importante — não é aconselhamento financeiro',
+    'legal.terms.s7_body'  => '<p>As informações, projeções e respostas geradas pelo Money Planner, incluindo aquelas produzidas pelo Consultor IA, <strong>não constituem aconselhamento financeiro, tributário, contábil ou jurídico</strong>. Elas são apenas ferramentas de organização pessoal. Decisões de investimento, crédito, tributação ou semelhantes devem ser tomadas com apoio de um profissional habilitado. O operador não se responsabiliza por decisões financeiras tomadas com base no Serviço.</p>',
+
+    'legal.terms.s8_title' => 'Encerramento da conta',
+    'legal.terms.s8_body'  => '<p>Você pode encerrar sua conta a qualquer momento, solicitando a exclusão por e-mail. O operador pode suspender ou encerrar contas que violem estes Termos, com notificação prévia quando possível. Após o encerramento, os dados são excluídos conforme definido na Política de Privacidade.</p>',
+
+    'legal.terms.s9_title' => 'Limitação de responsabilidade',
+    'legal.terms.s9_body'  => '<p>Na máxima extensão permitida pela legislação brasileira, o operador não se responsabiliza por danos indiretos, lucros cessantes ou perdas financeiras decorrentes do uso ou indisponibilidade do Serviço, ressalvados os casos de dolo ou culpa grave. O uso do Serviço é por sua conta e risco.</p>',
+
+    'legal.terms.s10_title' => 'Lei aplicável e foro',
+    'legal.terms.s10_body'  => '<p>Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca do domicílio do operador para dirimir eventuais controvérsias, salvo direito garantido por lei ao consumidor de escolher outro foro.</p>',
+
+    // =========================================================
+    // Desfazer (toast com countdown de 10s após CUD)
+    // =========================================================
+    'undo.button'      => 'Desfazer',
+    'undo.message'     => 'Se arrependeu? Você pode desfazer',
+    'undo.success'     => 'Ação desfeita.',
+    'undo.expired'     => 'Tempo esgotado para desfazer.',
+    'undo.unsupported' => 'Desfazer não disponível para este módulo.',
+    'undo.failed'      => 'Não foi possível desfazer.',
+
+    // =========================================================
+    // Auditoria (Tools → Auditoria)
+    // =========================================================
+    'audit.title'         => 'Auditoria',
+    'audit.subtitle'      => 'Histórico das suas ações nos últimos 30 dias',
+    'audit.empty'         => 'Nenhuma ação registrada para os filtros selecionados.',
+    'audit.yes'           => 'Sim',
+    'audit.no'            => 'Não',
+
+    // Filtros
+    'audit.filter_range'  => 'Período',
+    'audit.filter_action' => 'Ação',
+    'audit.filter_module' => 'Módulo',
+    'audit.filter_show_undone' => 'Mostrar desfeitas',
+    'audit.badge_undone'  => 'Desfeito',
+    'audit.range_1'       => 'Último 1 dia',
+    'audit.range_7'       => 'Últimos 7 dias',
+    'audit.range_30'      => 'Últimos 30 dias',
+    'audit.action_all'    => 'Todas as ações',
+    'audit.action_create' => 'Criação',
+    'audit.action_update' => 'Edição',
+    'audit.action_delete' => 'Exclusão',
+    'audit.module_all'    => 'Todos os módulos',
+    'audit.module_income' => 'Receitas',
+    'audit.module_expense' => 'Despesas',
+    'audit.module_reserve' => 'Reservas',
+    'audit.module_asset'  => 'Patrimônio',
+    'audit.module_crypto' => 'Cripto',
+    'audit.module_budget' => 'Orçamentos',
+    'audit.module_person' => 'Pessoas',
+    'audit.module_profile' => 'Perfil',
+
+    // Colunas da tabela
+    'audit.col_when'    => 'Quando',
+    'audit.col_module'  => 'Módulo',
+    'audit.col_action'  => 'Ação',
+    'audit.col_label'   => 'Descrição',
+    'audit.col_details' => 'Detalhes',
+
+    // Modal de diff
+    'audit.diff.title'      => 'Detalhes da ação',
+    'audit.diff.field'      => 'Campo',
+    'audit.diff.value'      => 'Valor',
+    'audit.diff.before'     => 'Antes',
+    'audit.diff.after'      => 'Depois',
+    'audit.diff.no_changes' => 'Nenhuma alteração observável neste registro.',
+
+    // Rótulos de campo (usados no diff)
+    'audit.field.description'         => 'Descrição',
+    'audit.field.amount'              => 'Valor',
+    'audit.field.value'               => 'Valor',
+    'audit.field.balance'             => 'Saldo',
+    'audit.field.original_balance'    => 'Saldo original',
+    'audit.field.currency'            => 'Moeda',
+    'audit.field.category'            => 'Categoria',
+    'audit.field.expense_nature'      => 'Natureza',
+    'audit.field.entry_type'          => 'Tipo',
+    'audit.field.person_id'           => 'Pessoa',
+    'audit.field.person_name'         => 'Pessoa (nome)',
+    'audit.field.start_date'          => 'Início',
+    'audit.field.end_date'            => 'Fim',
+    'audit.field.recurrence_interval' => 'Intervalo',
+    'audit.field.recurrence_unit'     => 'Unidade',
+    'audit.field.name'                => 'Nome',
+    'audit.field.phone'               => 'Telefone',
+    'audit.field.asset_type'          => 'Tipo do patrimônio',
+    'audit.field.reserve_type'        => 'Tipo da reserva',
+    'audit.field.from_balance'        => 'Sai do saldo',
+    'audit.field.yield_enabled'       => 'Rendimento ativo',
+    'audit.field.yield_type'          => 'Tipo de rendimento',
+    'audit.field.yield_rate_value'    => 'Taxa',
+    'audit.field.yield_frequency'     => 'Frequência',
+    'audit.field.yield_mode'          => 'Modo',
+    'audit.field.yield_start_date'    => 'Início do rendimento',
+    'audit.field.crypto_symbol'       => 'Símbolo',
+    'audit.field.amount_btc'          => 'Quantidade',
+    'audit.field.purchase_price_usd'  => 'Preço de compra (USD)',
+    'audit.field.purchase_date'       => 'Data da compra',
+    'audit.field.notes'               => 'Notas',
+    'audit.field.active'              => 'Ativo',
+    'audit.field.password_hash'       => 'Senha',
+    'audit.field.profile_photo'       => 'Foto de perfil',
+    'audit.field.analytics_consent_at' => 'Consentimento Analytics',
 ];
