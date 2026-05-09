@@ -67,6 +67,24 @@ class AuditLog
     }
 
     /**
+     * Same as find() but also enforces a freshness window. The comparison
+     * is made entirely in MySQL (NOW() vs created_at) so PHP's timezone
+     * does not matter — both sides of the inequality use the same MySQL
+     * session timezone.
+     */
+    public function findRecent(int $id, int $userId, int $maxAgeSeconds): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM audit_log
+             WHERE id = ? AND user_id = ?
+               AND created_at >= (NOW() - INTERVAL ? SECOND)
+             LIMIT 1'
+        );
+        $stmt->execute([$id, $userId, $maxAgeSeconds]);
+        return $stmt->fetch() ?: null;
+    }
+
+    /**
      * Lists audit rows for a user, newest first, with optional filters.
      * - $module = null      → any module
      * - $action = null      → any action
