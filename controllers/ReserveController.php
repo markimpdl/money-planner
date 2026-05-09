@@ -12,6 +12,7 @@ require_once ROOT_PATH . '/models/Expense.php';
 require_once ROOT_PATH . '/services/ExchangeRateService.php';
 require_once ROOT_PATH . '/services/FinancialIndexService.php';
 require_once ROOT_PATH . '/services/YieldService.php';
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class ReserveController
 {
@@ -22,6 +23,7 @@ class ReserveController
     private ExchangeRateService  $rateService;
     private FinancialIndexService $indexService;
     private YieldService         $yieldService;
+    private AuditService         $audit;
 
     public function __construct()
     {
@@ -32,6 +34,7 @@ class ReserveController
         $this->rateService   = new ExchangeRateService();
         $this->indexService  = new FinancialIndexService();
         $this->yieldService  = new YieldService();
+        $this->audit         = new AuditService();
     }
 
     // ----------------------------------------------------------
@@ -86,11 +89,24 @@ class ReserveController
 
             if (empty($errors)) {
                 if ($isEdit) {
+                    $before = $reserve;
                     $this->model->update($id, $userId, $data);
-                    flash('success', __t('flash.reserve.updated'));
+                    $after  = $this->model->find($id, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'reserve', AuditService::ACTION_UPDATE,
+                        $id, $this->entityLabel($after ?? $data),
+                        $before, $after,
+                    );
+                    flash('success', __t('flash.reserve.updated'), $auditId ?: null);
                 } else {
-                    $this->model->create($userId, $data);
-                    flash('success', __t('flash.reserve.created'));
+                    $newId = $this->model->create($userId, $data);
+                    $after = $this->model->find($newId, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'reserve', AuditService::ACTION_CREATE,
+                        $newId, $this->entityLabel($after ?? $data),
+                        null, $after,
+                    );
+                    flash('success', __t('flash.reserve.created'), $auditId ?: null);
                     ga_queue_event('add_reserve_completed');
                 }
                 redirect('/reserves.php');
@@ -234,7 +250,7 @@ class ReserveController
 
             $incomeId = $this->incomeModel->create($userId, [
                 'person_id'   => null,
-                'description' => 'Retirada da reserva: ' . $reserve['name'],
+                'description' => __t('movement.withdraw.description', ['name' => $reserve['name']]),
                 'amount'      => $amount,
                 'currency'    => $reserve['currency'],
                 'entry_type'  => 'unique',
@@ -299,6 +315,11 @@ class ReserveController
             redirect('/reserves.php?action=movements&id=' . $id);
         }
 
+        if (mb_strlen($description) > 255) {
+            flash('danger', __t('err.movement.desc_max'));
+            redirect('/reserves.php?action=movements&id=' . $id);
+        }
+
         $pdo = db();
         try {
             $pdo->beginTransaction();
@@ -347,10 +368,17 @@ class ReserveController
         $this->requirePost();
         csrf_verify();
 
-        $userId = auth_id();
-        if ($id > 0 && $this->model->find($id, $userId)) {
+        $userId  = auth_id();
+        $reserve = $id > 0 ? $this->model->find($id, $userId) : null;
+        if ($reserve) {
             $this->model->deactivate($id, $userId);
-            flash('success', __t('flash.reserve.deactivated'));
+            $after = $this->model->find($id, $userId);
+            $auditId = $this->audit->record(
+                $userId, 'reserve', AuditService::ACTION_UPDATE,
+                $id, $this->entityLabel($reserve),
+                $reserve, $after,
+            );
+            flash('success', __t('flash.reserve.deactivated'), $auditId ?: null);
         }
         redirect('/reserves.php');
     }
@@ -360,10 +388,17 @@ class ReserveController
         $this->requirePost();
         csrf_verify();
 
-        $userId = auth_id();
-        if ($id > 0 && $this->model->find($id, $userId)) {
+        $userId  = auth_id();
+        $reserve = $id > 0 ? $this->model->find($id, $userId) : null;
+        if ($reserve) {
             $this->model->reactivate($id, $userId);
-            flash('success', __t('flash.reserve.reactivated'));
+            $after = $this->model->find($id, $userId);
+            $auditId = $this->audit->record(
+                $userId, 'reserve', AuditService::ACTION_UPDATE,
+                $id, $this->entityLabel($reserve),
+                $reserve, $after,
+            );
+            flash('success', __t('flash.reserve.reactivated'), $auditId ?: null);
         }
         redirect('/reserves.php');
     }
@@ -407,7 +442,14 @@ class ReserveController
             $this->model->delete($id, $userId);
 
             $pdo->commit();
-            flash('success', __t('flash.reserve.deleted'));
+
+            $cascadedCount = count($incomeIds) + count($expenseIds) + count($movements);
+            $auditId = $this->audit->record(
+                $userId, 'reserve', AuditService::ACTION_DELETE,
+                $id, $this->entityLabel($reserve, $cascadedCount),
+                $reserve, null,
+            );
+            flash('success', __t('flash.reserve.deleted'), $auditId ?: null);
         } catch (Throwable $e) {
             $pdo->rollBack();
             flash('danger', __t('flash.reserve.delete_error'));
@@ -496,5 +538,17 @@ class ReserveController
         }
 
         return $errors;
+    }
+
+    private function entityLabel(array $row, int $cascadedCount = 0): string
+    {
+        $name     = (string)($row['name'] ?? '');
+        $balance  = number_format((float)($row['balance'] ?? 0), 2, ',', '.');
+        $currency = (string)($row['currency'] ?? '');
+        $label    = trim("{$name} — {$balance} {$currency}");
+        if ($cascadedCount > 0) {
+            $label .= " (+{$cascadedCount} cascata)";
+        }
+        return mb_substr($label, 0, 255);
     }
 }
