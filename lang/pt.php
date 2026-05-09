@@ -23,6 +23,7 @@ return [
     'nav.toggle_lang' => 'English',
     'nav.tools'       => 'Ferramentas',
     'nav.consultant'  => 'Consultor',
+    'nav.audit'       => 'Auditoria',
 
     // =========================================================
     // Consultor Financeiro
@@ -717,6 +718,8 @@ return [
     'onboarding.step_projections_body'  => 'Veja receitas, despesas e patrimônio projetados para os próximos 12, 24 ou 36 meses.',
     'onboarding.step_consultant_title'  => 'Consultor IA',
     'onboarding.step_consultant_body'   => 'Pergunte qualquer coisa sobre suas finanças. O IA tem acesso aos seus dados e pode ajudar no planejamento.',
+    'onboarding.step_audit_title'       => 'Auditoria',
+    'onboarding.step_audit_body'        => 'Veja aqui o histórico de tudo que você cadastrou, editou ou excluiu nos últimos 30 dias — útil para conferir mudanças ou desfazer pequenos enganos.',
     'onboarding.step_done_title'        => 'Tudo pronto!',
     'onboarding.step_done_body'         => 'Agora você conhece as principais funcionalidades. Reabra este guia pelo botão <strong>Mostrar Guia</strong> no dashboard.',
 
@@ -864,4 +867,85 @@ return [
 
     'legal.terms.s10_title' => 'Lei aplicável e foro',
     'legal.terms.s10_body'  => '<p>Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca do domicílio do operador para dirimir eventuais controvérsias, salvo direito garantido por lei ao consumidor de escolher outro foro.</p>',
+
+    // =========================================================
+    // Auditoria (Tools → Auditoria)
+    // =========================================================
+    'audit.title'         => 'Auditoria',
+    'audit.subtitle'      => 'Histórico das suas ações nos últimos 30 dias',
+    'audit.empty'         => 'Nenhuma ação registrada para os filtros selecionados.',
+    'audit.yes'           => 'Sim',
+    'audit.no'            => 'Não',
+
+    // Filtros
+    'audit.filter_range'  => 'Período',
+    'audit.filter_action' => 'Ação',
+    'audit.filter_module' => 'Módulo',
+    'audit.range_1'       => 'Último 1 dia',
+    'audit.range_7'       => 'Últimos 7 dias',
+    'audit.range_30'      => 'Últimos 30 dias',
+    'audit.action_all'    => 'Todas as ações',
+    'audit.action_create' => 'Criação',
+    'audit.action_update' => 'Edição',
+    'audit.action_delete' => 'Exclusão',
+    'audit.module_all'    => 'Todos os módulos',
+    'audit.module_income' => 'Receitas',
+    'audit.module_expense' => 'Despesas',
+    'audit.module_reserve' => 'Reservas',
+    'audit.module_asset'  => 'Patrimônio',
+    'audit.module_crypto' => 'Cripto',
+    'audit.module_budget' => 'Orçamentos',
+    'audit.module_person' => 'Pessoas',
+    'audit.module_profile' => 'Perfil',
+
+    // Colunas da tabela
+    'audit.col_when'    => 'Quando',
+    'audit.col_module'  => 'Módulo',
+    'audit.col_action'  => 'Ação',
+    'audit.col_label'   => 'Descrição',
+    'audit.col_details' => 'Detalhes',
+
+    // Modal de diff
+    'audit.diff.title'      => 'Detalhes da ação',
+    'audit.diff.field'      => 'Campo',
+    'audit.diff.value'      => 'Valor',
+    'audit.diff.before'     => 'Antes',
+    'audit.diff.after'      => 'Depois',
+    'audit.diff.no_changes' => 'Nenhuma alteração observável neste registro.',
+
+    // Rótulos de campo (usados no diff)
+    'audit.field.description'         => 'Descrição',
+    'audit.field.amount'              => 'Valor',
+    'audit.field.value'               => 'Valor',
+    'audit.field.balance'             => 'Saldo',
+    'audit.field.original_balance'    => 'Saldo original',
+    'audit.field.currency'            => 'Moeda',
+    'audit.field.category'            => 'Categoria',
+    'audit.field.expense_nature'      => 'Natureza',
+    'audit.field.entry_type'          => 'Tipo',
+    'audit.field.person_id'           => 'Pessoa',
+    'audit.field.start_date'          => 'Início',
+    'audit.field.end_date'            => 'Fim',
+    'audit.field.recurrence_interval' => 'Intervalo',
+    'audit.field.recurrence_unit'     => 'Unidade',
+    'audit.field.name'                => 'Nome',
+    'audit.field.phone'               => 'Telefone',
+    'audit.field.asset_type'          => 'Tipo do patrimônio',
+    'audit.field.reserve_type'        => 'Tipo da reserva',
+    'audit.field.from_balance'        => 'Sai do saldo',
+    'audit.field.yield_enabled'       => 'Rendimento ativo',
+    'audit.field.yield_type'          => 'Tipo de rendimento',
+    'audit.field.yield_rate_value'    => 'Taxa',
+    'audit.field.yield_frequency'     => 'Frequência',
+    'audit.field.yield_mode'          => 'Modo',
+    'audit.field.yield_start_date'    => 'Início do rendimento',
+    'audit.field.crypto_symbol'       => 'Símbolo',
+    'audit.field.amount_btc'          => 'Quantidade',
+    'audit.field.purchase_price_usd'  => 'Preço de compra (USD)',
+    'audit.field.purchase_date'       => 'Data da compra',
+    'audit.field.notes'               => 'Notas',
+    'audit.field.active'              => 'Ativo',
+    'audit.field.password_hash'       => 'Senha',
+    'audit.field.profile_photo'       => 'Foto de perfil',
+    'audit.field.analytics_consent_at' => 'Consentimento Analytics',
 ];
