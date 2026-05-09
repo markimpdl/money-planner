@@ -18,7 +18,8 @@ if (empty($flash['audit_id'])) {
        role="status"
        aria-live="polite"
        aria-atomic="true"
-       data-bs-autohide="false">
+       data-bs-autohide="false"
+       style="background-color:#ffffff;--bs-toast-bg:#ffffff;">
     <div class="d-flex align-items-center gap-2 p-3">
       <i class="bi bi-arrow-counterclockwise text-primary fs-5"></i>
       <span class="me-auto small">

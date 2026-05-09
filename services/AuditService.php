@@ -89,21 +89,14 @@ class AuditService
      * Returns an audit row only if it belongs to the user AND was created
      * within the last $maxAgeSeconds (default 10s — the UNDO window).
      * Returns null otherwise. Used by the UNDO endpoint to validate tokens.
+     *
+     * The freshness check happens inside MySQL (NOW() vs created_at), so
+     * a mismatch between PHP's date_default_timezone and the MySQL
+     * session timezone cannot cause false expirations.
      */
     public function findRecent(int $userId, int $auditId, int $maxAgeSeconds = 10): ?array
     {
-        $row = $this->model->find($auditId, $userId);
-        if (!$row) {
-            return null;
-        }
-        $createdTs = strtotime($row['created_at']);
-        if ($createdTs === false) {
-            return null;
-        }
-        if ((time() - $createdTs) > $maxAgeSeconds) {
-            return null;
-        }
-        return $row;
+        return $this->model->findRecent($auditId, $userId, $maxAgeSeconds);
     }
 
     /**
