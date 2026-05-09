@@ -934,6 +934,7 @@ return [
     'audit.field.expense_nature'      => 'Nature',
     'audit.field.entry_type'          => 'Type',
     'audit.field.person_id'           => 'Person',
+    'audit.field.person_name'         => 'Person (name)',
     'audit.field.start_date'          => 'Start',
     'audit.field.end_date'            => 'End',
     'audit.field.recurrence_interval' => 'Interval',
