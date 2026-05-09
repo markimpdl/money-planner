@@ -5,16 +5,19 @@
 
 require_once ROOT_PATH . '/models/Asset.php';
 require_once ROOT_PATH . '/services/ExchangeRateService.php';
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class AssetController
 {
     private Asset               $model;
     private ExchangeRateService $rateService;
+    private AuditService        $audit;
 
     public function __construct()
     {
         $this->model       = new Asset();
         $this->rateService = new ExchangeRateService();
+        $this->audit       = new AuditService();
     }
 
     // ----------------------------------------------------------
@@ -67,11 +70,24 @@ class AssetController
 
             if (empty($errors)) {
                 if ($id !== null) {
+                    $before = $asset;
                     $this->model->update($id, $userId, $data);
-                    flash('success', __t('flash.asset.updated'));
+                    $after  = $this->model->find($id, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'asset', AuditService::ACTION_UPDATE,
+                        $id, $this->entityLabel($after ?? $data),
+                        $before, $after,
+                    );
+                    flash('success', __t('flash.asset.updated'), $auditId ?: null);
                 } else {
-                    $this->model->create($userId, $data);
-                    flash('success', __t('flash.asset.created'));
+                    $newId = $this->model->create($userId, $data);
+                    $after = $this->model->find($newId, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'asset', AuditService::ACTION_CREATE,
+                        $newId, $this->entityLabel($after ?? $data),
+                        null, $after,
+                    );
+                    flash('success', __t('flash.asset.created'), $auditId ?: null);
                 }
                 redirect('/assets.php');
             }
@@ -96,9 +112,16 @@ class AssetController
         csrf_verify();
 
         $userId = auth_id();
-        if ($id > 0 && $this->model->find($id, $userId)) {
+        $asset  = $id > 0 ? $this->model->find($id, $userId) : null;
+        if ($asset) {
             $this->model->deactivate($id, $userId);
-            flash('success', __t('flash.asset.deactivated'));
+            $after = $this->model->find($id, $userId);
+            $auditId = $this->audit->record(
+                $userId, 'asset', AuditService::ACTION_UPDATE,
+                $id, $this->entityLabel($asset),
+                $asset, $after,
+            );
+            flash('success', __t('flash.asset.deactivated'), $auditId ?: null);
         }
         redirect('/assets.php');
     }
@@ -111,9 +134,16 @@ class AssetController
         csrf_verify();
 
         $userId = auth_id();
-        if ($id > 0 && $this->model->find($id, $userId)) {
+        $asset  = $id > 0 ? $this->model->find($id, $userId) : null;
+        if ($asset) {
             $this->model->reactivate($id, $userId);
-            flash('success', __t('flash.asset.reactivated'));
+            $after = $this->model->find($id, $userId);
+            $auditId = $this->audit->record(
+                $userId, 'asset', AuditService::ACTION_UPDATE,
+                $id, $this->entityLabel($asset),
+                $asset, $after,
+            );
+            flash('success', __t('flash.asset.reactivated'), $auditId ?: null);
         }
         redirect('/assets.php');
     }
@@ -126,9 +156,15 @@ class AssetController
         csrf_verify();
 
         $userId = auth_id();
-        if ($id > 0 && $this->model->find($id, $userId)) {
+        $asset  = $id > 0 ? $this->model->find($id, $userId) : null;
+        if ($asset) {
             $this->model->delete($id, $userId);
-            flash('success', __t('flash.asset.deleted'));
+            $auditId = $this->audit->record(
+                $userId, 'asset', AuditService::ACTION_DELETE,
+                $id, $this->entityLabel($asset),
+                $asset, null,
+            );
+            flash('success', __t('flash.asset.deleted'), $auditId ?: null);
         } else {
             flash('danger', __t('flash.asset.not_found'));
         }
@@ -173,5 +209,13 @@ class AssetController
         }
 
         return $errors;
+    }
+
+    private function entityLabel(array $row): string
+    {
+        $name     = (string)($row['name'] ?? '');
+        $value    = number_format((float)($row['value'] ?? 0), 2, ',', '.');
+        $currency = (string)($row['currency'] ?? '');
+        return mb_substr(trim("{$name} — {$value} {$currency}"), 0, 255);
     }
 }

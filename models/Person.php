@@ -51,13 +51,14 @@ class Person
     // Escrita
     // ----------------------------------------------------------
 
-    public function create(int $userId, array $data): bool
+    public function create(int $userId, array $data): int
     {
         $stmt = $this->pdo->prepare(
             'INSERT INTO people (user_id, name, active, created_at, updated_at)
              VALUES (?, ?, 1, NOW(), NOW())'
         );
-        return $stmt->execute([$userId, $data['name']]);
+        $stmt->execute([$userId, $data['name']]);
+        return (int)$this->pdo->lastInsertId();
     }
 
     public function update(int $id, int $userId, array $data): bool

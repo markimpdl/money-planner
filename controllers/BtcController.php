@@ -5,16 +5,19 @@
 
 require_once ROOT_PATH . '/models/BtcHolding.php';
 require_once ROOT_PATH . '/services/ExchangeRateService.php';
+require_once ROOT_PATH . '/services/AuditService.php';
 
 class BtcController
 {
     private BtcHolding          $model;
     private ExchangeRateService $rateService;
+    private AuditService        $audit;
 
     public function __construct()
     {
         $this->model       = new BtcHolding();
         $this->rateService = new ExchangeRateService();
+        $this->audit       = new AuditService();
     }
 
     public function index(): void
@@ -95,11 +98,24 @@ class BtcController
 
             if (empty($errors)) {
                 if ($id !== null) {
+                    $before = $holding;
                     $this->model->update($id, $userId, $data);
-                    flash('success', __t('flash.btc.updated'));
+                    $after  = $this->model->find($id, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'crypto', AuditService::ACTION_UPDATE,
+                        $id, $this->entityLabel($after ?? $data),
+                        $before, $after,
+                    );
+                    flash('success', __t('flash.btc.updated'), $auditId ?: null);
                 } else {
-                    $this->model->create($userId, $data);
-                    flash('success', __t('flash.btc.created'));
+                    $newId = $this->model->create($userId, $data);
+                    $after = $this->model->find($newId, $userId);
+                    $auditId = $this->audit->record(
+                        $userId, 'crypto', AuditService::ACTION_CREATE,
+                        $newId, $this->entityLabel($after ?? $data),
+                        null, $after,
+                    );
+                    flash('success', __t('flash.btc.created'), $auditId ?: null);
                 }
                 redirect('/btc.php');
             }
@@ -119,10 +135,16 @@ class BtcController
         }
         csrf_verify();
 
-        $userId = auth_id();
-        if ($id > 0 && $this->model->find($id, $userId)) {
+        $userId  = auth_id();
+        $holding = $id > 0 ? $this->model->find($id, $userId) : null;
+        if ($holding) {
             $this->model->delete($id, $userId);
-            flash('success', __t('flash.btc.deleted'));
+            $auditId = $this->audit->record(
+                $userId, 'crypto', AuditService::ACTION_DELETE,
+                $id, $this->entityLabel($holding),
+                $holding, null,
+            );
+            flash('success', __t('flash.btc.deleted'), $auditId ?: null);
         }
         redirect('/btc.php');
     }
@@ -161,5 +183,12 @@ class BtcController
         }
 
         return $errors;
+    }
+
+    private function entityLabel(array $row): string
+    {
+        $symbol = (string)($row['crypto_symbol'] ?? 'BTC');
+        $qty    = rtrim(rtrim(number_format((float)($row['amount_btc'] ?? 0), 8, ',', '.'), '0'), ',');
+        return mb_substr(trim("{$symbol} — {$qty}"), 0, 255);
     }
 }
