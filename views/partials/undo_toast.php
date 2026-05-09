@@ -39,7 +39,9 @@ if (empty($flash['audit_id'])) {
   </div>
 </div>
 <script>
-(function () {
+// Bootstrap JS é carregado pelo footer.php (depois deste script).
+// DOMContentLoaded garante que window.bootstrap já existe quando rodarmos.
+document.addEventListener('DOMContentLoaded', function () {
     const toastEl = document.getElementById('undoToast');
     if (!toastEl || !window.bootstrap) return;
     const secondsEl = document.getElementById('undoSeconds');
@@ -57,5 +59,5 @@ if (empty($flash['audit_id'])) {
             toast.hide();
         }
     }, 1000);
-})();
+});
 </script>
