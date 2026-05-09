@@ -270,7 +270,7 @@ class AuditController
         // Booleans
         if (in_array($field, ['active', 'from_balance', 'yield_enabled'], true)) {
             $isTrue = ($value === true || $value === 1 || $value === '1' || $value === 'true');
-            return $isTrue ? __t('yes') : __t('no');
+            return $isTrue ? __t('audit.yes') : __t('audit.no');
         }
 
         return (string)$value;

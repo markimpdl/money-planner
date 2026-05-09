@@ -994,6 +994,7 @@ $tourSteps = [
     ['element' => '#nav-btc',               'title' => __t('onboarding.step_btc_title'),        'intro' => __t('onboarding.step_btc_body')],
     ['element' => '#nav-projections',       'title' => __t('onboarding.step_projections_title'),'intro' => __t('onboarding.step_projections_body')],
     ['element' => '#nav-consultant',        'title' => __t('onboarding.step_consultant_title'), 'intro' => __t('onboarding.step_consultant_body')],
+    ['element' => '#nav-audit',             'title' => __t('onboarding.step_audit_title'),      'intro' => __t('onboarding.step_audit_body')],
     ['title' => __t('onboarding.step_done_title'),       'intro' => __t('onboarding.step_done_body')],
 ];
 ?>

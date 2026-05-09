@@ -23,6 +23,7 @@ return [
     'nav.toggle_lang' => 'Português',
     'nav.tools'       => 'Tools',
     'nav.consultant'  => 'Consultant',
+    'nav.audit'       => 'Audit log',
 
     // =========================================================
     // Financial Consultant
@@ -717,6 +718,8 @@ return [
     'onboarding.step_projections_body'  => 'See projected income, expenses and total wealth for the next 12, 24 or 36 months.',
     'onboarding.step_consultant_title'  => 'AI Consultant',
     'onboarding.step_consultant_body'   => 'Ask anything about your finances. The AI has access to your data and can help you plan.',
+    'onboarding.step_audit_title'       => 'Audit log',
+    'onboarding.step_audit_body'        => 'See here the history of everything you created, edited or deleted in the last 30 days — handy for double-checking changes or undoing small mistakes.',
     'onboarding.step_done_title'        => "You're all set!",
     'onboarding.step_done_body'         => 'You now know the main features. Reopen this guide anytime with the <strong>Show Guide</strong> button.',
 
@@ -864,4 +867,85 @@ return [
 
     'legal.terms.s10_title' => 'Applicable law and jurisdiction',
     'legal.terms.s10_body'  => '<p>These Terms are governed by the laws of the Federative Republic of Brazil. The courts of the operator\'s domicile are elected to settle any disputes, without prejudice to rights guaranteed by law to consumers to choose another forum.</p>',
+
+    // =========================================================
+    // Audit log (Tools → Audit)
+    // =========================================================
+    'audit.title'         => 'Audit log',
+    'audit.subtitle'      => 'History of your actions over the last 30 days',
+    'audit.empty'         => 'No actions recorded for the selected filters.',
+    'audit.yes'           => 'Yes',
+    'audit.no'            => 'No',
+
+    // Filters
+    'audit.filter_range'  => 'Range',
+    'audit.filter_action' => 'Action',
+    'audit.filter_module' => 'Module',
+    'audit.range_1'       => 'Last 1 day',
+    'audit.range_7'       => 'Last 7 days',
+    'audit.range_30'      => 'Last 30 days',
+    'audit.action_all'    => 'All actions',
+    'audit.action_create' => 'Create',
+    'audit.action_update' => 'Update',
+    'audit.action_delete' => 'Delete',
+    'audit.module_all'    => 'All modules',
+    'audit.module_income' => 'Incomes',
+    'audit.module_expense' => 'Expenses',
+    'audit.module_reserve' => 'Reserves',
+    'audit.module_asset'  => 'Assets',
+    'audit.module_crypto' => 'Crypto',
+    'audit.module_budget' => 'Budgets',
+    'audit.module_person' => 'People',
+    'audit.module_profile' => 'Profile',
+
+    // Table columns
+    'audit.col_when'    => 'When',
+    'audit.col_module'  => 'Module',
+    'audit.col_action'  => 'Action',
+    'audit.col_label'   => 'Description',
+    'audit.col_details' => 'Details',
+
+    // Diff modal
+    'audit.diff.title'      => 'Action details',
+    'audit.diff.field'      => 'Field',
+    'audit.diff.value'      => 'Value',
+    'audit.diff.before'     => 'Before',
+    'audit.diff.after'      => 'After',
+    'audit.diff.no_changes' => 'No observable changes on this record.',
+
+    // Field labels (used in diff)
+    'audit.field.description'         => 'Description',
+    'audit.field.amount'              => 'Amount',
+    'audit.field.value'               => 'Value',
+    'audit.field.balance'             => 'Balance',
+    'audit.field.original_balance'    => 'Original balance',
+    'audit.field.currency'            => 'Currency',
+    'audit.field.category'            => 'Category',
+    'audit.field.expense_nature'      => 'Nature',
+    'audit.field.entry_type'          => 'Type',
+    'audit.field.person_id'           => 'Person',
+    'audit.field.start_date'          => 'Start',
+    'audit.field.end_date'            => 'End',
+    'audit.field.recurrence_interval' => 'Interval',
+    'audit.field.recurrence_unit'     => 'Unit',
+    'audit.field.name'                => 'Name',
+    'audit.field.phone'               => 'Phone',
+    'audit.field.asset_type'          => 'Asset type',
+    'audit.field.reserve_type'        => 'Reserve type',
+    'audit.field.from_balance'        => 'From balance',
+    'audit.field.yield_enabled'       => 'Yield enabled',
+    'audit.field.yield_type'          => 'Yield type',
+    'audit.field.yield_rate_value'    => 'Rate',
+    'audit.field.yield_frequency'     => 'Frequency',
+    'audit.field.yield_mode'          => 'Mode',
+    'audit.field.yield_start_date'    => 'Yield start date',
+    'audit.field.crypto_symbol'       => 'Symbol',
+    'audit.field.amount_btc'          => 'Quantity',
+    'audit.field.purchase_price_usd'  => 'Purchase price (USD)',
+    'audit.field.purchase_date'       => 'Purchase date',
+    'audit.field.notes'               => 'Notes',
+    'audit.field.active'              => 'Active',
+    'audit.field.password_hash'       => 'Password',
+    'audit.field.profile_photo'       => 'Profile photo',
+    'audit.field.analytics_consent_at' => 'Analytics consent',
 ];

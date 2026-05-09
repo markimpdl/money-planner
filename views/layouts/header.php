@@ -153,6 +153,12 @@ if (!empty($_SESSION['ga_queued_event'])) {
       </a>
     </li>
     <li class="nav-item">
+      <a id="nav-audit" href="<?= APP_URL ?>/audit.php"
+         class="nav-link <?= ($activePage ?? '') === 'audit' ? 'active' : '' ?>">
+        <i class="bi bi-clock-history"></i> <?= __t('nav.audit') ?>
+      </a>
+    </li>
+    <li class="nav-item">
       <a href="<?= APP_URL ?>/plans.php"
          class="nav-link <?= ($activePage ?? '') === 'plans' ? 'active' : '' ?>">
         <i class="bi bi-stars"></i> <?= __t('nav.plans') ?>
