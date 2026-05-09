@@ -62,6 +62,17 @@ $actionBadge = [
           <?php endforeach; ?>
         </select>
       </div>
+
+      <div class="col-sm-4 col-md-3 d-flex align-items-end">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="show_undone" value="1"
+                 id="show_undone" <?= $selectedShowUndone ? 'checked' : '' ?>
+                 onchange="this.form.submit()">
+          <label class="form-check-label small" for="show_undone">
+            <?= __t('audit.filter_show_undone') ?>
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 </form>
@@ -85,9 +96,13 @@ $actionBadge = [
       </thead>
       <tbody>
         <?php foreach ($rows as $row): ?>
-          <?php $badgeClass = $actionBadge[$row['action']] ?? 'bg-light text-dark'; ?>
-          <tr>
-            <td class="text-muted small">
+          <?php
+            $badgeClass = $actionBadge[$row['action']] ?? 'bg-light text-dark';
+            $isUndone   = !empty($row['undone_at']);
+            $rowClass   = $isUndone ? 'text-muted' : '';
+          ?>
+          <tr class="<?= $rowClass ?>">
+            <td class="small">
               <?= e(date('d/m/Y H:i', strtotime($row['created_at']))) ?>
             </td>
             <td>
@@ -99,8 +114,13 @@ $actionBadge = [
               <span class="badge <?= $badgeClass ?>">
                 <?= __t('audit.action_' . $row['action']) ?>
               </span>
+              <?php if ($isUndone): ?>
+                <span class="badge bg-secondary ms-1" title="<?= e(date('d/m/Y H:i', strtotime($row['undone_at']))) ?>">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i><?= __t('audit.badge_undone') ?>
+                </span>
+              <?php endif; ?>
             </td>
-            <td class="fw-semibold">
+            <td class="fw-semibold <?= $isUndone ? 'text-decoration-line-through' : '' ?>">
               <?= e((string)($row['entity_label'] ?? '')) ?>
             </td>
             <td class="text-end">

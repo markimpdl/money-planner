@@ -891,6 +891,8 @@ return [
     'audit.filter_range'  => 'Período',
     'audit.filter_action' => 'Ação',
     'audit.filter_module' => 'Módulo',
+    'audit.filter_show_undone' => 'Mostrar desfeitas',
+    'audit.badge_undone'  => 'Desfeito',
     'audit.range_1'       => 'Último 1 dia',
     'audit.range_7'       => 'Últimos 7 dias',
     'audit.range_30'      => 'Últimos 30 dias',

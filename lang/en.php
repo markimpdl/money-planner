@@ -891,6 +891,8 @@ return [
     'audit.filter_range'  => 'Range',
     'audit.filter_action' => 'Action',
     'audit.filter_module' => 'Module',
+    'audit.filter_show_undone' => 'Show undone',
+    'audit.badge_undone'  => 'Undone',
     'audit.range_1'       => 'Last 1 day',
     'audit.range_7'       => 'Last 7 days',
     'audit.range_30'      => 'Last 30 days',

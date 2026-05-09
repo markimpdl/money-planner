@@ -52,12 +52,15 @@ class AuditController
             $module = 'all';
         }
 
+        $showUndone = ($_GET['show_undone'] ?? '') === '1';
+
         // ── Query ───────────────────────────────────────────────────
         $rows = $this->audit->listByUser(
             $userId,
             $module === 'all' ? null : $module,
             $action === 'all' ? null : $action,
             $range,
+            $showUndone,
         );
 
         // ── Pre-compute the detail HTML for each audit so the view
@@ -75,6 +78,7 @@ class AuditController
         $selectedRange   = $range;
         $selectedAction  = $action;
         $selectedModule  = $module;
+        $selectedShowUndone = $showUndone;
 
         $activePage = 'audit';
         $pageTitle  = __t('audit.title');

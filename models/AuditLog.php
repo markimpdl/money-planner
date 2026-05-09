@@ -77,6 +77,7 @@ class AuditLog
         $stmt = $this->pdo->prepare(
             'SELECT * FROM audit_log
              WHERE id = ? AND user_id = ?
+               AND undone_at IS NULL
                AND created_at >= (NOW() - INTERVAL ? SECOND)
              LIMIT 1'
         );
@@ -86,19 +87,24 @@ class AuditLog
 
     /**
      * Lists audit rows for a user, newest first, with optional filters.
-     * - $module = null      → any module
-     * - $action = null      → any action
-     * - $sinceDays = null   → no lower bound on created_at
+     * - $module = null       → any module
+     * - $action = null       → any action
+     * - $sinceDays = null    → no lower bound on created_at
+     * - $includeUndone=false → omit rows whose action was reverted
      */
     public function listByUser(
         int $userId,
         ?string $module = null,
         ?string $action = null,
         ?int $sinceDays = null,
+        bool $includeUndone = false,
     ): array {
         $sql      = 'SELECT * FROM audit_log WHERE user_id = ?';
         $bindings = [$userId];
 
+        if (!$includeUndone) {
+            $sql .= ' AND undone_at IS NULL';
+        }
         if ($module !== null) {
             $sql       .= ' AND module = ?';
             $bindings[] = $module;
@@ -116,6 +122,22 @@ class AuditLog
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($bindings);
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Sets undone_at = NOW() on the given audit row, scoped by user.
+     * Called by UndoService after a successful revert. Returns whether
+     * a row was updated (false when the row was already undone or not found).
+     */
+    public function markUndone(int $id, int $userId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE audit_log
+             SET undone_at = NOW()
+             WHERE id = ? AND user_id = ? AND undone_at IS NULL'
+        );
+        $stmt->execute([$id, $userId]);
+        return $stmt->rowCount() > 0;
     }
 
     // ----------------------------------------------------------
