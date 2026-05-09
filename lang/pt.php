@@ -869,6 +869,16 @@ return [
     'legal.terms.s10_body'  => '<p>Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca do domicílio do operador para dirimir eventuais controvérsias, salvo direito garantido por lei ao consumidor de escolher outro foro.</p>',
 
     // =========================================================
+    // Desfazer (toast com countdown de 10s após CUD)
+    // =========================================================
+    'undo.button'      => 'Desfazer',
+    'undo.message'     => 'Se arrependeu? Você pode desfazer',
+    'undo.success'     => 'Ação desfeita.',
+    'undo.expired'     => 'Tempo esgotado para desfazer.',
+    'undo.unsupported' => 'Desfazer não disponível para este módulo.',
+    'undo.failed'      => 'Não foi possível desfazer.',
+
+    // =========================================================
     // Auditoria (Tools → Auditoria)
     // =========================================================
     'audit.title'         => 'Auditoria',
