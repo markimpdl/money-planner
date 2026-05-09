@@ -869,6 +869,16 @@ return [
     'legal.terms.s10_body'  => '<p>These Terms are governed by the laws of the Federative Republic of Brazil. The courts of the operator\'s domicile are elected to settle any disputes, without prejudice to rights guaranteed by law to consumers to choose another forum.</p>',
 
     // =========================================================
+    // Undo (10-second countdown toast after CUD)
+    // =========================================================
+    'undo.button'      => 'Undo',
+    'undo.message'     => 'Regrets? You can undo',
+    'undo.success'     => 'Action undone.',
+    'undo.expired'     => 'Undo window expired.',
+    'undo.unsupported' => 'Undo is not available for this module.',
+    'undo.failed'      => 'Could not undo.',
+
+    // =========================================================
     // Audit log (Tools → Audit)
     // =========================================================
     'audit.title'         => 'Audit log',
