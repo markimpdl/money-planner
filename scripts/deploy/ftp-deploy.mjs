@@ -49,6 +49,9 @@ const EXCLUDE_PATHS = [
     "doc",
     "memory",
     "node_modules",
+    "vendor",
+    "composer.phar",
+    "composer.lock",
     "package.json",
     "package-lock.json",
     // Only the local-only deploy tooling is excluded; scripts/cron/* IS shipped
