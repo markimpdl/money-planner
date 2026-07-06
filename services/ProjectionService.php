@@ -75,16 +75,16 @@ class ProjectionService
     // Totais do mês atual (Dashboard — despesas reais, sem budget)
     // ----------------------------------------------------------------
 
-    public function currentMonthTotals(int $userId): array
+    public function currentMonthTotals(int $userId, ?string $asOf = null): array
     {
-        return $this->monthTotals($userId, (int)date('Y'), (int)date('n'));
+        return $this->monthTotals($userId, (int)date('Y'), (int)date('n'), $asOf);
     }
 
     /**
      * Totais (income/expense/saldo) de um mês/ano arbitrário, em AED.
      * Mesma regra de ocorrência das projeções.
      */
-    public function monthTotals(int $userId, int $year, int $month): array
+    public function monthTotals(int $userId, int $year, int $month, ?string $asOf = null): array
     {
         $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
         $monthStart = $ref->format('Y-m-01');
@@ -97,7 +97,7 @@ class ProjectionService
         $totalExpense = 0.0;
 
         foreach ($incomes as $inc) {
-            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd, $asOf);
             if ($occ > 0) {
                 $totalIncome += $occ * $this->rateService->toAed(
                     (float)$inc['amount'], $inc['currency'], $this->rate
@@ -106,7 +106,7 @@ class ProjectionService
         }
 
         foreach ($expenses as $exp) {
-            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd, $asOf);
             if ($occ > 0) {
                 $totalExpense += $occ * $this->rateService->toAed(
                     (float)$exp['amount'], $exp['currency'], $this->rate
@@ -194,7 +194,7 @@ class ProjectionService
      * Retorna ['income' => ['AED' => 5000.0, 'BRL' => 1200.0], 'expense' => [...]].
      * Moedas sem lançamentos não aparecem.
      */
-    public function monthTotalsByCurrency(int $userId, ?int $year = null, ?int $month = null): array
+    public function monthTotalsByCurrency(int $userId, ?int $year = null, ?int $month = null, ?string $asOf = null): array
     {
         $year  ??= (int)date('Y');
         $month ??= (int)date('n');
@@ -210,7 +210,7 @@ class ProjectionService
         $expenseByCurrency = [];
 
         foreach ($incomes as $inc) {
-            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd);
+            $occ = $this->occurrencesInMonth($inc, $monthStart, $monthEnd, $asOf);
             if ($occ > 0) {
                 $cur = (string)$inc['currency'];
                 $incomeByCurrency[$cur] = ($incomeByCurrency[$cur] ?? 0.0)
@@ -219,7 +219,7 @@ class ProjectionService
         }
 
         foreach ($expenses as $exp) {
-            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd, $asOf);
             if ($occ > 0) {
                 $cur = (string)$exp['currency'];
                 $expenseByCurrency[$cur] = ($expenseByCurrency[$cur] ?? 0.0)
@@ -241,7 +241,7 @@ class ProjectionService
      * Retorna ['AED' => 12345.67, 'BRL' => -200.00, ...]. Moedas com saldo
      * exatamente zero permanecem na lista (a view filtra se quiser).
      */
-    public function accumulatedByCurrency(int $userId): array
+    public function accumulatedByCurrency(int $userId, ?string $asOf = null): array
     {
         $incomes  = $this->incomeModel->forProjection($userId);
         $expenses = $this->expenseModel->forProjection($userId);
@@ -260,19 +260,21 @@ class ProjectionService
         $cursor  = new DateTime(substr($earliest, 0, 7) . '-01');
         $endRef  = new DateTime('first day of this month');
 
+        // $asOf corta apenas o mês corrente: nos meses passados a data de corte
+        // é posterior ao fim do mês, então occurrencesInMonth usa o mês inteiro.
         while ($cursor <= $endRef) {
             $mStart = $cursor->format('Y-m-01');
             $mEnd   = $cursor->format('Y-m-t');
 
             foreach ($incomes as $inc) {
-                $occ = $this->occurrencesInMonth($inc, $mStart, $mEnd);
+                $occ = $this->occurrencesInMonth($inc, $mStart, $mEnd, $asOf);
                 if ($occ > 0) {
                     $cur = (string)$inc['currency'];
                     $totals[$cur] = ($totals[$cur] ?? 0.0) + $occ * (float)$inc['amount'];
                 }
             }
             foreach ($expenses as $exp) {
-                $occ = $this->occurrencesInMonth($exp, $mStart, $mEnd);
+                $occ = $this->occurrencesInMonth($exp, $mStart, $mEnd, $asOf);
                 if ($occ > 0) {
                     $cur = (string)$exp['currency'];
                     $totals[$cur] = ($totals[$cur] ?? 0.0) - $occ * (float)$exp['amount'];
@@ -549,18 +551,25 @@ class ProjectionService
      * Retrocompatível: registros antigos com interval=1, unit='month'
      * se comportam exatamente como antes.
      */
-    private function occurrencesInMonth(array $entry, string $monthStart, string $monthEnd): int
+    private function occurrencesInMonth(array $entry, string $monthStart, string $monthEnd, ?string $asOf = null): int
     {
         $startDate = $entry['start_date'];
         $endDate   = $entry['end_date'] ?: null;
 
+        // Corte opcional "até a data" ($asOf): nenhuma ocorrência posterior a
+        // $asOf é contada. Usado pelo dashboard no modo "valores de hoje" para
+        // ignorar lançamentos com data futura dentro do mês corrente. Quando
+        // $asOf é null (ou cai fora do mês), o limite é o fim do mês — mantendo
+        // exatamente o comportamento original.
+        $effectiveEnd = ($asOf !== null && $asOf < $monthEnd) ? $asOf : $monthEnd;
+
         // ── Unique ──────────────────────────────────────────────────
         if ($entry['entry_type'] === 'unique') {
-            return ($startDate >= $monthStart && $startDate <= $monthEnd) ? 1 : 0;
+            return ($startDate >= $monthStart && $startDate <= $effectiveEnd) ? 1 : 0;
         }
 
         // ── Recurring ───────────────────────────────────────────────
-        if ($startDate > $monthEnd) {
+        if ($startDate > $effectiveEnd) {
             return 0;
         }
         if ($endDate !== null && $endDate < $monthStart) {
@@ -580,13 +589,23 @@ class ProjectionService
             if ($diffMonths < 0 || $diffMonths % $interval !== 0) {
                 return 0;
             }
+            // Sob corte "até a data": a ocorrência mensal cai no mesmo dia do
+            // start_date (limitado ao último dia do mês). Se esse dia ainda não
+            // chegou em relação a $asOf, a ocorrência é futura e não conta.
+            if ($effectiveEnd < $monthEnd) {
+                $occDay  = min((int)$startDT->format('j'), (int)$monthDT->format('t'));
+                $occDate = $monthDT->format('Y-m-') . sprintf('%02d', $occDay);
+                if ($occDate > $effectiveEnd) {
+                    return 0;
+                }
+            }
             return 1;
         }
 
         // ── Semanal (interval de semanas) ────────────────────────────
         $current      = new DateTime($startDate);
         $monthStartDT = new DateTime($monthStart);
-        $monthEndDT   = new DateTime($monthEnd);
+        $limitDT      = new DateTime($effectiveEnd);
         $endDT        = $endDate ? new DateTime($endDate) : null;
 
         while ($current < $monthStartDT) {
@@ -594,7 +613,7 @@ class ProjectionService
         }
 
         $count = 0;
-        while ($current <= $monthEndDT) {
+        while ($current <= $limitDT) {
             if ($endDT === null || $current <= $endDT) {
                 $count++;
             }

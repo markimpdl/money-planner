@@ -145,6 +145,7 @@ return [
     'confirm.deactivate'     => 'Inativar ":name"?',
     'confirm.delete'         => 'Excluir ":name"?',
     'confirm.delete_reserve' => 'Tem certeza que deseja excluir a reserva ":name"? Todo o histórico desta reserva (movimentações e lançamentos automáticos vinculados) será removido permanentemente. Esta ação não pode ser desfeita.',
+    'confirm.cancel_movement' => 'Cancelar esta movimentação? O lançamento vinculado (receita ou despesa) também será removido e o saldo da reserva será ajustado. Esta ação não pode ser desfeita.',
     'confirm.delete_auto'    => 'Excluir ":name"? Este lançamento foi gerado automaticamente pelo módulo de Reservas. Removê-lo pode comprometer a veracidade das informações financeiras (saldo da reserva e extrato deixarão de bater). Esta ação não pode ser desfeita. Tem certeza?',
     'confirm.delete_person'  => 'Tem certeza que deseja EXCLUIR ":name"? TODAS as receitas e despesas vinculadas a esta pessoa serão apagadas permanentemente. Se você quer apenas ocultar essa pessoa, cancele e use a opção Inativar. Esta ação não pode ser desfeita.',
     'confirm.delete_asset'   => 'Tem certeza que deseja excluir o patrimônio ":name"? Esta ação não pode ser desfeita. Se você quer apenas ocultá-lo, use a opção Inativar.',
@@ -360,12 +361,14 @@ return [
     'movement.col_amount'      => 'Valor',
     'movement.col_link'        => 'Vínculo',
     'movement.col_notes'       => 'Observação',
+    'movement.col_actions'     => 'Ações',
     'movement.empty'           => 'Nenhuma movimentação registrada.',
     'movement.available'       => 'Disponível: :amount :currency',
 
     'movement.btn_deposit'  => 'Depósito',
     'movement.btn_withdraw' => 'Retirar para saldo',
     'movement.btn_pay'      => 'Pagar com reserva',
+    'movement.btn_cancel'   => 'Cancelar',
 
     'movement.type.deposit'             => 'Depósito',
     'movement.type.withdraw_to_balance' => 'Retirada para saldo',
@@ -380,6 +383,7 @@ return [
     'movement.withdraw.title'   => 'Retirar para Saldo',
     'movement.withdraw.confirm' => 'Confirmar Retirada',
     'movement.withdraw.warning' => 'Uma <strong>receita</strong> será criada automaticamente no valor retirado.',
+    'movement.withdraw.description' => 'Retirada da reserva: :name',
     'movement.pay.title'        => 'Pagar com Reserva',
     'movement.pay.confirm'      => 'Confirmar Pagamento',
     'movement.pay.warning'      => 'Uma <strong>despesa</strong> será criada automaticamente no valor do pagamento. O saldo da reserva será abatido.',
@@ -393,6 +397,9 @@ return [
     'flash.movement.insufficient'=> 'Saldo insuficiente na reserva.',
     'flash.movement.desc_req'    => 'A descrição do pagamento é obrigatória.',
     'flash.movement.error'       => 'Erro ao registrar operação.',
+    'flash.movement.not_found'   => 'Movimentação não encontrada.',
+    'flash.movement.cancel_ok'   => 'Movimentação cancelada. Saldo da reserva ajustado e lançamento vinculado removido.',
+    'flash.movement.cancel_negative' => 'Não é possível cancelar: o saldo da reserva ficaria negativo. Cancele antes as movimentações mais recentes.',
 
     // =========================================================
     // Cripto (antes BTC)
@@ -485,6 +492,9 @@ return [
     'dashboard.month_income'  => 'Receitas do mês',
     'dashboard.month_expense' => 'Despesas do mês',
     'dashboard.month_balance' => 'Saldo do mês',
+    'dashboard.show_today'    => 'Mostrar valores de hoje',
+    'dashboard.show_month'    => 'Mostrar valores do mês',
+    'dashboard.today_badge'   => 'valores até hoje',
     'dashboard.accumulated_title' => 'Saldo acumulado',
     'dashboard.accumulated_hint'  => 'Receitas − despesas projetadas até o fim do mês (fiat). Não inclui reservas, cripto ou patrimônio.',
     'dashboard.reserves'      => 'Reservas',

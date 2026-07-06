@@ -25,6 +25,9 @@ switch ($action) {
     case 'pay_reserve':
         $controller->payWithReserve($id);
         break;
+    case 'cancel_movement':
+        $controller->cancelMovement($id);
+        break;
     case 'deactivate':
         $controller->deactivate($id);
         break;

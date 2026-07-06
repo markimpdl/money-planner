@@ -102,4 +102,14 @@ class ReserveMovement
         );
         return $stmt->execute([$incomeId, $expenseId, $id]);
     }
+
+    /** Exclui a movimentação do usuário. O estorno de saldo e a remoção do
+     *  lançamento vinculado são responsabilidade do chamador (transação). */
+    public function delete(int $id, int $userId): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM reserve_movements WHERE id = ? AND user_id = ?'
+        );
+        return $stmt->execute([$id, $userId]);
+    }
 }

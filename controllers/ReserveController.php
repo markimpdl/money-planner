@@ -360,6 +360,74 @@ class ReserveController
     }
 
     // ----------------------------------------------------------
+    // Cancelar movimentação: estorna o saldo da reserva e remove o
+    // lançamento (receita/despesa) vinculado, se houver.
+    //   deposit             → saldo -= amount, apaga despesa vinculada
+    //   withdraw_to_balance → saldo += amount, apaga receita vinculada
+    //   pay_with_reserve    → saldo += amount, apaga despesa vinculada
+    // ----------------------------------------------------------
+
+    public function cancelMovement(int $id): void
+    {
+        $this->requirePost();
+        csrf_verify();
+
+        $userId      = auth_id();
+        $movementId  = (int)($_POST['movement_id'] ?? 0);
+        $movement    = $movementId > 0 ? $this->movModel->find($movementId, $userId) : null;
+
+        // A movimentação precisa existir e pertencer à reserva informada.
+        if (!$movement || (int)$movement['reserve_id'] !== $id) {
+            flash('danger', __t('flash.movement.not_found'));
+            redirect('/reserves.php?action=movements&id=' . $id);
+        }
+
+        $reserve = $this->model->find($id, $userId);
+        if (!$reserve) {
+            flash('danger', __t('flash.reserve.not_found'));
+            redirect('/reserves.php');
+        }
+
+        $amount  = (float)$movement['amount'];
+        $balance = (float)$reserve['balance'];
+
+        // Depósito somou ao saldo → cancelar subtrai. Retirada e pagamento
+        // subtraíram → cancelar devolve.
+        if ($movement['type'] === 'deposit') {
+            $newBalance = $balance - $amount;
+            if ($newBalance < 0) {
+                flash('danger', __t('flash.movement.cancel_negative'));
+                redirect('/reserves.php?action=movements&id=' . $id);
+            }
+        } else {
+            $newBalance = $balance + $amount;
+        }
+
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
+
+            if (!empty($movement['income_id'])) {
+                $this->incomeModel->delete((int)$movement['income_id'], $userId);
+            }
+            if (!empty($movement['expense_id'])) {
+                $this->expenseModel->delete((int)$movement['expense_id'], $userId);
+            }
+
+            $this->movModel->delete($movementId, $userId);
+            $this->model->updateBalance($id, $userId, $newBalance);
+
+            $pdo->commit();
+            flash('success', __t('flash.movement.cancel_ok'));
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            flash('danger', __t('flash.movement.error'));
+        }
+
+        redirect('/reserves.php?action=movements&id=' . $id);
+    }
+
+    // ----------------------------------------------------------
     // Inativar / Reativar
     // ----------------------------------------------------------
 
