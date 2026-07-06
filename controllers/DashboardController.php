@@ -38,16 +38,30 @@ class DashboardController
         $userId = auth_id();
         $rate   = $this->projService->getRate();
 
-        // Totais do mês atual (receitas, despesas reais, saldo)
-        $month = $this->projService->currentMonthTotals($userId);
+        // Modo "valores de hoje": quando ativo (?today=1), os cards do mês
+        // desconsideram lançamentos com data futura dentro do mês corrente.
+        // Alterna apenas nesta visão (via URL, sem persistir em sessão).
+        $todayMode = (($_GET['today'] ?? '') === '1');
+        $asOf      = $todayMode ? date('Y-m-d') : null;
 
-        // Saldo acumulado até hoje (fiat only, em AED)
-        $accumulatedAed = $this->accumulatedService->calculateAed($userId);
+        // Totais do mês atual (receitas, despesas reais, saldo). No modo "hoje"
+        // ficam limitados a $asOf; guardamos o valor cheio do mês à parte para
+        // ajustar o saldo acumulado sem recomputar os meses anteriores.
+        $monthFull = $this->projService->currentMonthTotals($userId);
+        $month     = $todayMode ? $this->projService->currentMonthTotals($userId, $asOf) : $monthFull;
+
+        // Saldo acumulado projetado (fiat only, em AED). O acumulado cheio já
+        // equivale a "até o mês anterior" + saldo do mês cheio; no modo "hoje"
+        // trocamos a parcela do mês pela versão limitada a $asOf.
+        $accumulatedFull = $this->accumulatedService->calculateAed($userId);
+        $accumulatedAed  = $todayMode
+            ? round($accumulatedFull - $monthFull['saldo'] + $month['saldo'], 2)
+            : $accumulatedFull;
 
         // Breakdown por moeda original (mês corrente + acumulado lifetime + reservas).
         // Exibido em letras menores abaixo do total convertido nos cards do dashboard.
-        $monthByCurrency       = $this->projService->monthTotalsByCurrency($userId);
-        $accumulatedByCurrency = $this->projService->accumulatedByCurrency($userId);
+        $monthByCurrency       = $this->projService->monthTotalsByCurrency($userId, null, null, $asOf);
+        $accumulatedByCurrency = $this->projService->accumulatedByCurrency($userId, $asOf);
         $reservesByCurrency    = [];
         foreach ($this->reserveModel->totalByCurrency($userId) as $row) {
             $reservesByCurrency[(string)$row['currency']] = round((float)$row['total'], 2);

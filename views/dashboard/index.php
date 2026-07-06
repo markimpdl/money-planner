@@ -33,6 +33,22 @@ $fmtBreakdown = function (array $byCurrency) use ($displayCurrency): string {
     }
     return '<div class="text-muted" style="font-size:.7rem">' . $out . '</div>';
 };
+
+// Toggle "valores de hoje": preserva os filtros dos painéis (cat_/chart_) e
+// adiciona/remove o parâmetro `today`. Alterna apenas nesta visão.
+$todayMode = $todayMode ?? false;
+$dashKeep  = [];
+foreach (['cat_y', 'cat_m', 'chart_y', 'chart_m'] as $k) {
+    if (isset($_GET[$k]) && $_GET[$k] !== '') {
+        $dashKeep[$k] = (string)$_GET[$k];
+    }
+}
+$todayToggleQuery = $dashKeep;
+if (!$todayMode) {
+    $todayToggleQuery['today'] = '1';
+}
+$todayToggleUrl = APP_URL . '/dashboard.php'
+    . (!empty($todayToggleQuery) ? '?' . http_build_query($todayToggleQuery) : '');
 ?>
 
 <style>
@@ -45,9 +61,21 @@ $fmtBreakdown = function (array $byCurrency) use ($displayCurrency): string {
 <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
   <div>
     <h4 class="mb-0 fw-bold"><i class="bi bi-speedometer2 me-2 text-primary"></i><?= __t('dashboard.title') ?></h4>
-    <p class="text-muted mb-0 small"><?= date('d \d\e F \d\e Y') ?></p>
+    <p class="text-muted mb-0 small">
+      <?= date('d \d\e F \d\e Y') ?>
+      <?php if ($todayMode): ?>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">
+          <i class="bi bi-calendar-check me-1"></i><?= __t('dashboard.today_badge') ?>
+        </span>
+      <?php endif; ?>
+    </p>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2">
+    <a href="<?= e($todayToggleUrl) ?>"
+       class="btn btn-sm <?= $todayMode ? 'btn-primary' : 'btn-outline-primary' ?>"
+       title="<?= e(__t($todayMode ? 'dashboard.show_month' : 'dashboard.show_today')) ?>">
+      <i class="bi bi-calendar-check me-1"></i><?= __t($todayMode ? 'dashboard.show_month' : 'dashboard.show_today') ?>
+    </a>
     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.startTour && window.startTour()">
       <i class="bi bi-question-circle me-1"></i><?= __t('onboarding.btn_show_guide') ?>
     </button>
@@ -531,6 +559,9 @@ $dashContexts = [
           <i class="bi bi-tags me-2 text-primary"></i><?= __t('dashboard.expenses_by_category_title') ?>
         </span>
         <form method="get" action="<?= APP_URL ?>/dashboard.php" class="d-flex gap-1 flex-shrink-0">
+          <?php if ($todayMode): ?>
+            <input type="hidden" name="today" value="1">
+          <?php endif; ?>
           <?php if (isset($_GET['chart_y'])): ?>
             <input type="hidden" name="chart_y" value="<?= (int)$_GET['chart_y'] ?>">
           <?php endif; ?>
@@ -605,6 +636,9 @@ $dashContexts = [
           <i class="bi bi-bar-chart-line me-2"></i><?= __t('dashboard.chart_title') ?>
         </span>
         <form method="get" action="<?= APP_URL ?>/dashboard.php" class="d-flex gap-1 flex-shrink-0">
+          <?php if ($todayMode): ?>
+            <input type="hidden" name="today" value="1">
+          <?php endif; ?>
           <?php if (isset($_GET['cat_y'])): ?>
             <input type="hidden" name="cat_y" value="<?= (int)$_GET['cat_y'] ?>">
           <?php endif; ?>

@@ -172,6 +172,7 @@
               <th><?= __t('movement.col_amount') ?></th>
               <th><?= __t('movement.col_link') ?></th>
               <th><?= __t('movement.col_notes') ?></th>
+              <th class="text-end"><?= __t('movement.col_actions') ?></th>
             </tr>
           </thead>
           <tbody>
@@ -230,6 +231,18 @@
                   <?php endif; ?>
                 </td>
                 <td class="small text-muted"><?= $mov['notes'] ? e($mov['notes']) : '—' ?></td>
+                <td class="text-end">
+                  <form method="POST" action="<?= APP_URL ?>/reserves.php" class="d-inline"
+                        onsubmit="return confirm('<?= addslashes(__t('confirm.cancel_movement')) ?>')">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="cancel_movement">
+                    <input type="hidden" name="id" value="<?= $reserve['id'] ?>">
+                    <input type="hidden" name="movement_id" value="<?= (int)$mov['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __t('movement.btn_cancel') ?>">
+                      <i class="bi bi-x-circle me-1"></i><?= __t('movement.btn_cancel') ?>
+                    </button>
+                  </form>
+                </td>
               </tr>
             <?php endforeach; ?>
           </tbody>
