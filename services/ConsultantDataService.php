@@ -231,7 +231,7 @@ class ConsultantDataService
             foreach ($assets as $a) {
                 $valAed  = $this->projService->toAed((float)$a['value'], $a['currency']);
                 $lines[] = '  - ' . $a['name']
-                         . ' | Tipo: ' . $a['type']
+                         . ' | Tipo: ' . ($a['asset_type'] ?? '')
                          . ' | Valor: ' . $this->fmt((float)$a['value']) . ' ' . $a['currency']
                          . ' (' . $this->fmt($valAed) . ' AED)';
             }
