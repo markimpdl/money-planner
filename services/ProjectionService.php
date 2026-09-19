@@ -441,7 +441,7 @@ class ProjectionService
      *   income      : receitas do mês em AED
      *   expense     : despesas do mês em AED (real + budget sem cobertura)
      *   saldo       : receitas - despesas
-     *   accumulated : saldo cumulativo desde o primeiro mês
+     *   accumulated : $openingBalance + saldo cumulativo desde o primeiro mês
      *   reserves    : reservas ativas em AED (fixo, saldo atual)
      *   btc         : BTC em AED (fixo, cotação atual)
      *   assets      : ativos patrimoniais em AED (fixo, valor atual)
@@ -452,8 +452,12 @@ class ProjectionService
      *   (real, única ou recorrente) cobrir aquela categoria no mês,
      *   o valor do budget é adicionado à projeção de despesas.
      *   Isso evita dupla contagem e mantém projeções realistas.
+     *
+     * @param float $openingBalance Saldo anterior (AED) acumulado antes do
+     *                              primeiro mês projetado; ponto de partida
+     *                              da coluna accumulated.
      */
-    public function generate(int $userId, int $months): array
+    public function generate(int $userId, int $months, float $openingBalance = 0.0): array
     {
         $incomes  = $this->incomeModel->forProjection($userId);
         $expenses = $this->expenseModel->forProjection($userId);
@@ -464,7 +468,7 @@ class ProjectionService
         $assetsAed   = $this->assetsAed($userId);
 
         $projection  = [];
-        $accumulated = 0.0;
+        $accumulated = $openingBalance;
         $date        = new DateTime('first day of this month');
 
         for ($i = 0; $i < $months; $i++) {

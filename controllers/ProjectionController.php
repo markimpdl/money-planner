@@ -5,6 +5,7 @@
 // =============================================================
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
+require_once ROOT_PATH . '/services/StatementService.php';
 require_once ROOT_PATH . '/models/Reserve.php';
 
 class ProjectionController
@@ -22,17 +23,25 @@ class ProjectionController
             $months = 12;
         }
 
-        $userId     = auth_id();
-        $rate       = $this->projService->getRate();
-        $projection = $this->projService->generate($userId, $months);
+        $userId = auth_id();
+        $rate   = $this->projService->getRate();
+
+        // Saldo anterior: tudo que já aconteceu antes do mês corrente (AED).
+        // Mesma regra do extrato; vira a primeira linha da tabela e o ponto
+        // de partida do saldo acumulado.
+        $openingBalance = (new StatementService())
+            ->openingBalanceAed($userId, (int)date('Y'), (int)date('n'));
+
+        $projection = $this->projService->generate($userId, $months, $openingBalance);
 
         // Totais acumulados para os cards de resumo
         $totalIncome  = round(array_sum(array_column($projection, 'income')), 2);
         $totalExpense = round(array_sum(array_column($projection, 'expense')), 2);
         $totalSaldo   = round(array_sum(array_column($projection, 'saldo')), 2);
 
-        $lastRow         = end($projection);
-        $patrimonioFinal = $lastRow ? $lastRow['total'] : 0.0;
+        $lastRow          = end($projection);
+        $finalAccumulated = $lastRow ? $lastRow['accumulated'] : $openingBalance;
+        $patrimonioFinal  = $lastRow ? $lastRow['total'] : 0.0;
 
         // Display currency (session-based, default AED; values stay stored in AED)
         $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
@@ -52,11 +61,13 @@ class ProjectionController
             }
             unset($row);
             // Recalculate totals and summary after conversion
-            $totalIncome     = round(array_sum(array_column($projection, 'income')), 2);
-            $totalExpense    = round(array_sum(array_column($projection, 'expense')), 2);
-            $totalSaldo      = round(array_sum(array_column($projection, 'saldo')), 2);
-            $lastRow         = end($projection);
-            $patrimonioFinal = $lastRow ? $lastRow['total'] : 0.0;
+            $openingBalance   = $cvt($openingBalance);
+            $totalIncome      = round(array_sum(array_column($projection, 'income')), 2);
+            $totalExpense     = round(array_sum(array_column($projection, 'expense')), 2);
+            $totalSaldo       = round(array_sum(array_column($projection, 'saldo')), 2);
+            $lastRow          = end($projection);
+            $finalAccumulated = $lastRow ? $lastRow['accumulated'] : $openingBalance;
+            $patrimonioFinal  = $lastRow ? $lastRow['total'] : 0.0;
         }
 
         // Dados serializados para Chart.js
