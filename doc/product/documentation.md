@@ -372,7 +372,7 @@ Interface de chat. Antes de cada request, `ConsultantDataService` monta um snaps
 
 **Critérios de aceite:**
 
-- Modelo default: `openai/gpt-oss-120b:free` (configurável via `.env` `OPENROUTER_MODEL`)
+- Modelo default: `deepseek/deepseek-v4-flash-0731:free` (configurável via `.env` `OPENROUTER_MODEL`), com fallbacks em `OPENROUTER_FALLBACK_MODELS` enviados ao OpenRouter no campo `models` (o `openai/gpt-oss-120b:free` saiu do tier free em 2026-08)
 - `OPENROUTER_API_KEY` obrigatória em `.env`
 - Sem armazenamento de histórico de chat (stateless)
 - Feature gateada (`ai_consultor` é `is_premium = 1`)

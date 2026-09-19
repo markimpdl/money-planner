@@ -2,7 +2,9 @@
 // =============================================================
 // Money Planner v2 — OpenRouterService
 // Integração com a API OpenRouter (compatível OpenAI).
-// Modelo padrão: meta-llama/llama-3.1-8b-instruct:free
+// Modelo e fallbacks vêm de config/services.php (OPENROUTER_MODEL /
+// OPENROUTER_FALLBACK_MODELS). A lista completa vai em `models`, e o
+// OpenRouter faz o roteamento para o próximo modelo quando um falha.
 // =============================================================
 
 class OpenRouterService
@@ -10,12 +12,18 @@ class OpenRouterService
     private const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
     private string $apiKey;
-    private string $model;
+    /** @var string[] Modelo principal seguido dos fallbacks, sem repetição. */
+    private array $models;
 
     public function __construct()
     {
         $this->apiKey = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : '';
-        $this->model  = defined('OPENROUTER_MODEL')   ? OPENROUTER_MODEL   : 'meta-llama/llama-3.1-8b-instruct:free';
+
+        $primary   = defined('OPENROUTER_MODEL') ? OPENROUTER_MODEL : 'deepseek/deepseek-v4-flash-0731:free';
+        $fallbacks = defined('OPENROUTER_FALLBACK_MODELS') ? OPENROUTER_FALLBACK_MODELS : '';
+
+        $list = array_map('trim', explode(',', $primary . ',' . $fallbacks));
+        $this->models = array_values(array_unique(array_filter($list, fn($m) => $m !== '')));
     }
 
     // ----------------------------------------------------------
@@ -41,12 +49,16 @@ class OpenRouterService
             $history
         );
 
-        $payload = json_encode([
-            'model'       => $this->model,
+        $body = [
+            'model'       => $this->models[0],
             'messages'    => $messages,
             'max_tokens'  => 1024,
             'temperature' => 0.3, // respostas mais determinísticas/precisas
-        ], JSON_UNESCAPED_UNICODE);
+        ];
+        if (count($this->models) > 1) {
+            $body['models'] = $this->models;
+        }
+        $payload = json_encode($body, JSON_UNESCAPED_UNICODE);
 
         $ch = curl_init(self::API_URL);
         curl_setopt_array($ch, [
@@ -75,6 +87,12 @@ class OpenRouterService
         }
 
         $data = json_decode($body, true);
+
+        // Registra quando um fallback respondeu — sinal de que o principal precisa de revisão.
+        $used = $data['model'] ?? '';
+        if ($used !== '' && $used !== $this->models[0]) {
+            error_log("[OpenRouterService] fallback em uso: {$used} (principal: {$this->models[0]})");
+        }
 
         return trim($data['choices'][0]['message']['content'] ?? '') ?: __t('consultant.api_error');
     }
