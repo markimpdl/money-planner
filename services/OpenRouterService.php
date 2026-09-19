@@ -19,7 +19,7 @@ class OpenRouterService
     {
         $this->apiKey = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : '';
 
-        $primary   = defined('OPENROUTER_MODEL') ? OPENROUTER_MODEL : 'google/gemma-4-31b-it:free';
+        $primary   = defined('OPENROUTER_MODEL') ? OPENROUTER_MODEL : 'deepseek/deepseek-v4-flash-0731:free';
         $fallbacks = defined('OPENROUTER_FALLBACK_MODELS') ? OPENROUTER_FALLBACK_MODELS : '';
 
         $list = array_map('trim', explode(',', $primary . ',' . $fallbacks));
