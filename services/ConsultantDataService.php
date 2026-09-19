@@ -197,7 +197,7 @@ class ConsultantDataService
             foreach ($reserves as $r) {
                 $balAed  = $this->projService->toAed((float)$r['balance'], $r['currency']);
                 $lines[] = '  - ' . $r['name']
-                         . ' | Tipo: ' . $r['type']
+                         . ' | Tipo: ' . ($r['reserve_type'] ?? '')
                          . ' | Saldo: ' . $this->fmt((float)$r['balance']) . ' ' . $r['currency']
                          . ' (' . $this->fmt($balAed) . ' AED)';
             }
