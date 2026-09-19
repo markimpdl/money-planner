@@ -559,6 +559,8 @@ return [
     'projection.col_expense'    => 'Expenses',
     'projection.col_saldo'      => 'Month Balance',
     'projection.col_accumulated'=> 'Accum. Balance',
+    'projection.opening_balance'=> 'Previous balance',
+    'projection.opening_hint'   => 'accumulated up to last month',
     'projection.col_reserves'   => 'Reserves',
     'projection.col_btc'        => 'BTC',
     'projection.col_assets'     => 'Assets',

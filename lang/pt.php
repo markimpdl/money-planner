@@ -559,6 +559,8 @@ return [
     'projection.col_expense'    => 'Despesas',
     'projection.col_saldo'      => 'Saldo Mês',
     'projection.col_accumulated'=> 'Saldo Acum.',
+    'projection.opening_balance'=> 'Saldo anterior',
+    'projection.opening_hint'   => 'acumulado até o mês passado',
     'projection.col_reserves'   => 'Reservas',
     'projection.col_btc'        => 'BTC',
     'projection.col_assets'     => 'Patrimônio',

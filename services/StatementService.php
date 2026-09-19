@@ -30,6 +30,22 @@ class StatementService
     // ----------------------------------------------------------
 
     /**
+     * Saldo acumulado em AED de todos os meses estritamente anteriores a
+     * $year/$month (receitas − despesas, sem budgets, reservas ou ativos).
+     * É o "saldo anterior" usado pelo extrato e pela projeção.
+     */
+    public function openingBalanceAed(int $userId, int $year, int $month): float
+    {
+        $monthStart = sprintf('%04d-%02d-01', $year, $month);
+
+        return round($this->computeOpeningBalance(
+            $this->incomeModel->forProjection($userId),
+            $this->expenseModel->forProjection($userId),
+            $monthStart
+        ), 2);
+    }
+
+    /**
      * Returns the full statement for a given user / year / month.
      *
      * Result shape:

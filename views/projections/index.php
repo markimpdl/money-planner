@@ -76,8 +76,8 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
         <div class="text-muted small text-uppercase fw-semibold mb-2">
           <i class="bi bi-wallet2 me-1"></i><?= __t('projection.total_balance') ?>
         </div>
-        <div class="fw-bold fs-5 <?= ($saldoClass)($totalSaldo) ?>">
-          <?= ($saldoSign)($totalSaldo) . $fmtCur($totalSaldo) ?>
+        <div class="fw-bold fs-5 <?= ($saldoClass)($finalAccumulated) ?>">
+          <?= ($saldoSign)($finalAccumulated) . $fmtCur($finalAccumulated) ?>
         </div>
         <div class="text-muted small"><?= __t('projection.at_end', ['months' => $months]) ?></div>
       </div>
@@ -131,6 +131,18 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
           </tr>
         </thead>
         <tbody>
+          <tr class="table-secondary">
+            <td class="ps-3 fw-semibold small">
+              <i class="bi bi-arrow-return-right me-1 text-muted"></i><?= __t('projection.opening_balance') ?>
+              <span class="text-muted fw-normal d-none d-md-inline">· <?= __t('projection.opening_hint') ?></span>
+            </td>
+            <td class="text-end small text-muted">—</td>
+            <td class="text-end small text-muted">—</td>
+            <td class="text-end small text-muted">—</td>
+            <td class="text-end small fw-semibold pe-3 <?= ($saldoClass)($openingBalance) ?>">
+              <?= ($saldoSign)($openingBalance) . fmt($openingBalance) ?>
+            </td>
+          </tr>
           <?php foreach ($projection as $i => $row): ?>
             <tr class="<?= $i % 2 === 0 ? '' : 'table-light' ?>">
               <td class="ps-3 fw-semibold small"><?= $row['label'] ?></td>
@@ -151,7 +163,7 @@ $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
             <th class="text-end text-success"><?= fmt($totalIncome) ?></th>
             <th class="text-end text-danger"><?= fmt($totalExpense) ?></th>
             <th class="text-end <?= ($saldoClass)($totalSaldo) ?>"><?= ($saldoSign)($totalSaldo) . fmt($totalSaldo) ?></th>
-            <th class="pe-3"></th>
+            <th class="text-end pe-3 <?= ($saldoClass)($finalAccumulated) ?>"><?= ($saldoSign)($finalAccumulated) . fmt($finalAccumulated) ?></th>
           </tr>
         </tfoot>
       </table>
