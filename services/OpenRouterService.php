@@ -12,7 +12,10 @@ class OpenRouterService
     private const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
     private string $apiKey;
-    /** @var string[] Modelo principal seguido dos fallbacks, sem repetição. */
+    /** Limite da API do OpenRouter para o campo `models`. */
+    private const MAX_MODELS = 3;
+
+    /** @var string[] Modelo principal seguido dos fallbacks, sem repetição, máx. 3. */
     private array $models;
 
     public function __construct()
@@ -23,7 +26,8 @@ class OpenRouterService
         $fallbacks = defined('OPENROUTER_FALLBACK_MODELS') ? OPENROUTER_FALLBACK_MODELS : '';
 
         $list = array_map('trim', explode(',', $primary . ',' . $fallbacks));
-        $this->models = array_values(array_unique(array_filter($list, fn($m) => $m !== '')));
+        $list = array_values(array_unique(array_filter($list, fn($m) => $m !== '')));
+        $this->models = array_slice($list, 0, self::MAX_MODELS);
     }
 
     // ----------------------------------------------------------
