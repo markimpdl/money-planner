@@ -15,6 +15,14 @@ class OpenRouterService
     /** Limite da API do OpenRouter para o campo `models`. */
     private const MAX_MODELS = 3;
 
+    /**
+     * Teto de tokens da resposta. Modelos com raciocínio (deepseek, nemotron)
+     * descontam os tokens de "pensamento" deste mesmo limite — com 1024 a
+     * resposta visível vinha cortada. O raciocínio é desligado no payload;
+     * o teto alto fica como margem de segurança para modelos que o ignoram.
+     */
+    private const MAX_TOKENS = 4000;
+
     /** @var string[] Modelo principal seguido dos fallbacks, sem repetição, máx. 3. */
     private array $models;
 
@@ -56,8 +64,9 @@ class OpenRouterService
         $body = [
             'model'       => $this->models[0],
             'messages'    => $messages,
-            'max_tokens'  => 1024,
+            'max_tokens'  => self::MAX_TOKENS,
             'temperature' => 0.3, // respostas mais determinísticas/precisas
+            'reasoning'   => ['enabled' => false], // ignorado por modelos sem raciocínio
         ];
         if (count($this->models) > 1) {
             $body['models'] = $this->models;
@@ -96,6 +105,12 @@ class OpenRouterService
         $used = $data['model'] ?? '';
         if ($used !== '' && $used !== $this->models[0]) {
             error_log("[OpenRouterService] fallback em uso: {$used} (principal: {$this->models[0]})");
+        }
+
+        // Resposta cortada pelo teto de tokens: fica registrado para ajustar MAX_TOKENS/prompt.
+        if (($data['choices'][0]['finish_reason'] ?? '') === 'length') {
+            $tokens = $data['usage']['completion_tokens'] ?? '?';
+            error_log("[OpenRouterService] resposta truncada (finish_reason=length, completion_tokens={$tokens}, model={$used})");
         }
 
         return trim($data['choices'][0]['message']['content'] ?? '') ?: __t('consultant.api_error');
@@ -173,9 +188,11 @@ STRICT RULES — FOLLOW EXACTLY
 
 4. ACCURACY: Do not invent system features. Do not give legal or medical advice.
 
-5. BREVITY: Be concise and practical. No filler phrases ("Great question!", "Of course!", etc.).
+5. BREVITY: Be concise and practical. No filler phrases ("Great question!", "Of course!", etc.). Keep answers under 250 words unless the user explicitly asks for a detailed analysis. Always end with a complete sentence — never stop mid-list or mid-sentence.
 
 6. NO ROLEPLAY: You are always the Money Planner financial consultant.
+
+7. FORMATTING: The chat renders a small Markdown subset only. Use plain paragraphs, **bold** for key figures, bullet lists ("- ") and numbered lists ("1. "). Short headings with "###" are allowed. NEVER use tables, code blocks, links, images or HTML — they will not render.
 
 ═══════════════════════════════════════════
 {$langRule}

@@ -1,5 +1,17 @@
 <?php require ROOT_PATH . '/views/layouts/header.php'; ?>
 
+<style>
+  /* Respostas do consultor: Markdown leve renderizado por assets/js/consultant-md.js */
+  .md-body p            { margin: 0 0 .5rem; }
+  .md-body ul,
+  .md-body ol           { margin: 0 0 .5rem; padding-left: 1.25rem; }
+  .md-body li           { margin-bottom: .15rem; }
+  .md-body .md-h        { font-weight: 600; margin: .5rem 0 .25rem; }
+  .md-body hr           { margin: .5rem 0; }
+  .md-body code         { font-size: .85em; }
+  .md-body > :last-child{ margin-bottom: 0; }
+</style>
+
 <div class="page-header d-flex justify-content-between align-items-center">
   <div>
     <h4 class="mb-0 fw-bold">
@@ -45,10 +57,8 @@
             <?php else: ?>
               <div class="d-flex align-items-start gap-2">
                 <?php echo consultantAvatar(); ?>
-                <div class="bg-light rounded-3 px-3 py-2 small"
-                     style="max-width:82%; white-space:pre-wrap; word-break:break-word">
-                  <?= e($msg['content']) ?>
-                </div>
+                <div class="bg-light rounded-3 px-3 py-2 small md-body"
+                     style="max-width:82%; word-break:break-word"><?= e($msg['content']) ?></div>
               </div>
             <?php endif; ?>
           <?php endforeach; ?>
@@ -103,6 +113,7 @@ function consultantAvatar(): string {
 }
 ?>
 
+<script src="<?= APP_URL ?>/assets/js/consultant-md.js?v=<?= filemtime(ROOT_PATH . '/assets/js/consultant-md.js') ?>"></script>
 <script>
 (function () {
     const SEND_URL  = '<?= APP_URL ?>/consultant.php?action=send';
@@ -141,13 +152,20 @@ function consultantAvatar(): string {
         scrollBottom();
     }
 
+    // Markdown leve → HTML seguro (o renderizador escapa tudo antes de formatar).
+    function renderMd(text) {
+        return (typeof window.renderMarkdownLite === 'function')
+            ? window.renderMarkdownLite(text)
+            : esc(text).replace(/\n/g, '<br>');
+    }
+
     function appendAssistant(text) {
         const el = document.createElement('div');
         el.className = 'd-flex align-items-start gap-2';
         el.innerHTML = avatarHtml()
-                     + '<div class="bg-light rounded-3 px-3 py-2 small" '
-                     + 'style="max-width:82%;white-space:pre-wrap;word-break:break-word">'
-                     + esc(text) + '</div>';
+                     + '<div class="bg-light rounded-3 px-3 py-2 small md-body" '
+                     + 'style="max-width:82%;word-break:break-word">'
+                     + renderMd(text) + '</div>';
         messages.insertBefore(el, loader);
         scrollBottom();
     }
@@ -201,6 +219,11 @@ function consultantAvatar(): string {
             setLoading(false);
             input.focus();
         }
+    });
+
+    // Histórico vindo do servidor chega escapado como texto; renderiza o Markdown.
+    document.querySelectorAll('#chatMessages .md-body').forEach(function (el) {
+        el.innerHTML = renderMd(el.textContent);
     });
 
     // Rola para o fim ao carregar (histórico existente)
