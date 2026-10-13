@@ -1,9 +1,21 @@
 # Spec — Lançamentos em linguagem natural via Consultor IA
 
-**Status:** ✅ Decisões tomadas — pronto para story breakdown após fechar dependência de resiliência LLM
+**Status:** ✅ Implementado (v1 ampliada) — 2026-10-13
 **Módulo pai:** Consultor Financeiro (IA) · `/consultant.php`
-**Depende de:** [LLM Resilience](./llm_resilience.md) — sistema de fallback de modelos
-**Data:** 2026-04-21 (decisões fechadas com PO)
+**Depende de:** ~~[LLM Resilience](./llm_resilience.md)~~ — dispensado: o fallback nativo do OpenRouter (`models[]`, PRs #129–#131) cobre a v1
+**Data:** 2026-04-21 (decisões fechadas com PO) · revisado 2026-10-13
+
+> **Revisão 2026-10-13 — o que mudou em relação ao rascunho abaixo**
+>
+> - **Escopo ampliado:** CREATE **e DELETE** de receitas, despesas **e patrimônio** (`assets`).
+> - **Confirmação por card**, não por texto interpretado pelo LLM: o preview vem com botões Confirmar/Cancelar (`consultant.php?action=confirm|cancel`, CSRF + token de uso único). "sim"/"cancela" digitados também funcionam, tratados em PHP sem LLM.
+> - **Quem decide o que falta é o PHP**, não o LLM: o LLM só extrai `intent` + `fields`/`target`; `ConsultantActionService` acumula os campos na sessão, calcula os obrigatórios faltantes e valida com `EntryValidator` (as mesmas regras dos formulários, extraídas dos controllers).
+> - **Remoção:** o LLM descreve o alvo (texto/valor/data); o PHP busca no banco do usuário (`Income|Expense|Asset::search`). 1 resultado → card de exclusão; vários → card com escolha; nenhum → aviso. Lançamentos `auto_generated` (reservas) não são removíveis pelo chat. Recorrente remove a série inteira (o card avisa).
+> - **Desfazer:** sucesso mostra botão Desfazer (10s, `/undo.php`). `UndoService` passou a suportar `asset`.
+> - **Rastreabilidade:** migration `017_consultant_source.sql` — `source ENUM('manual','consultant')` em `incomes`, `expenses`, `assets` e `audit_log`.
+> - **Pré-filtro de custo:** a chamada JSON extra ao LLM só acontece quando a mensagem tem verbo de ação (adicionar, remover, gastei, recebi…) ou há proposta em aberto; o resto vai direto para o chat normal.
+> - **Feature gate:** `consultant.php` hoje não chama `require_feature('ai_consultor')` — o chat inteiro está aberto a qualquer plano. Fica como está até decidir o gate do Consultor como um todo.
+
 
 ---
 
@@ -214,5 +226,5 @@ Como modelos gratuitos às vezes quebram o formato, o código implementa várias
 - [x] Rascunho inicial
 - [x] Revisado pelo PO
 - [x] Perguntas abertas resolvidas
-- [ ] Spec de dependência (`llm_resilience.md`) aprovada
-- [ ] Aprovado para story breakdown
+- [x] ~~Spec de dependência (`llm_resilience.md`) aprovada~~ — dispensada (ver revisão 2026-10-13)
+- [x] Implementado (branch `feat/consultant-actions`)

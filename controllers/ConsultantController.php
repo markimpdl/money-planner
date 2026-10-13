@@ -7,6 +7,7 @@
 
 require_once ROOT_PATH . '/services/OpenRouterService.php';
 require_once ROOT_PATH . '/services/ConsultantDataService.php';
+require_once ROOT_PATH . '/services/ConsultantActionService.php';
 
 class ConsultantController
 {
@@ -23,8 +24,9 @@ class ConsultantController
     /** GET / padrão — renderiza a página do chat */
     public function index(): void
     {
-        $history    = $_SESSION['consultant_history'] ?? [];
-        $activePage = 'consultant';
+        $history         = $_SESSION['consultant_history'] ?? [];
+        $pendingProposal = (new ConsultantActionService(auth_id()))->pendingProposal();
+        $activePage      = 'consultant';
         $pageTitle  = __t('consultant.title');
         require ROOT_PATH . '/views/consultant/index.php';
     }
@@ -53,25 +55,56 @@ class ConsultantController
             ]);
         }
 
-        // ── Camada 2: OpenRouter com contexto do usuário ─────
-        $history   = $_SESSION['consultant_history'] ?? [];
+        $userId  = auth_id();
+        $history = $_SESSION['consultant_history'] ?? [];
+
+        // ── Camada 2: ações (cadastrar/remover) ──────────────
+        $actions = new ConsultantActionService($userId);
+        $result  = $actions->shouldHandle($message) ? $actions->handle($message, $history) : null;
+
+        if ($result !== null) {
+            $this->remember($message, $result['reply']);
+            $this->jsonResponse($result + ['csrf' => csrf_token()]);
+        }
+
+        // ── Camada 3: OpenRouter com contexto do usuário ─────
         $history[] = ['role' => 'user', 'content' => $message];
 
         $lang        = $this->detectLanguage($message);
-        $userId      = auth_id();
         $userContext = $userId ? (new ConsultantDataService($userId))->buildContext() : '';
         $reply       = (new OpenRouterService())->chat($history, $lang, $userContext);
 
-        $history[] = ['role' => 'assistant', 'content' => $reply];
-
-        // Mantém o histórico com tamanho máximo (descarta mais antigos)
-        if (count($history) > self::MAX_HISTORY) {
-            $history = array_slice($history, -self::MAX_HISTORY);
-        }
-
-        $_SESSION['consultant_history'] = $history;
-
+        $this->remember($message, $reply);
         $this->jsonResponse(['reply' => $reply, 'csrf' => csrf_token()]);
+    }
+
+    /** POST action=confirm — executa a proposta exibida no card (endpoint AJAX). */
+    public function confirm(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->jsonError(405, 'Method not allowed');
+        }
+        csrf_verify();
+
+        $token    = (string)($_POST['token'] ?? '');
+        $choiceId = isset($_POST['choice']) ? (int)$_POST['choice'] : null;
+
+        $result = (new ConsultantActionService(auth_id()))->confirm($token, $choiceId);
+        $this->remember(null, $result['reply']);
+        $this->jsonResponse($result + ['csrf' => csrf_token()]);
+    }
+
+    /** POST action=cancel — descarta a proposta exibida no card (endpoint AJAX). */
+    public function cancel(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->jsonError(405, 'Method not allowed');
+        }
+        csrf_verify();
+
+        $result = (new ConsultantActionService(auth_id()))->cancel();
+        $this->remember(null, $result['reply']);
+        $this->jsonResponse($result + ['csrf' => csrf_token()]);
     }
 
     /**
@@ -164,12 +197,28 @@ class ConsultantController
         }
         csrf_verify();
         unset($_SESSION['consultant_history']);
+        (new ConsultantActionService(auth_id()))->clear();
         redirect('/consultant.php');
     }
 
     // ----------------------------------------------------------
     // Helpers privados
     // ----------------------------------------------------------
+
+    /** Guarda o turno no histórico da sessão, com tamanho máximo (descarta os mais antigos). */
+    private function remember(?string $userMessage, string $reply): void
+    {
+        $history = $_SESSION['consultant_history'] ?? [];
+        if ($userMessage !== null) {
+            $history[] = ['role' => 'user', 'content' => $userMessage];
+        }
+        $history[] = ['role' => 'assistant', 'content' => $reply];
+
+        if (count($history) > self::MAX_HISTORY) {
+            $history = array_slice($history, -self::MAX_HISTORY);
+        }
+        $_SESSION['consultant_history'] = $history;
+    }
 
     /**
      * Blocklist conservadora — apenas tópicos claramente fora de finanças.

@@ -21,6 +21,9 @@ class AuditService
     public const ACTION_UPDATE = 'update';
     public const ACTION_DELETE = 'delete';
 
+    public const SOURCE_MANUAL     = 'manual';
+    public const SOURCE_CONSULTANT = 'consultant';
+
     public const VALID_MODULES = [
         'income', 'expense', 'reserve', 'asset',
         'crypto', 'budget', 'person', 'profile',
@@ -49,6 +52,9 @@ class AuditService
      *
      * Failures are logged via error_log and silently swallowed — auditing
      * must never break the main flow.
+     *
+     * $source tells where the action came from: the module's form
+     * (SOURCE_MANUAL) or the AI consultant chat (SOURCE_CONSULTANT).
      */
     public function record(
         int $userId,
@@ -58,6 +64,7 @@ class AuditService
         ?string $entityLabel,
         ?array $dataBefore,
         ?array $dataAfter,
+        string $source = self::SOURCE_MANUAL,
     ): int {
         try {
             $beforeJson = $this->encode($dataBefore);
@@ -71,6 +78,7 @@ class AuditService
                 $entityLabel,
                 $beforeJson,
                 $afterJson,
+                $source,
             );
         } catch (Throwable $e) {
             error_log(sprintf(

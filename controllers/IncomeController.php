@@ -6,6 +6,7 @@
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Person.php';
 require_once ROOT_PATH . '/services/AuditService.php';
+require_once ROOT_PATH . '/services/EntryValidator.php';
 
 class IncomeController
 {
@@ -73,8 +74,8 @@ class IncomeController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             csrf_verify();
-            $data   = $this->extractPost();
-            $errors = $this->validate($data, $userId);
+            $data   = EntryValidator::normalizeIncome($_POST);
+            $errors = EntryValidator::validateIncome($data, $userId);
 
             if (empty($errors)) {
                 if ($id !== null) {
@@ -86,7 +87,7 @@ class IncomeController
                         'income',
                         AuditService::ACTION_UPDATE,
                         $id,
-                        $this->entityLabel($after ?? $data),
+                        EntryValidator::label('income', $after ?? $data),
                         $before,
                         $after,
                     );
@@ -99,7 +100,7 @@ class IncomeController
                         'income',
                         AuditService::ACTION_CREATE,
                         $newId,
-                        $this->entityLabel($after ?? $data),
+                        EntryValidator::label('income', $after ?? $data),
                         null,
                         $after,
                     );
@@ -135,7 +136,7 @@ class IncomeController
                         'income',
                         AuditService::ACTION_DELETE,
                         $id,
-                        $this->entityLabel($income),
+                        EntryValidator::label('income', $income),
                         $income,
                         null,
                     )
@@ -146,73 +147,5 @@ class IncomeController
             }
         }
         redirect('/incomes.php');
-    }
-
-    private function extractPost(): array
-    {
-        $entryType = $_POST['entry_type'] ?? 'unique';
-        $type      = in_array($entryType, ['unique', 'recurring'], true) ? $entryType : 'unique';
-
-        return [
-            'person_id'   => (int)($_POST['person_id'] ?? 0),
-            'description' => trim($_POST['description'] ?? ''),
-            'entry_type'  => $type,
-            'amount'      => $_POST['amount'] ?? '',
-            'currency'    => $_POST['currency'] ?? 'AED',
-            'start_date'  => $_POST['start_date'] ?? '',
-            'end_date'    => $type === 'recurring' ? ($_POST['end_date'] ?? '') : '',
-        ];
-    }
-
-    private function validate(array $data, int $userId): array
-    {
-        $errors = [];
-
-        if ($data['person_id'] > 0) {
-            if (!$this->personModel->find($data['person_id'], $userId)) {
-                $errors[] = __t('err.income.person_invalid');
-            }
-        }
-
-        if (empty($data['description'])) {
-            $errors[] = __t('err.income.desc_required');
-        } elseif (mb_strlen($data['description']) > 255) {
-            $errors[] = __t('err.income.desc_max');
-        }
-
-        if (!is_numeric($data['amount']) || (float)$data['amount'] <= 0) {
-            $errors[] = __t('err.income.amount_invalid');
-        }
-
-        if (!in_array($data['currency'], ['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'], true)) {
-            $errors[] = __t('err.income.currency_invalid');
-        }
-
-        if (empty($data['start_date'])) {
-            $errors[] = __t('err.income.start_required');
-        }
-
-        if ($data['entry_type'] === 'recurring') {
-            if (empty($data['end_date'])) {
-                $errors[] = __t('err.income.end_required');
-            } elseif (!empty($data['start_date']) && $data['end_date'] < $data['start_date']) {
-                $errors[] = __t('err.income.end_invalid');
-            }
-        }
-
-        return $errors;
-    }
-
-    /**
-     * Builds the human-readable label stored in audit_log.entity_label.
-     * Survives the original row being deleted, so listings stay readable
-     * even after the entity is gone.
-     */
-    private function entityLabel(array $row): string
-    {
-        $description = (string)($row['description'] ?? '');
-        $amount      = number_format((float)($row['amount'] ?? 0), 2, ',', '.');
-        $currency    = (string)($row['currency'] ?? '');
-        return mb_substr(trim("{$description} — {$amount} {$currency}"), 0, 255);
     }
 }

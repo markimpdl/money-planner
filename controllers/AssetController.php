@@ -6,6 +6,7 @@
 require_once ROOT_PATH . '/models/Asset.php';
 require_once ROOT_PATH . '/services/ExchangeRateService.php';
 require_once ROOT_PATH . '/services/AuditService.php';
+require_once ROOT_PATH . '/services/EntryValidator.php';
 
 class AssetController
 {
@@ -65,8 +66,8 @@ class AssetController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             csrf_verify();
-            $data   = $this->extractPost();
-            $errors = $this->validate($data);
+            $data   = EntryValidator::normalizeAsset($_POST);
+            $errors = EntryValidator::validateAsset($data);
 
             if (empty($errors)) {
                 if ($id !== null) {
@@ -75,7 +76,7 @@ class AssetController
                     $after  = $this->model->find($id, $userId);
                     $auditId = $this->audit->record(
                         $userId, 'asset', AuditService::ACTION_UPDATE,
-                        $id, $this->entityLabel($after ?? $data),
+                        $id, EntryValidator::label('asset', $after ?? $data),
                         $before, $after,
                     );
                     flash('success', __t('flash.asset.updated'), $auditId ?: null);
@@ -84,7 +85,7 @@ class AssetController
                     $after = $this->model->find($newId, $userId);
                     $auditId = $this->audit->record(
                         $userId, 'asset', AuditService::ACTION_CREATE,
-                        $newId, $this->entityLabel($after ?? $data),
+                        $newId, EntryValidator::label('asset', $after ?? $data),
                         null, $after,
                     );
                     flash('success', __t('flash.asset.created'), $auditId ?: null);
@@ -118,7 +119,7 @@ class AssetController
             $after = $this->model->find($id, $userId);
             $auditId = $this->audit->record(
                 $userId, 'asset', AuditService::ACTION_UPDATE,
-                $id, $this->entityLabel($asset),
+                $id, EntryValidator::label('asset', $asset),
                 $asset, $after,
             );
             flash('success', __t('flash.asset.deactivated'), $auditId ?: null);
@@ -140,7 +141,7 @@ class AssetController
             $after = $this->model->find($id, $userId);
             $auditId = $this->audit->record(
                 $userId, 'asset', AuditService::ACTION_UPDATE,
-                $id, $this->entityLabel($asset),
+                $id, EntryValidator::label('asset', $asset),
                 $asset, $after,
             );
             flash('success', __t('flash.asset.reactivated'), $auditId ?: null);
@@ -161,7 +162,7 @@ class AssetController
             $this->model->delete($id, $userId);
             $auditId = $this->audit->record(
                 $userId, 'asset', AuditService::ACTION_DELETE,
-                $id, $this->entityLabel($asset),
+                $id, EntryValidator::label('asset', $asset),
                 $asset, null,
             );
             flash('success', __t('flash.asset.deleted'), $auditId ?: null);
@@ -169,53 +170,5 @@ class AssetController
             flash('danger', __t('flash.asset.not_found'));
         }
         redirect('/assets.php');
-    }
-
-    // ----------------------------------------------------------
-    // Helpers privados
-    // ----------------------------------------------------------
-
-    private function extractPost(): array
-    {
-        return [
-            'name'        => trim($_POST['name']        ?? ''),
-            'asset_type'  => $_POST['asset_type']       ?? 'outro',
-            'value'       => $_POST['value']            ?? '',
-            'currency'    => $_POST['currency']         ?? 'AED',
-            'description' => trim($_POST['description'] ?? ''),
-        ];
-    }
-
-    private function validate(array $data): array
-    {
-        $errors = [];
-
-        if (empty($data['name'])) {
-            $errors[] = __t('err.asset.name_required');
-        } elseif (mb_strlen($data['name']) > 100) {
-            $errors[] = __t('err.asset.name_max');
-        }
-
-        if (!array_key_exists($data['asset_type'], Asset::types())) {
-            $errors[] = __t('err.asset.type_invalid');
-        }
-
-        if (!is_numeric($data['value']) || (float)$data['value'] < 0) {
-            $errors[] = __t('err.asset.amount_invalid');
-        }
-
-        if (!in_array($data['currency'], ['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'], true)) {
-            $errors[] = __t('err.asset.currency_invalid');
-        }
-
-        return $errors;
-    }
-
-    private function entityLabel(array $row): string
-    {
-        $name     = (string)($row['name'] ?? '');
-        $value    = number_format((float)($row['value'] ?? 0), 2, ',', '.');
-        $currency = (string)($row['currency'] ?? '');
-        return mb_substr(trim("{$name} — {$value} {$currency}"), 0, 255);
     }
 }

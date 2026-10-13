@@ -134,6 +134,35 @@ class Expense
         return $stmt->fetchAll();
     }
 
+    /**
+     * Busca lançamentos manuais do usuário que batem com a descrição do
+     * Consultor IA ("a despesa do mercado de 20 reais"). Filtros nulos são
+     * ignorados; a data casa com lançamento único naquele dia ou com
+     * recorrência vigente nele. Máx. 10 resultados.
+     */
+    public function search(int $userId, ?string $text, ?float $amount, ?string $date): array
+    {
+        $sql    = 'SELECT * FROM expenses WHERE user_id = ? AND auto_generated = 0';
+        $params = [$userId];
+
+        if ($text !== null && $text !== '') {
+            $sql     .= ' AND description LIKE ?';
+            $params[] = '%' . addcslashes($text, '%_\\') . '%';
+        }
+        if ($amount !== null) {
+            $sql     .= ' AND amount = ?';
+            $params[] = $amount;
+        }
+        if ($date !== null) {
+            $sql     .= " AND (start_date = ? OR (entry_type = 'recurring' AND start_date <= ? AND (end_date IS NULL OR end_date >= ?)))";
+            array_push($params, $date, $date, $date);
+        }
+
+        $stmt = $this->pdo->prepare($sql . ' ORDER BY start_date DESC, id DESC LIMIT 10');
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
     // ----------------------------------------------------------
     // Escrita
     // ----------------------------------------------------------
@@ -144,8 +173,8 @@ class Expense
             'INSERT INTO expenses
                 (user_id, person_id, description, amount, currency, category,
                  entry_type, expense_nature, recurrence_interval, recurrence_unit,
-                 start_date, end_date, auto_generated, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())'
+                 start_date, end_date, auto_generated, source, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, NOW(), NOW())'
         );
         $stmt->execute([
             $userId,
@@ -160,6 +189,7 @@ class Expense
             $data['recurrence_unit'],
             $data['start_date'],
             $data['end_date'] ?: null,
+            $data['source'] ?? 'manual',
         ]);
         return (int)$this->pdo->lastInsertId();
     }

@@ -61,15 +61,77 @@ class OpenRouterService
             $history
         );
 
+        return $this->request($messages) ?? __t('consultant.api_error');
+    }
+
+    /**
+     * Pede uma resposta em JSON (contrato do Consultor IA para ações) e
+     * devolve o objeto decodificado. Modelos free às vezes embrulham o JSON
+     * em texto ou ```json — extrai o primeiro objeto. Se ainda assim não
+     * vier JSON válido, tenta 1 vez mais avisando o modelo do erro.
+     * Retorna null quando a API falha ou o JSON não vem.
+     */
+    public function chatJson(string $systemPrompt, array $history): ?array
+    {
+        if (empty($this->apiKey)) {
+            return null;
+        }
+
+        $messages = array_merge([['role' => 'system', 'content' => $systemPrompt]], $history);
+
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $raw = $this->request($messages, 0.1, ['type' => 'json_object']);
+            if ($raw === null) {
+                return null;
+            }
+
+            $decoded = self::extractJson($raw);
+            if ($decoded !== null) {
+                return $decoded;
+            }
+
+            error_log('[OpenRouterService] resposta não-JSON no modo ações: ' . mb_substr($raw, 0, 300));
+            $messages[] = ['role' => 'assistant', 'content' => $raw];
+            $messages[] = ['role' => 'user', 'content' => 'Your previous answer was not a valid JSON object. Answer again with ONLY the JSON object, following the schema.'];
+        }
+
+        return null;
+    }
+
+    /** Primeiro objeto JSON contido no texto, ou null. */
+    public static function extractJson(string $raw): ?array
+    {
+        $start = strpos($raw, '{');
+        $end   = strrpos($raw, '}');
+        if ($start === false || $end === false || $end < $start) {
+            return null;
+        }
+        $decoded = json_decode(substr($raw, $start, $end - $start + 1), true);
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    // ----------------------------------------------------------
+    // HTTP
+    // ----------------------------------------------------------
+
+    /**
+     * Chamada única ao endpoint de chat. Devolve o conteúdo da resposta
+     * ou null em erro (detalhe técnico só no error_log).
+     */
+    private function request(array $messages, float $temperature = 0.3, ?array $responseFormat = null): ?string
+    {
         $body = [
             'model'       => $this->models[0],
             'messages'    => $messages,
             'max_tokens'  => self::MAX_TOKENS,
-            'temperature' => 0.3, // respostas mais determinísticas/precisas
+            'temperature' => $temperature,
             'reasoning'   => ['enabled' => false], // ignorado por modelos sem raciocínio
         ];
         if (count($this->models) > 1) {
             $body['models'] = $this->models;
+        }
+        if ($responseFormat !== null) {
+            $body['response_format'] = $responseFormat;
         }
         $payload = json_encode($body, JSON_UNESCAPED_UNICODE);
 
@@ -96,7 +158,7 @@ class OpenRouterService
 
         if ($body === false || $httpCode !== 200) {
             error_log("[OpenRouterService] HTTP {$httpCode} | curl: {$curlErr} | body: {$body}");
-            return __t('consultant.api_error');
+            return null;
         }
 
         $data = json_decode($body, true);
@@ -113,7 +175,8 @@ class OpenRouterService
             error_log("[OpenRouterService] resposta truncada (finish_reason=length, completion_tokens={$tokens}, model={$used})");
         }
 
-        return trim($data['choices'][0]['message']['content'] ?? '') ?: __t('consultant.api_error');
+        $content = trim($data['choices'][0]['message']['content'] ?? '');
+        return $content !== '' ? $content : null;
     }
 
     // ----------------------------------------------------------
@@ -163,6 +226,8 @@ ASSETS: properties, vehicles, other items at estimated market value. Included in
 EXCHANGE RATES: USD/BRL/INR/EUR/GBP→AED and BTC→USD/AED. Fetched from open.er-api.com and CoinGecko. Refreshed manually or auto on first access of the day.
 
 PROJECTIONS: 12/24/36-month cash flow forecast from recurring incomes/expenses. Budget fills gaps for variable categories. Shows accumulated balance and final net worth.
+
+CHAT ACTIONS: this chat can add or remove expenses, incomes and assets when the user asks in plain words (e.g. "adiciona um gasto de 20 reais no mercado dia 20", "remove a despesa do Netflix"). The app asks for missing data and shows a confirmation card before saving. If the user asks how to do it, explain this; never claim you saved or removed anything yourself.
 
 ═══════════════════════════════════════════
 SCOPE — WHAT YOU CAN ANSWER

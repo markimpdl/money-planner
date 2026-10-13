@@ -5,7 +5,7 @@
 // inverse SQL operation. Reads data_before / data_after directly
 // from the audit row (validated by AuditService::findRecent()).
 //
-// v1 scope: income and expense only. Other modules return
+// Scope: income, expense and asset. Other modules return
 // 'unsupported' and the controller surfaces a friendly message.
 //
 // Reversal table:
@@ -36,20 +36,25 @@ class UndoService
         'income' => [
             'user_id', 'person_id', 'description', 'amount', 'currency',
             'entry_type', 'start_date', 'end_date', 'auto_generated',
-            'created_at', 'updated_at', 'reserve_movement_id',
+            'created_at', 'updated_at', 'reserve_movement_id', 'source',
         ],
         'expense' => [
             'user_id', 'person_id', 'description', 'amount', 'currency',
             'category', 'entry_type', 'expense_nature',
             'recurrence_interval', 'recurrence_unit',
             'start_date', 'end_date', 'auto_generated',
-            'created_at', 'updated_at', 'reserve_movement_id',
+            'created_at', 'updated_at', 'reserve_movement_id', 'source',
+        ],
+        'asset' => [
+            'user_id', 'name', 'asset_type', 'value', 'currency',
+            'description', 'active', 'created_at', 'updated_at', 'source',
         ],
     ];
 
     private const TABLES = [
         'income'  => 'incomes',
         'expense' => 'expenses',
+        'asset'   => 'assets',
     ];
 
     private AuditService $audit;
