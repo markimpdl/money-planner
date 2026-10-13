@@ -10,6 +10,8 @@
   .md-body hr           { margin: .5rem 0; }
   .md-body code         { font-size: .85em; }
   .md-body > :last-child{ margin-bottom: 0; }
+  .action-card          { max-width: 82%; margin-left: 42px; }
+  .action-card th       { font-weight: 500; color: var(--bs-secondary-color); width: 40%; }
 </style>
 
 <div class="page-header d-flex justify-content-between align-items-center">
@@ -116,8 +118,18 @@ function consultantAvatar(): string {
 <script src="<?= APP_URL ?>/assets/js/consultant-md.js?v=<?= filemtime(ROOT_PATH . '/assets/js/consultant-md.js') ?>"></script>
 <script>
 (function () {
-    const SEND_URL  = '<?= APP_URL ?>/consultant.php?action=send';
-    const ERR_MSG   = '<?= addslashes(__t('consultant.network_error')) ?>';
+    const SEND_URL    = '<?= APP_URL ?>/consultant.php?action=send';
+    const CONFIRM_URL = '<?= APP_URL ?>/consultant.php?action=confirm';
+    const CANCEL_URL  = '<?= APP_URL ?>/consultant.php?action=cancel';
+    const UNDO_URL    = '<?= APP_URL ?>/undo.php';
+    const ERR_MSG     = <?= json_encode(__t('consultant.network_error'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
+    const T = <?= json_encode([
+        'confirm' => __t('consultant.action.confirm'),
+        'cancel'  => __t('consultant.action.cancel'),
+        'undo'    => __t('undo.button'),
+        'undoMsg' => __t('undo.message'),
+    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
+    const PENDING = <?= json_encode($pendingProposal, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 
     const form      = document.getElementById('chatForm');
     const input     = document.getElementById('messageInput');
@@ -181,6 +193,138 @@ function consultantAvatar(): string {
         if (on) scrollBottom();
     }
 
+    // ── ações: card de preview, confirmação e desfazer ─────────
+    // Todo dado vindo do servidor entra via textContent (nunca innerHTML).
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function disableOpenCards() {
+        document.querySelectorAll('.action-card button, .action-card input').forEach(function (b) {
+            b.disabled = true;
+        });
+    }
+
+    function appendProposal(p) {
+        disableOpenCards();
+
+        const card = el('div', 'card border-primary border-opacity-50 shadow-sm action-card');
+        const body = el('div', 'card-body p-3 small');
+        body.appendChild(el('div', 'fw-semibold mb-2', p.title));
+
+        if (p.rows && p.rows.length) {
+            const table = el('table', 'table table-sm mb-2');
+            const tbody = el('tbody');
+            p.rows.forEach(function (r) {
+                const tr = el('tr');
+                tr.appendChild(el('th', '', r[0]));
+                tr.appendChild(el('td', '', r[1]));
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            body.appendChild(table);
+        }
+
+        if (p.kind === 'choose') {
+            const name = 'choice_' + p.token;
+            p.candidates.forEach(function (c, i) {
+                const wrap  = el('div', 'form-check');
+                const radio = el('input', 'form-check-input');
+                radio.type = 'radio';
+                radio.name = name;
+                radio.value = c.id;
+                radio.id = name + '_' + i;
+                const label = el('label', 'form-check-label', c.label);
+                label.htmlFor = radio.id;
+                wrap.appendChild(radio);
+                wrap.appendChild(label);
+                body.appendChild(wrap);
+            });
+        }
+
+        if (p.warning) body.appendChild(el('div', 'alert alert-warning py-1 px-2 my-2', p.warning));
+
+        const actions = el('div', 'd-flex gap-2 mt-2');
+        const isDelete = p.kind !== 'create';
+        const ok  = el('button', 'btn btn-sm ' + (isDelete ? 'btn-danger' : 'btn-primary'), T.confirm);
+        const no  = el('button', 'btn btn-sm btn-outline-secondary', T.cancel);
+        ok.type = no.type = 'button';
+
+        ok.addEventListener('click', function () {
+            const extra = { token: p.token };
+            if (p.kind === 'choose') {
+                const picked = card.querySelector('input[type=radio]:checked');
+                if (!picked) return;
+                extra.choice = picked.value;
+            }
+            post(CONFIRM_URL, extra);
+        });
+        no.addEventListener('click', function () { post(CANCEL_URL, {}); });
+
+        actions.appendChild(ok);
+        actions.appendChild(no);
+        body.appendChild(actions);
+        card.appendChild(body);
+        messages.insertBefore(card, loader);
+        scrollBottom();
+    }
+
+    // Botão de desfazer (janela de 10s do /undo.php), mesmo padrão do toast global.
+    function appendUndo(auditId) {
+        const f = el('form', 'action-card d-flex align-items-center gap-2 small text-muted');
+        f.method = 'POST';
+        f.action = UNDO_URL;
+        const csrf = el('input'); csrf.type = 'hidden'; csrf.name = 'csrf_token';
+        const aid  = el('input'); aid.type  = 'hidden'; aid.name  = 'audit_id'; aid.value = auditId;
+        let left = 10;
+        const msg = el('span', '', T.undoMsg + ' (' + left + 's)');
+        const btn = el('button', 'btn btn-sm btn-outline-warning', T.undo);
+        btn.type = 'submit';
+        f.append(csrf, aid, msg, btn);
+        f.addEventListener('submit', function () { csrf.value = csrfEl.value; });
+        messages.insertBefore(f, loader);
+        scrollBottom();
+
+        const timer = setInterval(function () {
+            left--;
+            msg.textContent = T.undoMsg + ' (' + left + 's)';
+            if (left <= 0) { clearInterval(timer); f.remove(); }
+        }, 1000);
+    }
+
+    function handleResponse(data) {
+        // Atualiza o token CSRF para a próxima requisição
+        if (data.csrf) csrfEl.value = data.csrf;
+        if (data.reply) appendAssistant(data.reply);
+        if (data.proposal) appendProposal(data.proposal);
+        if (data.audit_id) appendUndo(data.audit_id);
+    }
+
+    async function post(url, fields) {
+        disableOpenCards();
+        setLoading(true);
+        try {
+            const body = new FormData();
+            Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); });
+            body.append('csrf_token', csrfEl.value);
+
+            const res = await fetch(url, { method: 'POST', body });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            handleResponse(await res.json());
+            return true;
+        } catch (_) {
+            appendAssistant(ERR_MSG);
+            return false;
+        } finally {
+            setLoading(false);
+            input.focus();
+        }
+    }
+
     // ── submit ─────────────────────────────────────────────────
 
     form.addEventListener('submit', async function (e) {
@@ -193,38 +337,18 @@ function consultantAvatar(): string {
 
         appendUser(text);
         input.value = '';
-        setLoading(true);
+        const ok = await post(SEND_URL, { message: text });
 
-        try {
-            const body = new FormData();
-            body.append('message',    text);
-            body.append('csrf_token', csrfEl.value);
-
-            const res  = await fetch(SEND_URL, { method: 'POST', body });
-
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-
-            const data = await res.json();
-
-            // Atualiza o token CSRF para a próxima requisição
-            if (data.csrf) csrfEl.value = data.csrf;
-
-            if (data.reply) appendAssistant(data.reply);
-
-            if (window.gtag) gtag('event', 'run_consultant_completed');
-
-        } catch (_) {
-            appendAssistant(ERR_MSG);
-        } finally {
-            setLoading(false);
-            input.focus();
-        }
+        if (ok && window.gtag) gtag('event', 'run_consultant_completed');
     });
 
     // Histórico vindo do servidor chega escapado como texto; renderiza o Markdown.
     document.querySelectorAll('#chatMessages .md-body').forEach(function (el) {
         el.innerHTML = renderMd(el.textContent);
     });
+
+    // Proposta ainda aberta na sessão: redesenha o card após recarregar a página.
+    if (PENDING) appendProposal(PENDING);
 
     // Rola para o fim ao carregar (histórico existente)
     scrollBottom();

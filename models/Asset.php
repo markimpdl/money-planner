@@ -67,6 +67,26 @@ class Asset
         return $stmt->fetchAll();
     }
 
+    /** Busca patrimônio do usuário pelo nome (e valor, se informado). Máx. 10 resultados. */
+    public function search(int $userId, ?string $text, ?float $value): array
+    {
+        $sql    = 'SELECT * FROM assets WHERE user_id = ?';
+        $params = [$userId];
+
+        if ($text !== null && $text !== '') {
+            $sql     .= ' AND name LIKE ?';
+            $params[] = '%' . addcslashes($text, '%_\\') . '%';
+        }
+        if ($value !== null) {
+            $sql     .= ' AND value = ?';
+            $params[] = $value;
+        }
+
+        $stmt = $this->pdo->prepare($sql . ' ORDER BY name LIMIT 10');
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
     // ----------------------------------------------------------
     // Escrita
     // ----------------------------------------------------------
@@ -76,8 +96,8 @@ class Asset
         $stmt = $this->pdo->prepare(
             'INSERT INTO assets
                 (user_id, name, asset_type, value, currency, description,
-                 active, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, 1, NOW(), NOW())'
+                 active, source, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, 1, ?, NOW(), NOW())'
         );
         $stmt->execute([
             $userId,
@@ -86,6 +106,7 @@ class Asset
             $data['value'],
             $data['currency'],
             $data['description'] ?: null,
+            $data['source'] ?? 'manual',
         ]);
         return (int)$this->pdo->lastInsertId();
     }

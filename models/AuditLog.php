@@ -33,12 +33,13 @@ class AuditLog
         ?string $entityLabel,
         ?string $dataBeforeJson,
         ?string $dataAfterJson,
+        string $source = 'manual',
     ): int {
         $stmt = $this->pdo->prepare(
             'INSERT INTO audit_log
                 (user_id, module, action, entity_id, entity_label,
-                 data_before, data_after, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, NOW())'
+                 data_before, data_after, source, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $userId,
@@ -48,6 +49,7 @@ class AuditLog
             $entityLabel,
             $dataBeforeJson,
             $dataAfterJson,
+            $source,
         ]);
         return (int)$this->pdo->lastInsertId();
     }

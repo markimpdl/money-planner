@@ -12,6 +12,12 @@ switch ($action) {
     case 'send':
         $controller->send();
         break;
+    case 'confirm':
+        $controller->confirm();
+        break;
+    case 'cancel':
+        $controller->cancel();
+        break;
     case 'clear':
         $controller->clear();
         break;
