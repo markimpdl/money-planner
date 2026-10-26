@@ -1,152 +1,126 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Receitas
+// Variáveis: $incomes, $people, $showAuto, $viewAll, $selectedYear,
+// $selectedMonth, $availableYears, $monthIncomeAed, $headerMonth,
+// $headerYear, $toAed (callable).
+// =============================================================
+require ROOT_PATH . '/views/layouts/header.php';
 
-<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+$baseParams    = $viewAll ? ['view' => 'all'] : ['m' => $selectedMonth, 'y' => $selectedYear];
+$urlToggleAuto = APP_URL . '/incomes.php?' . http_build_query(array_merge($baseParams, $showAuto ? [] : ['show_auto' => 1]));
+$urlViewAll    = APP_URL . '/incomes.php?' . http_build_query(array_merge(['view' => 'all'], $showAuto ? ['show_auto' => 1] : []));
+$urlByMonth    = APP_URL . '/incomes.php' . ($showAuto ? '?show_auto=1' : '');
+$openForm      = isset($_GET['new']);
+?>
+
+<header class="ph">
   <div>
-    <h4 class="mb-0 fw-bold"><i class="bi bi-arrow-up-circle me-2 text-success"></i><?= __t('income.title') ?></h4>
-    <p class="text-muted mb-0 small"><?= __t('income.subtitle') ?></p>
+    <h1><?= e(__t('income.title')) ?></h1>
+    <p class="lead"><?= __t('income.lead', [
+        'month'  => e(__t('month.long.' . $headerMonth)),
+        'amount' => '<strong class="num">' . e(money($monthIncomeAed, 'AED')) . '</strong>',
+    ]) ?></p>
   </div>
-  <div class="d-flex gap-2 align-items-center flex-wrap">
-    <?php
-      $baseParams       = $viewAll
-          ? ['view' => 'all']
-          : ['m' => $selectedMonth, 'y' => $selectedYear];
-      $autoExtra        = $showAuto ? ['show_auto' => 1] : [];
-      $urlToggleAuto    = APP_URL . '/incomes.php?' . http_build_query(array_merge(
-          $baseParams,
-          $showAuto ? [] : ['show_auto' => 1]
-      ));
-      $urlViewAll       = APP_URL . '/incomes.php?' . http_build_query(array_merge(
-          ['view' => 'all'], $autoExtra
-      ));
-      $urlBackToCurrent = APP_URL . '/incomes.php' . ($showAuto ? '?show_auto=1' : '');
-    ?>
-    <?php if ($viewAll): ?>
-      <span class="badge bg-info-subtle text-info border border-info-subtle py-2 px-3">
-        <i class="bi bi-eye me-1"></i><?= __t('lbl.showing_all') ?>
-      </span>
-      <a href="<?= $urlBackToCurrent ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-calendar-month me-1"></i><?= __t('lbl.filter_by_month') ?>
-      </a>
-    <?php else: ?>
-      <form method="get" action="<?= APP_URL ?>/incomes.php" class="d-flex gap-1 align-items-center">
-        <?php if ($showAuto): ?><input type="hidden" name="show_auto" value="1"><?php endif; ?>
-        <select name="m" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('lbl.month')) ?>">
+  <div class="acts">
+    <?= theme_toggle() ?>
+    <button type="button" class="bp" data-toggle="#newIncome" aria-expanded="<?= $openForm ? 'true' : 'false' ?>"><?= e(__t('income.new')) ?></button>
+  </div>
+</header>
+
+<section class="card pad<?= $openForm ? '' : ' hidden' ?>" id="newIncome" aria-label="<?= e(__t('income.new')) ?>">
+  <?php if (empty($people)): ?>
+    <p class="notice" style="margin-bottom:16px"><?= e(__t('income.no_people')) ?>
+      <a href="<?= APP_URL ?>/people.php?action=form"><?= e(__t('income.no_people_link')) ?></a> <?= e(__t('income.no_people_suffix')) ?></p>
+  <?php endif; ?>
+  <?php $income = null; require ROOT_PATH . '/views/incomes/_fields.php'; ?>
+</section>
+
+<section class="card list" aria-label="<?= e(__t('income.list_label')) ?>">
+  <div class="between" style="margin-bottom:8px">
+    <form method="get" action="<?= APP_URL ?>/incomes.php" class="row">
+      <?php if ($showAuto): ?><input type="hidden" name="show_auto" value="1"><?php endif; ?>
+      <?php if ($viewAll): ?>
+        <span class="muted"><?= e(__t('lbl.showing_all')) ?></span>
+        <a class="bs bsm" href="<?= $urlByMonth ?>"><?= e(__t('lbl.filter_by_month')) ?></a>
+      <?php else: ?>
+        <label class="sr-only" for="fm"><?= e(__t('lbl.month')) ?></label>
+        <select id="fm" name="m" class="inp" style="width:auto;height:32px" data-autosubmit>
           <?php for ($mm = 1; $mm <= 12; $mm++): ?>
-            <option value="<?= $mm ?>" <?= $mm === $selectedMonth ? 'selected' : '' ?>>
-              <?= __t('month.short.' . $mm) ?>
-            </option>
+            <option value="<?= $mm ?>" <?= $mm === $selectedMonth ? 'selected' : '' ?>><?= e(__t('month.long.' . $mm)) ?></option>
           <?php endfor; ?>
         </select>
-        <select name="y" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="<?= e(__t('lbl.year')) ?>">
+        <label class="sr-only" for="fy"><?= e(__t('lbl.year')) ?></label>
+        <select id="fy" name="y" class="inp" style="width:auto;height:32px" data-autosubmit>
           <?php foreach ($availableYears as $yy): ?>
             <option value="<?= $yy ?>" <?= $yy === $selectedYear ? 'selected' : '' ?>><?= $yy ?></option>
           <?php endforeach; ?>
         </select>
-      </form>
-      <a href="<?= $urlViewAll ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-list-ul me-1"></i><?= __t('lbl.view_all') ?>
-      </a>
-    <?php endif; ?>
-
-    <a href="<?= $urlToggleAuto ?>" class="btn btn-outline-secondary btn-sm">
-      <?php if ($showAuto): ?>
-        <i class="bi bi-eye-slash me-1"></i><?= __t('lbl.hide_auto') ?>
-      <?php else: ?>
-        <i class="bi bi-eye me-1"></i><?= __t('lbl.show_auto') ?>
+        <noscript><button class="bs bsm" type="submit"><?= e(__t('btn.filter')) ?></button></noscript>
+        <a class="bs bsm" href="<?= $urlViewAll ?>"><?= e(__t('lbl.view_all')) ?></a>
       <?php endif; ?>
-    </a>
-
-    <a href="<?= APP_URL ?>/incomes.php?action=form" class="btn btn-primary btn-sm">
-      <i class="bi bi-plus-lg me-1"></i> <?= __t('income.new') ?>
+    </form>
+    <a class="chk" href="<?= $urlToggleAuto ?>" role="switch" aria-checked="<?= $showAuto ? 'true' : 'false' ?>" style="color:var(--ink);text-decoration:none">
+      <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showAuto ? 'checked' : '' ?> onclick="return false"><span></span></span>
+      <?= e(__t('income.show_from_reserves')) ?>
     </a>
   </div>
-</div>
 
-<?php if (empty($incomes)): ?>
-  <div class="alert alert-info d-flex align-items-center gap-2">
-    <i class="bi bi-info-circle-fill"></i>
-    <span><?= __t('income.empty') ?>
-      <a href="<?= APP_URL ?>/incomes.php?action=form"><?= __t('empty.first_f') ?></a>
-    </span>
-  </div>
-<?php else: ?>
-  <div class="card overflow-hidden">
-    <table class="table table-hover align-middle mb-0 datatable">
-          <thead class="table-light">
+  <?php if (empty($incomes)): ?>
+    <p class="empty"><?= e(__t('income.empty')) ?>
+      <button type="button" class="blink" data-toggle="#newIncome"><?= e(__t('empty.first_f')) ?></button></p>
+  <?php else: ?>
+    <p class="muted small" style="margin-bottom:8px"><?= e(__t('income.count', ['n' => count($incomes)])) ?></p>
+    <div class="scroll">
+      <table class="tbl num">
+        <thead>
+          <tr>
+            <th scope="col"><?= e(__t('lbl.description')) ?></th>
+            <th scope="col"><?= e(__t('income.col_type')) ?></th>
+            <th scope="col"><?= e(__t('income.col_period')) ?></th>
+            <th scope="col" class="r"><?= e(__t('lbl.amount')) ?></th>
+            <th scope="col" class="r"><?= e(__t('lbl.in_aed')) ?></th>
+            <th scope="col"><?= e(__t('lbl.origin')) ?></th>
+            <th scope="col"><span class="sr-only"><?= e(__t('lbl.actions')) ?></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($incomes as $inc):
+              $isAuto = !empty($inc['auto_generated']);
+              $isRec  = $inc['entry_type'] === 'recurring';
+              $period = $isRec
+                  ? __t('income.period_recurring', ['day' => (int)date('j', strtotime($inc['start_date'])), 'since' => date_fmt($inc['start_date'])])
+                    . ($inc['end_date'] ? ' · ' . __t('lbl.until', ['date' => date_fmt($inc['end_date'])]) : '')
+                  : date_fmt($inc['start_date']);
+              $origin = $isAuto ? __t('origin.reserve') : (($inc['source'] ?? 'manual') === 'consultant' ? __t('origin.orto') : __t('origin.manual'));
+          ?>
             <tr>
-              <th><?= __t('lbl.id') ?></th>
-              <th><?= __t('lbl.description') ?></th>
-              <th><?= __t('income.col_person') ?></th>
-              <th><?= __t('income.col_type') ?></th>
-              <th><?= __t('lbl.amount') ?></th>
-              <th><?= __t('income.col_start') ?></th>
-              <th><?= __t('income.col_end') ?></th>
-              <th class="text-end"><?= __t('lbl.actions') ?></th>
+              <td class="c-main"><?= e($inc['description']) ?>
+                <span class="sub"><?= e($inc['person_name'] ?: __t('lbl.family')) ?></span></td>
+              <td class="c-meta"><?= e($isRec ? __t('income.type_recurring') : __t('income.type_unique')) ?></td>
+              <td class="c-meta muted"><?= e($period) ?></td>
+              <td class="r c-amt"><?= e(money((float)$inc['amount'], $inc['currency'])) ?></td>
+              <td class="r c-meta" data-k="<?= e(__t('lbl.in_aed')) ?>"><?= e(money($toAed((float)$inc['amount'], $inc['currency']), 'AED')) ?></td>
+              <td class="c-meta" data-k="<?= e(__t('lbl.origin')) ?>"><?= e($origin) ?>
+                <?php if ($isAuto): ?><span class="sub"><?= e(__t('income.locked_hint')) ?></span><?php endif; ?></td>
+              <td class="acts">
+                <?php if (!$isAuto): ?>
+                  <a class="ib sq" href="<?= APP_URL ?>/incomes.php?action=form&id=<?= (int)$inc['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $inc['description']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                <?php endif; ?>
+                <form method="post" action="<?= APP_URL ?>/incomes.php"
+                      data-confirm="<?= e(__t($isAuto ? 'confirm.delete_auto' : 'confirm.delete', ['name' => $inc['description']])) ?>">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="id" value="<?= (int)$inc['id'] ?>">
+                  <button type="submit" class="ib sq bdanger" aria-label="<?= e(__t('btn.delete') . ': ' . $inc['description']) ?>" title="<?= e(__t('btn.delete')) ?>"><?= icon('trash', 16) ?></button>
+                </form>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($incomes as $inc): ?>
-              <tr class="<?= $inc['auto_generated'] ? 'text-muted' : '' ?>">
-                <td class="text-muted small"><?= $inc['id'] ?></td>
-                <td class="fw-semibold">
-                  <?= e($inc['description']) ?>
-                  <?php if ($inc['auto_generated']): ?>
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-1 fw-normal small">
-                      <i class="bi bi-robot me-1"></i><?= __t('lbl.auto_badge') ?>
-                    </span>
-                  <?php endif; ?>
-                </td>
-                <td>
-                  <?php if ($inc['person_name']): ?>
-                    <span class="badge bg-light text-dark border"><?= e($inc['person_name']) ?></span>
-                  <?php else: ?>
-                    <span class="text-muted small">—</span>
-                  <?php endif; ?>
-                </td>
-                <td>
-                  <?php if ($inc['entry_type'] === 'recurring'): ?>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                      <i class="bi bi-arrow-repeat"></i> <?= __t('income.type_recurring') ?>
-                    </span>
-                  <?php else: ?>
-                    <span class="badge bg-info-subtle text-info border border-info-subtle">
-                      <i class="bi bi-1-circle"></i> <?= __t('income.type_unique') ?>
-                    </span>
-                  <?php endif; ?>
-                </td>
-                <td class="fw-semibold">
-                  <?= number_format((float)$inc['amount'], 2, ',', '.') ?>
-                  <span class="text-muted small"><?= $inc['currency'] ?></span>
-                </td>
-                <td class="small"><?= date('d/m/Y', strtotime($inc['start_date'])) ?></td>
-                <td class="small text-muted">
-                  <?= $inc['end_date'] ? date('d/m/Y', strtotime($inc['end_date'])) : '—' ?>
-                </td>
-                <td class="text-end">
-                  <?php if (!$inc['auto_generated']): ?>
-                    <a href="<?= APP_URL ?>/incomes.php?action=form&id=<?= $inc['id'] ?>"
-                       class="btn btn-sm btn-outline-primary me-1">
-                      <i class="bi bi-pencil"></i> <?= __t('btn.edit') ?>
-                    </a>
-                  <?php endif; ?>
-                  <?php
-                    $confirmKey = $inc['auto_generated'] ? 'confirm.delete_auto' : 'confirm.delete';
-                  ?>
-                  <form method="POST" action="<?= APP_URL ?>/incomes.php" class="d-inline"
-                        onsubmit="return confirm('<?= addslashes(__t($confirmKey, ['name' => $inc['description']])) ?>')">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= $inc['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                      <i class="bi bi-trash"></i> <?= __t('btn.delete') ?>
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-    </table>
-  </div>
-<?php endif; ?>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+</section>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

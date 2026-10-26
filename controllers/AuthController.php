@@ -108,22 +108,7 @@ class AuthController
                 redirect('/login.php');
             }
 
-            // Inicia sessão autenticada
-            session_regenerate_id(true);
-            $_SESSION['user'] = [
-                'id'                   => (int)$user['id'],
-                'name'                 => $user['name'],
-                'email'                => $user['email'],
-                'profile_photo'        => $user['profile_photo'] ?? null,
-                'plan_id'              => (int)($user['plan_id'] ?? 1),
-                'analytics_consent_at' => $user['analytics_consent_at'] ?? null,
-            ];
-            $_SESSION['lang'] = $user['preferred_language'];
-
-            // Load persisted display currency preference
-            if (!empty($user['preferred_display_currency'])) {
-                $_SESSION['display_currency'] = $user['preferred_display_currency'];
-            }
+            start_user_session($user);
 
             // Remember-me: set persistent cookie if requested
             if (($_POST['remember_me'] ?? '') === '1') {

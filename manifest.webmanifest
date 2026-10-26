@@ -1,0 +1,54 @@
+{
+  "name": "OrtoFin",
+  "short_name": "OrtoFin",
+  "description": "Finanças da família em qualquer moeda, anotadas pelo Orto.",
+  "lang": "pt-BR",
+  "start_url": "dashboard.php?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#00773a",
+  "icons": [
+    {
+      "src": "assets/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/pwa/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Registrar com o Orto",
+      "short_name": "Orto",
+      "url": "consultant.php?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "assets/pwa/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Extrato do mês",
+      "short_name": "Extrato",
+      "url": "statement.php?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "assets/pwa/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

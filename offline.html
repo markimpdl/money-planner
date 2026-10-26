@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="t-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sem conexão · OrtoFin</title>
+  <link href="assets/css/ortofin.css" rel="stylesheet">
+  <script>
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.className = 't-dark';
+    }
+  </script>
+</head>
+<body>
+<div class="pub">
+  <header class="pub-h">
+    <img class="lg-l" src="assets/brand/wordmark-light.png" alt="OrtoFin">
+    <img class="lg-d" src="assets/brand/wordmark-dark.png" alt="OrtoFin">
+  </header>
+  <main class="pub-m">
+    <div class="auth-box">
+      <h1 class="disp">Sem conexão</h1>
+      <p class="mt16">O OrtoFin precisa de internet para mostrar seus números. Lançamentos confirmados com o Orto ficam guardados e são enviados quando a conexão voltar.</p>
+      <p class="mt16 muted">No connection. Entries you confirmed with Orto are saved and sent when you are back online.</p>
+      <p class="mt24"><button class="bp" type="button" onclick="location.reload()">Tentar de novo</button></p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

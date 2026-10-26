@@ -3,7 +3,7 @@
 // Money Planner v2 — Configurações gerais
 // =============================================================
 
-define('APP_NAME',    'Money Planner');
+define('APP_NAME',    'OrtoFin');
 define('APP_VERSION', '2.1.0');
 
 // URL base — sem barra no final. Configurável via .env (APP_URL).

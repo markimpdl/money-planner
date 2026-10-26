@@ -23,7 +23,8 @@ class User
                     u.plan_id, u.plan_status, u.plan_started_at, u.plan_expires_at,
                     p.name AS plan_name, p.price AS plan_price,
                     p.currency AS plan_currency, p.billing_cycle AS plan_billing_cycle,
-                    u.preferred_language, u.active, u.created_at,
+                    u.preferred_language, u.preferred_display_currency,
+                    u.theme_preference, u.active, u.created_at,
                     u.analytics_consent_at
              FROM users u
              LEFT JOIN plans p ON p.id = u.plan_id
@@ -37,8 +38,8 @@ class User
     {
         $stmt = $this->pdo->prepare(
             'SELECT id, name, email, phone, password_hash, preferred_language,
-                    preferred_display_currency, profile_photo, plan_id, active,
-                    analytics_consent_at
+                    preferred_display_currency, theme_preference, profile_photo,
+                    plan_id, active, analytics_consent_at
              FROM users WHERE email = ? LIMIT 1'
         );
         $stmt->execute([$email]);
@@ -124,6 +125,15 @@ class User
             'UPDATE users SET preferred_display_currency = ?, updated_at = NOW() WHERE id = ?'
         );
         return $stmt->execute([$currency, $id]);
+    }
+
+    public function updateTheme(int $id, string $theme): bool
+    {
+        $theme = in_array($theme, ['system', 'light', 'dark'], true) ? $theme : 'system';
+        $stmt  = $this->pdo->prepare(
+            'UPDATE users SET theme_preference = ?, updated_at = NOW() WHERE id = ?'
+        );
+        return $stmt->execute([$theme, $id]);
     }
 
     public function setAnalyticsConsent(int $id, bool $consent): bool

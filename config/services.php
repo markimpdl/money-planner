@@ -17,3 +17,14 @@ define('OPENROUTER_MODEL',   $_ENV['OPENROUTER_MODEL']   ?? getenv('OPENROUTER_M
 define('OPENROUTER_FALLBACK_MODELS',
     $_ENV['OPENROUTER_FALLBACK_MODELS'] ?? getenv('OPENROUTER_FALLBACK_MODELS')
     ?: 'deepseek/deepseek-v4-flash-0731:free,nvidia/nemotron-3-super-120b-a12b:free,google/gemma-4-31b-it:free');
+
+// ── Login social (OAuth 2.0 / OpenID Connect) ────────────────
+// Provedor sem client_id configurado não aparece na tela de entrar.
+define('OAUTH_GOOGLE_CLIENT_ID',        $_ENV['OAUTH_GOOGLE_CLIENT_ID']        ?? getenv('OAUTH_GOOGLE_CLIENT_ID')        ?: '');
+define('OAUTH_GOOGLE_CLIENT_SECRET',    $_ENV['OAUTH_GOOGLE_CLIENT_SECRET']    ?? getenv('OAUTH_GOOGLE_CLIENT_SECRET')    ?: '');
+define('OAUTH_MICROSOFT_CLIENT_ID',     $_ENV['OAUTH_MICROSOFT_CLIENT_ID']     ?? getenv('OAUTH_MICROSOFT_CLIENT_ID')     ?: '');
+define('OAUTH_MICROSOFT_CLIENT_SECRET', $_ENV['OAUTH_MICROSOFT_CLIENT_SECRET'] ?? getenv('OAUTH_MICROSOFT_CLIENT_SECRET') ?: '');
+define('OAUTH_APPLE_CLIENT_ID',         $_ENV['OAUTH_APPLE_CLIENT_ID']         ?? getenv('OAUTH_APPLE_CLIENT_ID')         ?: '');
+define('OAUTH_APPLE_TEAM_ID',           $_ENV['OAUTH_APPLE_TEAM_ID']           ?? getenv('OAUTH_APPLE_TEAM_ID')           ?: '');
+define('OAUTH_APPLE_KEY_ID',            $_ENV['OAUTH_APPLE_KEY_ID']            ?? getenv('OAUTH_APPLE_KEY_ID')            ?: '');
+define('OAUTH_APPLE_PRIVATE_KEY_PATH',  $_ENV['OAUTH_APPLE_PRIVATE_KEY_PATH']  ?? getenv('OAUTH_APPLE_PRIVATE_KEY_PATH')  ?: '');

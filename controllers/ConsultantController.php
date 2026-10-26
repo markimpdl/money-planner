@@ -137,7 +137,6 @@ class ConsultantController
             CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $key],
         ]);
         $body = curl_exec($ch);
-        curl_close($ch);
 
         if ($body) {
             $models = json_decode($body, true)['data'] ?? [];
@@ -176,7 +175,6 @@ class ConsultantController
         $body     = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlErr  = curl_error($ch);
-        curl_close($ch);
 
         $result['chat_test'] = [
             'model'      => $model,
