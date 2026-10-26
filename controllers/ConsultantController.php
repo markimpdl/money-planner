@@ -80,8 +80,12 @@ class ConsultantController
 
         // Limite diário por plano (painel administrativo; 0 = sem limite).
         $limit = $this->dailyLimit();
-        $usage = new LlmUsage();
-        if ($limit > 0 && $usage->messagesToday($userId) >= $limit) {
+        try {
+            $usedToday = (new LlmUsage())->messagesToday($userId);
+        } catch (Throwable $e) {
+            $usedToday = 0; // tabela da migration 020 ausente: não bloqueia o Orto
+        }
+        if ($limit > 0 && $usedToday >= $limit) {
             $this->jsonResponse(['reply' => __t('consultant.daily_limit', ['n' => $limit]), 'csrf' => csrf_token()]);
         }
         LlmUsage::recordMessage($userId);

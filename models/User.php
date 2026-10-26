@@ -20,7 +20,7 @@ class User
     {
         $stmt = $this->pdo->prepare(
             'SELECT u.id, u.name, u.email, u.phone, u.profile_photo,
-                    u.plan_id, u.plan_status, u.plan_started_at, u.plan_expires_at, u.country,
+                    u.plan_id, u.plan_status, u.plan_started_at, u.plan_expires_at, u.country, u.is_admin,
                     p.name AS plan_name, p.price AS plan_price,
                     p.currency AS plan_currency, p.billing_cycle AS plan_billing_cycle,
                     u.preferred_language, u.preferred_display_currency,

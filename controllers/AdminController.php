@@ -183,6 +183,15 @@ class AdminController
                 break;
 
             case 'revoke_premium':
+                // Assinatura paga em curso é cancelada no Asaas antes; senão a próxima
+                // cobrança devolveria o Premium e a pessoa seguiria sendo cobrada.
+                try {
+                    (new SubscriptionService())->cancel($id);
+                } catch (GatewayException $e) {
+                    error_log('[admin] revoke ' . $id . ': ' . $e->getMessage());
+                    flash('danger', __t('admin.accounts.revoke_failed'));
+                    redirect($back);
+                }
                 $users->setPlan($id, 1, 'active', null);
                 $label = __t('admin.log.revoked');
                 $msg   = 'admin.accounts.revoked';
@@ -350,17 +359,17 @@ class AdminController
 
         switch ($_POST['do'] ?? '') {
             case 'features':
+                $price = (float)str_replace(',', '.', (string)($_POST['price'] ?? ''));
+                if ($price < 1 || $price > 9999) {
+                    flash('danger', __t('admin.billing.err_price'));
+                    redirect('/admin/billing.php');
+                }
                 // Matriz completa enviada a cada salvar: checkbox ausente = desligado.
                 $on = (array)($_POST['f'] ?? []);
                 foreach ($this->report->features() as $f) {
                     foreach ([1, AdminReport::PREMIUM_PLAN_ID] as $planId) {
                         $this->report->setFeature((int)$f['id'], $planId, !empty($on[$f['id']][$planId]));
                     }
-                }
-                $price = (float)str_replace(',', '.', (string)($_POST['price'] ?? ''));
-                if ($price < 1 || $price > 9999) {
-                    flash('danger', __t('admin.billing.err_price'));
-                    redirect('/admin/billing.php');
                 }
                 $this->report->setPremiumPrice($price);
                 flash('success', __t('admin.billing.saved'));
