@@ -6,7 +6,8 @@
 // Quem é a pessoa, na ordem:
 //   1. identidade já conectada → entra nessa conta;
 //   2. está logada e pediu para conectar → vincula à conta atual;
-//   3. e-mail verificado (Google/Apple) de uma conta existente → vincula e entra;
+//   3. e-mail verificado (Google/Apple) de uma conta existente → vincula
+//      (conta com senha: só depois de entrar com a senha — linkExisting());
 //   4. senão → passo 2 do cadastro (nome, moeda, idioma, aceite).
 // =============================================================
 
@@ -17,6 +18,7 @@ require_once ROOT_PATH . '/models/UserIdentity.php';
 class SocialAuthController
 {
     private const PENDING_KEY = 'oauth_pending';
+    private const LINK_KEY    = 'oauth_link_after_login';
     private const PENDING_TTL = 900;
     private const CURRENCIES  = ['BRL', 'AED', 'USD', 'EUR', 'GBP', 'INR'];
 
@@ -102,8 +104,7 @@ class SocialAuthController
         if ($id['email'] && $id['email_verified']) {
             $existing = $this->users->findByEmail($id['email']);
             if ($existing) {
-                $this->identities->link((int)$existing['id'], $id['provider'], $id['sub'], $id['email']);
-                $this->loginUser((int)$existing['id']);
+                $this->linkExisting($existing, $id);
             }
         } elseif ($id['email'] && $this->users->findByEmail($id['email'])) {
             // E-mail não verificado pelo provedor (Microsoft): não vincula sozinho.
@@ -118,6 +119,50 @@ class SocialAuthController
 
         $_SESSION[self::PENDING_KEY] = $id + ['at' => time()];
         redirect('/oauth_complete.php');
+    }
+
+    /**
+     * E-mail verificado pelo provedor bate com uma conta existente. O cadastro por
+     * e-mail não confirma o endereço, então vincular direto deixaria quem criou a
+     * conta antes (talvez outra pessoa) com acesso. Regras:
+     *   - conta com senha → só vincula depois que a pessoa entra com a senha;
+     *   - conta sem senha criada pela Microsoft (e-mail não verificado) → não vincula;
+     *   - conta sem senha criada por Google/Apple → vincula e entra.
+     */
+    private function linkExisting(array $existing, array $id): never
+    {
+        $userId = (int)$existing['id'];
+        if ($this->users->hasPassword($userId)) {
+            $_SESSION[self::LINK_KEY] = $id + ['user_id' => $userId, 'at' => time()];
+            flash_old(['email' => $existing['email']]);
+            flash('info', __t('sso.confirm_with_password', ['provider' => $this->label($id['provider'])]));
+            redirect('/login.php');
+        }
+        if (isset($this->identities->forUser($userId)['microsoft'])) {
+            flash('warning', __t('sso.err.link_other_provider', ['provider' => $this->label($id['provider'])]));
+            redirect('/login.php');
+        }
+        $this->identities->link($userId, $id['provider'], $id['sub'], $id['email']);
+        $this->loginUser($userId);
+    }
+
+    /**
+     * Chamado pelo login com senha: conclui o vínculo pedido pelo login social,
+     * se for a mesma conta e dentro do prazo.
+     */
+    public static function finishPendingLink(int $userId): void
+    {
+        $pending = $_SESSION[self::LINK_KEY] ?? null;
+        unset($_SESSION[self::LINK_KEY]);
+        if (!$pending || (int)$pending['user_id'] !== $userId || time() - $pending['at'] > self::PENDING_TTL) {
+            return;
+        }
+        $identities = new UserIdentity();
+        if ($identities->find($pending['provider'], $pending['sub'])) {
+            return;
+        }
+        $identities->link($userId, $pending['provider'], $pending['sub'], $pending['email']);
+        flash('success', __t('sso.linked', ['provider' => self::providerLabel($pending['provider'])]));
     }
 
     private function loginUser(int $userId): never

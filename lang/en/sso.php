@@ -9,6 +9,8 @@ return [
     'sso.linked'              => ':provider connected. Next time, just sign in with it.',
     'sso.unlinked'            => ':provider disconnected.',
     'sso.no_password_yet'     => 'Your account has no password yet: you sign in with a social login. Set one to sign in with email too.',
+    'sso.confirm_with_password' => 'An account with this email already exists. Sign in with your password to connect :provider to it.',
+    'sso.err.link_other_provider' => 'An account with this email already exists, created with Microsoft. Sign in with it and connect :provider in your Profile.',
     'sso.err.disabled'        => 'That sign-in option is not available right now.',
     'sso.err.canceled'        => 'Sign-in cancelled.',
     'sso.err.failed'          => 'We could not complete the sign-in. Try again.',

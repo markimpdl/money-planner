@@ -5,6 +5,7 @@
 
 require_once ROOT_PATH . '/models/User.php';
 require_once ROOT_PATH . '/services/MailService.php';
+require_once ROOT_PATH . '/controllers/SocialAuthController.php';
 
 class AuthController
 {
@@ -122,6 +123,7 @@ class AuthController
             }
 
             start_user_session($user);
+            SocialAuthController::finishPendingLink((int)$user['id']);
 
             // Remember-me: set persistent cookie if requested
             if (($_POST['remember_me'] ?? '') === '1') {
