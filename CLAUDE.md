@@ -1,13 +1,13 @@
-# Project Context — Money Planner
+# Project Context — OrtoFin (ex-Money Planner)
 
 ## Stack
 
 - **Linguagem:** PHP 8.1+ (sem framework, arquitetura MVC caseira)
 - **Banco:** MySQL 8.0+ / MariaDB 10.5+ (InnoDB + utf8mb4_unicode_ci)
 - **Acesso a dados:** PDO com prepared statements em 100% das queries
-- **UI:** HTML + Bootstrap 5.3 (via CDN)
-- **Tabelas ricas:** jQuery DataTables
-- **Onboarding:** Intro.js (CDN)
+- **UI:** HTML + CSS próprio (`assets/css/ortofin.css`, tokens claro/escuro) + JS sem dependências (`assets/js/app.js`). Sem Bootstrap/jQuery/DataTables.
+- **Fonte:** Hanken Grotesk (Google Fonts). Gráficos simples em HTML/SVG; Chart.js só onde for indispensável.
+- **PWA:** `manifest.webmanifest`, `sw.js` (shell em cache, páginas só da rede), `offline.html`
 - **Autenticação:** sessão PHP nativa + Remember Me (split-token SHA-256)
 - **E-mail:** PHPMailer (`composer require phpmailer/phpmailer`)
 - **LLM (Consultor IA):** OpenRouter
@@ -29,7 +29,7 @@ money-planner/
 ├── middleware/auth.php   ← require_auth(), require_guest(), remember-me
 ├── views/                ← templates PHP
 │   └── layouts/          ← header.php + footer.php
-├── lang/                 ← pt.php, en.php
+├── lang/                 ← pt.php, en.php + lang/{pt,en}/<modulo>.php (mesclados por __t)
 ├── database/
 │   ├── schema.sql
 │   └── migrations/       ← NNN_descricao.sql
@@ -207,8 +207,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 - `<?= e($variavel) ?>` em todo output vindo do DB ou `$_GET/$_POST`.
 - `<?= csrf_field() ?>` dentro de todo `<form method="post">`.
-- Tabelas ricas: `<div class="card overflow-hidden"><table class="datatable">...</table></div>`.
-- **Exceção:** a view do **Extrato** (`/statement.php`) usa `div.card-body.p-0 > div.table-responsive > table` e **não** leva `datatable` — é otimizada para `window.print()`.
+- Layout: `views/layouts/header.php` + `footer.php` (área logada), `public_header.php` + `public_footer.php` (páginas públicas), `admin_header.php` (admin). Cabeçalho de página `.ph` com frase do dado principal e `<?= theme_toggle() ?>`.
+- Tabelas: `<section class="card list"><div class="scroll"><table class="tbl">` com `c-main`/`c-amt`/`c-meta`/`data-k` nas células — viram lista no celular.
+- Confirmações: `<form data-confirm="texto">` (diálogo do app.js), nunca `confirm()` inline.
+- CSS específico de tela em `assets/css/pages/<tela>.css` via `$pageCss = ['tela']`. Só variáveis de cor (tema claro e escuro).
+- Valores: `money($v, $moeda)`, datas: `date_fmt()`. Ícones: `icon('nome')`.
 
 ### SQL & migrations
 
@@ -245,7 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 - [ ] Prepared statements em 100% das queries
 - [ ] `e()` em todo output dinâmico
 - [ ] Filtro `user_id = :auth_id` em todas as queries do usuário
-- [ ] Strings visíveis usam `__t()` (e as chaves estão em `lang/pt.php` e `lang/en.php`)
+- [ ] Strings visíveis usam `__t()` (chaves em `lang/{pt,en}.php` ou no arquivo do módulo em `lang/{pt,en}/`)
 - [ ] Se adicionou feature gateada: entrada em `features` + `plan_features`
 - [ ] Migration numerada + idempotente (`CREATE TABLE IF NOT EXISTS`, `ALTER ... IF NOT EXISTS`)
 - [ ] Commit segue Conventional Commits

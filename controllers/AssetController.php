@@ -27,21 +27,32 @@ class AssetController
 
     public function index(): void
     {
-        $userId  = auth_id();
-        $assets  = $this->model->all($userId);
-        $types   = Asset::types();
-        $rate    = $this->rateService->getOrFetch();
+        $userId       = auth_id();
+        $showInactive = ($_GET['inactive'] ?? '') === '1';
+        $all          = $this->model->all($userId);
+        $types        = Asset::types();
+        $rate         = $this->rateService->getOrFetch() ?: [];
 
-        $totalAed = 0.0;
-        foreach ($assets as $a) {
+        $totalAed      = 0.0;
+        $aedById       = [];
+        $inactiveCount = 0;
+        foreach ($all as $a) {
+            $aed = $this->rateService->toAed((float)$a['value'], $a['currency'], $rate);
+            $aedById[(int)$a['id']] = $aed;
             if ($a['active']) {
-                $totalAed += $this->rateService->toAed((float)$a['value'], $a['currency'], $rate);
+                $totalAed += $aed;
+            } else {
+                $inactiveCount++;
             }
         }
 
-        $rateService = $this->rateService;
-        $activePage  = 'assets';
-        $pageTitle   = 'Patrimônio';
+        // Ativos primeiro; inativos (quando visíveis) no fim.
+        $assets = array_values(array_filter($all, fn($a) => $showInactive || $a['active']));
+        usort($assets, fn($x, $y) => [(int)!$x['active'], $x['name']] <=> [(int)!$y['active'], $y['name']]);
+        $hasAny = !empty($all);
+
+        $activePage = 'assets';
+        $pageTitle  = __t('bens.title');
         require ROOT_PATH . '/views/assets/index.php';
     }
 
@@ -97,7 +108,7 @@ class AssetController
         }
 
         $activePage = 'assets';
-        $pageTitle  = ($id ? 'Editar' : 'Novo') . ' Patrimônio';
+        $pageTitle  = $id ? __t('bens.edit') : __t('bens.new');
         require ROOT_PATH . '/views/assets/form.php';
     }
 

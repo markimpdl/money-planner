@@ -1,0 +1,12 @@
+/* OrtoFin — Cotações */
+.fx-head{padding:16px 24px 4px}
+.fx-head h2{margin:0}
+.fx-kpis{border-top:1px solid var(--line);margin-top:12px}
+.fx-kpis p{margin:0}
+.fx-foot{padding:0 24px 16px;margin-top:12px}
+.fx-hist summary{cursor:pointer;font-weight:600;font-size:15px}
+.fx-hist summary:hover{color:var(--accent)}
+@media (max-width:640px){
+  .fx-head{padding:16px 16px 4px}
+  .fx-foot{padding:0 16px 16px}
+}

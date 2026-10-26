@@ -113,6 +113,25 @@ class Income
     }
 
     /**
+     * Lançamentos cadastrados hoje (created_at) — lateral do Orto
+     * ("registrado hoje"). Usa o relógio do banco, o mesmo do NOW() que
+     * grava created_at. Mais recentes primeiro.
+     */
+    public function createdToday(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT i.*, p.name AS person_name
+             FROM incomes i
+             LEFT JOIN people p ON p.id = i.person_id
+             WHERE i.user_id = ? AND i.created_at >= CURDATE() AND i.created_at < CURDATE() + INTERVAL 1 DAY
+             ORDER BY i.created_at DESC, i.id DESC
+             LIMIT 50'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Busca lançamentos manuais do usuário que batem com a descrição do
      * Consultor IA ("a despesa do mercado de 20 reais"). Filtros nulos são
      * ignorados; a data casa com lançamento único naquele dia ou com

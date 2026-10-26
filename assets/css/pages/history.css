@@ -1,0 +1,25 @@
+/* OrtoFin — Histórico */
+.hist-tabs{margin-bottom:12px}
+.hist-filters{margin-bottom:12px}
+.hist-filters .inp{width:auto;height:32px;font-size:13px}
+.hist-undone{margin-left:auto;font-size:13px}
+.hist .acts{width:1%}
+.hist tr.is-undone .hist-item{text-decoration:line-through}
+.hist tr.is-undone td.c-main,.hist tr.is-undone td.c-amt{color:var(--muted)}
+.hist-diff{margin-top:2px;font-size:13px;font-weight:400}
+.hist-diff summary{cursor:pointer;color:var(--accent);width:max-content}
+.hist-diff summary:hover{color:var(--accent-hover)}
+.tbl .dtbl{margin-top:8px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl .dtbl th{font-size:13px;font-weight:400;color:var(--muted);text-align:left;padding:0 16px 4px 0}
+.tbl .dtbl td{padding:4px 16px 4px 0;border-top:1px solid var(--line);vertical-align:top}
+.tbl .dtbl del{text-decoration-color:var(--muted)}
+@media (max-width:640px){
+  .hist-undone{margin-left:0}
+  .hist-filters .inp{flex:1 1 140px}
+  .tbl .dtbl{display:table}
+  .tbl .dtbl thead{display:table-header-group}
+  .tbl .dtbl tbody{display:table-row-group}
+  .tbl .dtbl tr{display:table-row;padding:0;border:0}
+  .tbl .dtbl th,.tbl .dtbl td{display:table-cell;padding:4px 16px 4px 0 !important}
+  .tbl .dtbl td{border-top:1px solid var(--line) !important}
+}

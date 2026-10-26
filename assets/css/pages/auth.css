@@ -1,0 +1,18 @@
+/* =============================================================
+   OrtoFin — Entrar, criar conta, recuperar senha (protótipo Signup)
+   ============================================================= */
+.au{padding:8vh 0 48px}
+.au h1{font-size:36px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.au-sub{margin:12px 0 32px;color:var(--muted);font-size:16px}
+.au .sso{gap:12px}
+.au .sso a{height:48px;border-radius:8px;font-size:16px}
+.au .or{margin:28px 0;font-size:14px}
+.au .fld label{font-size:14px;margin-bottom:8px}
+.au .fld input:not([type=checkbox]):not([type=radio]):not([type=range]),.au .fld select{height:48px;border-radius:8px;padding:0 14px;font-size:16px}
+.au .fld .between label{margin-bottom:8px}
+.au .chk{font-size:14px;align-items:flex-start;line-height:1.45}
+.au .chk input{margin-top:1px;flex:none}
+.au-go{width:100%;height:48px;border-radius:8px;font-size:16px;margin-top:4px}
+.au-alt{margin:24px 0 0;font-size:15px;color:var(--muted)}
+.au input:focus-visible,.au select:focus-visible,.au a:focus-visible,.au button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){.au{padding-top:4vh}.au h1{font-size:30px}}

@@ -90,7 +90,7 @@ class StatementService
                 amountAed     : $amountAed,
                 auto          : (bool)$inc['auto_generated'],
                 occurrences   : $occ,
-            );
+            ) + ['person' => $inc['person_name'] ?? null, 'source' => $inc['source'] ?? 'manual'];
         }
 
         foreach ($allExpenses as $exp) {
@@ -112,7 +112,7 @@ class StatementService
                 amountAed     : $amountAed,
                 auto          : (bool)$exp['auto_generated'],
                 occurrences   : $occ,
-            );
+            ) + ['person' => $exp['person_name'] ?? null, 'source' => $exp['source'] ?? 'manual'];
         }
 
         // Sort chronologically

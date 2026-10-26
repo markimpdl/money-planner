@@ -1,15 +1,19 @@
 <?php
 // =============================================================
-// Money Planner v2 — ProjectionController
-// Etapa 6: pageTitle via __t(), todos os componentes do patrimônio
+// OrtoFin — ProjectionController
+// Premium (advanced_projections): 12/24/36 meses + gráfico.
+// Sem o recurso: prévia de 3 meses com dados reais + convite.
 // =============================================================
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
 require_once ROOT_PATH . '/services/StatementService.php';
 require_once ROOT_PATH . '/models/Reserve.php';
+require_once ROOT_PATH . '/models/Plan.php';
 
 class ProjectionController
 {
+    private const PREVIEW_MONTHS = 3;
+
     private ProjectionService $projService;
 
     public function __construct()
@@ -19,7 +23,11 @@ class ProjectionController
 
     public function index(int $months = 12): void
     {
-        if (!in_array($months, [12, 24, 36], true)) {
+        $isPremium = can_use('advanced_projections');
+
+        if (!$isPremium) {
+            $months = self::PREVIEW_MONTHS;
+        } elseif (!in_array($months, [12, 24, 36], true)) {
             $months = 12;
         }
 
@@ -34,15 +42,6 @@ class ProjectionController
 
         $projection = $this->projService->generate($userId, $months, $openingBalance);
 
-        // Totais acumulados para os cards de resumo
-        $totalIncome  = round(array_sum(array_column($projection, 'income')), 2);
-        $totalExpense = round(array_sum(array_column($projection, 'expense')), 2);
-        $totalSaldo   = round(array_sum(array_column($projection, 'saldo')), 2);
-
-        $lastRow          = end($projection);
-        $finalAccumulated = $lastRow ? $lastRow['accumulated'] : $openingBalance;
-        $patrimonioFinal  = $lastRow ? $lastRow['total'] : 0.0;
-
         // Display currency (session-based, default AED; values stay stored in AED)
         $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
 
@@ -50,40 +49,62 @@ class ProjectionController
             $exchSvc = new ExchangeRateService();
             $cvt = fn(float $v): float => round($exchSvc->fromAed($v, $displayCurrency, $rate), 2);
             foreach ($projection as &$row) {
-                $row['income']      = $cvt($row['income']);
-                $row['expense']     = $cvt($row['expense']);
-                $row['saldo']       = $cvt($row['saldo']);
-                $row['accumulated'] = $cvt($row['accumulated']);
-                $row['reserves']    = $cvt($row['reserves']);
-                $row['btc']         = $cvt($row['btc']);
-                $row['assets']      = $cvt($row['assets']);
-                $row['total']       = $cvt($row['total']);
+                foreach (['income', 'expense', 'saldo', 'accumulated', 'reserves', 'btc', 'assets', 'total'] as $k) {
+                    $row[$k] = $cvt($row[$k]);
+                }
             }
             unset($row);
-            // Recalculate totals and summary after conversion
-            $openingBalance   = $cvt($openingBalance);
-            $totalIncome      = round(array_sum(array_column($projection, 'income')), 2);
-            $totalExpense     = round(array_sum(array_column($projection, 'expense')), 2);
-            $totalSaldo       = round(array_sum(array_column($projection, 'saldo')), 2);
-            $lastRow          = end($projection);
-            $finalAccumulated = $lastRow ? $lastRow['accumulated'] : $openingBalance;
-            $patrimonioFinal  = $lastRow ? $lastRow['total'] : 0.0;
+            $openingBalance = $cvt($openingBalance);
         }
 
-        // Dados serializados para Chart.js
-        $chartLabels      = json_encode(array_column($projection, 'label'));
-        $chartIncomes     = json_encode(array_column($projection, 'income'));
-        $chartExpenses    = json_encode(array_column($projection, 'expense'));
-        $chartAccumulated = json_encode(array_column($projection, 'accumulated'));
-        $chartTotal       = json_encode(array_column($projection, 'total'));
+        $totalIncome      = round(array_sum(array_column($projection, 'income')), 2);
+        $totalExpense     = round(array_sum(array_column($projection, 'expense')), 2);
+        $totalSaldo       = round(array_sum(array_column($projection, 'saldo')), 2);
+        $lastRow          = $projection ? $projection[array_key_last($projection)] : null;
+        $finalAccumulated = $lastRow ? $lastRow['accumulated'] : $openingBalance;
+        $patrimonioFinal  = $lastRow ? $lastRow['total'] : 0.0;
 
-        // Check whether any active reserve has yield enabled (for disclaimer)
-        $reserveModel    = new Reserve();
-        $activeReserves  = $reserveModel->active($userId);
-        $hasYieldReserves = !empty(array_filter($activeReserves, fn($r) => !empty($r['yield_enabled'])));
+        // Mês mais apertado: menor saldo acumulado do período
+        $lowRow = null;
+        foreach ($projection as $row) {
+            if ($lowRow === null || $row['accumulated'] < $lowRow['accumulated']) {
+                $lowRow = $row;
+            }
+        }
 
-        $activePage = 'projections';
-        $pageTitle  = __t('projection.title');
+        // Componentes do patrimônio (saldos atuais, iguais em todas as linhas)
+        $wReserves = $lastRow ? $lastRow['reserves'] : 0.0;
+        $wBtc      = $lastRow ? $lastRow['btc']      : 0.0;
+        $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
+
+        // Dados do gráfico (só Premium)
+        $chartLabels      = array_column($projection, 'label');
+        $chartAccumulated = array_column($projection, 'accumulated');
+
+        $hasYieldReserves = false;
+        $premiumPlan      = null;
+        if ($isPremium) {
+            $activeReserves   = (new Reserve())->active($userId);
+            $hasYieldReserves = !empty(array_filter($activeReserves, fn($r) => !empty($r['yield_enabled'])));
+        } else {
+            $premiumPlan = $this->premiumPlan();
+        }
+
+        $inviteTitle = __t('projection.inv_title');
+        $inviteText  = __t('projection.inv_text');
+        $activePage  = 'projections';
+        $pageTitle   = __t('projection.page_title');
+        $pageCss     = ['premium'];
         require ROOT_PATH . '/views/projections/index.php';
+    }
+
+    private function premiumPlan(): ?array
+    {
+        foreach ((new Plan())->active() as $plan) {
+            if ((float)$plan['price'] > 0) {
+                return $plan;
+            }
+        }
+        return null;
     }
 }

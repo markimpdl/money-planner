@@ -1,290 +1,254 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
-
 <?php
-// ── Helpers ───────────────────────────────────────────────────
-$photoUrl = !empty($user['profile_photo'])
-    ? APP_URL . '/uploads/' . e($user['profile_photo'])
-    : null;
+// =============================================================
+// OrtoFin — Perfil e preferências
+// Variáveis: $user, $errors, $photoUrl, $initials, $isPremium,
+// $planLabel, $planPrice, $planCycle, $planExpires, $currencies,
+// $languages, $themes, $selectedCurrency, $selectedLanguage,
+// $selectedTheme, $analyticsOn, $analyticsSince, $identities.
+// $identities: lista de ['label' => 'Google', 'email' => ?string,
+// 'connected' => bool, 'connect_url' => ?string, 'provider' => 'google'].
+// =============================================================
+require ROOT_PATH . '/views/layouts/header.php';
 
-// Initials for avatar placeholder (up to 2 chars)
-$nameParts = explode(' ', trim($user['name']));
-$initials  = strtoupper(mb_substr($nameParts[0], 0, 1));
-if (count($nameParts) > 1) {
-    $initials .= strtoupper(mb_substr(end($nameParts), 0, 1));
-}
-
-// Plan display — uses plan_name from JOIN; falls back to 'Free' if migration not run
-$planName  = $user['plan_name'] ?? ($user['plan'] ?? 'free');
-$planLabel = !empty($planName) && strtolower($planName) !== 'free'
-    ? e($planName)
-    : __t('profile.plan_free');
-$planColor = match (strtolower($planName ?? 'free')) {
-    'premium' => 'primary',
-    'elite'   => 'warning',
-    default   => 'secondary',
-};
-$planExpires = !empty($user['plan_expires_at'])
-    ? date('d/m/Y', strtotime($user['plan_expires_at']))
-    : null;
+$langNames = ['pt' => 'Português', 'en' => 'English'];
 ?>
 
-<div class="page-header d-flex justify-content-between align-items-center">
+<header class="ph">
   <div>
-    <h4 class="mb-0 fw-bold">
-      <i class="bi bi-person-circle me-2 text-primary"></i><?= __t('profile.title') ?>
-    </h4>
-    <p class="text-muted mb-0 small"><?= __t('profile.subtitle') ?></p>
+    <h1><?= e(__t('prof.title')) ?></h1>
+    <p class="lead"><?= e($user['name']) ?> · <?= e(__t('prof.lead_plan', ['plan' => $planLabel])) ?></p>
   </div>
-</div>
+  <div class="acts">
+    <?= theme_toggle() ?>
+  </div>
+</header>
 
 <?php if (!empty($errors)): ?>
-  <div class="alert alert-danger">
-    <ul class="mb-0 ps-3">
-      <?php foreach ($errors as $err): ?>
-        <li><?= e($err) ?></li>
-      <?php endforeach; ?>
+  <div class="errors" role="alert">
+    <ul>
+      <?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?>
     </ul>
   </div>
 <?php endif; ?>
 
-<div class="row g-4">
+<div class="prof">
 
-  <!-- ============================================================
-       LEFT — Photo + Plan
-       ============================================================ -->
-  <div class="col-lg-3">
+  <!-- Dados pessoais -->
+  <section class="psec" id="dados" aria-labelledby="h-dados">
+    <div class="psec-intro">
+      <h2 id="h-dados"><?= e(__t('prof.sec_data')) ?></h2>
+      <p class="muted"><?= e(__t('prof.sec_data_sub')) ?></p>
+    </div>
+    <div class="card pad">
+      <form method="post" action="<?= APP_URL ?>/profile.php" enctype="multipart/form-data" class="pphoto">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="update_photo">
+        <?php if ($photoUrl): ?>
+          <img src="<?= e($photoUrl) ?>" alt="" class="pavatar">
+        <?php else: ?>
+          <span class="pavatar" aria-hidden="true"><?= e($initials) ?></span>
+        <?php endif; ?>
+        <div>
+          <input type="file" id="profile_photo" name="profile_photo" accept="image/jpeg,image/png" class="sr-only" data-autosubmit>
+          <label for="profile_photo" class="bs pfile"><?= e(__t('prof.photo_change')) ?></label>
+          <noscript><button type="submit" class="bs bsm"><?= e(__t('prof.photo_send')) ?></button></noscript>
+          <p class="hint"><?= e(__t('prof.photo_hint')) ?></p>
+        </div>
+      </form>
 
-    <!-- Photo card -->
-    <div class="card border-0 shadow-sm text-center mb-3">
-      <div class="card-body py-4">
+      <form method="post" action="<?= APP_URL ?>/profile.php">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="update_profile">
+        <div class="pgrid2">
+          <div class="fld pfull">
+            <label for="p-name"><?= e(__t('prof.name')) ?></label>
+            <input id="p-name" type="text" name="name" value="<?= e($user['name']) ?>" maxlength="100" required autocomplete="name">
+          </div>
+          <div class="fld">
+            <label for="p-email"><?= e(__t('profile.email')) ?></label>
+            <input id="p-email" type="email" value="<?= e($user['email']) ?>" disabled aria-describedby="p-email-hint">
+            <p class="hint" id="p-email-hint"><?= e(__t('profile.email_hint')) ?></p>
+          </div>
+          <div class="fld">
+            <label for="p-phone"><?= e(__t('profile.phone')) ?> <span class="muted"><?= e(__t('lbl.optional')) ?></span></label>
+            <input id="p-phone" type="tel" name="phone" value="<?= e($user['phone'] ?? '') ?>" maxlength="30" autocomplete="tel">
+          </div>
+        </div>
+        <button type="submit" class="bp mt16"><?= e(__t('prof.save')) ?></button>
+      </form>
+    </div>
+  </section>
 
-        <!-- Avatar -->
-        <div class="mb-3">
-          <?php if ($photoUrl): ?>
-            <img src="<?= $photoUrl ?>"
-                 alt="<?= e($user['name']) ?>"
-                 class="rounded-circle border"
-                 style="width:100px;height:100px;object-fit:cover;">
-          <?php else: ?>
-            <div class="rounded-circle bg-primary bg-opacity-10 border border-primary d-inline-flex align-items-center justify-content-center"
-                 style="width:100px;height:100px;font-size:2rem;font-weight:700;color:var(--bs-primary);">
-              <?= e($initials) ?>
-            </div>
+  <?php if (!empty($identities)): ?>
+  <!-- Contas conectadas -->
+  <section class="psec" id="contas" aria-labelledby="h-contas">
+    <div class="psec-intro">
+      <h2 id="h-contas"><?= e(__t('prof.sec_accounts')) ?></h2>
+      <p class="muted"><?= e(__t('prof.sec_accounts_sub')) ?></p>
+    </div>
+    <div class="card pad">
+      <?php foreach ($identities as $idn): ?>
+        <div class="between prow">
+          <div>
+            <p class="strong"><?= e((string)($idn['label'] ?? $idn['provider'] ?? '')) ?></p>
+            <p class="muted small">
+              <?= e(!empty($idn['connected'])
+                  ? __t('prof.acc_connected') . (!empty($idn['email']) ? ' · ' . $idn['email'] : '')
+                  : __t('prof.acc_not_connected')) ?>
+            </p>
+          </div>
+          <?php if (!empty($idn['connected'])): ?>
+            <form method="post" action="<?= APP_URL ?>/profile.php"
+                  data-confirm="<?= e(__t('prof.acc_disconnect_confirm', ['provider' => (string)($idn['label'] ?? '')])) ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="disconnect_identity">
+              <input type="hidden" name="provider" value="<?= e((string)($idn['provider'] ?? '')) ?>">
+              <button type="submit" class="bs"><?= e(__t('prof.acc_disconnect')) ?></button>
+            </form>
+          <?php elseif (!empty($idn['connect_url'])): ?>
+            <a class="bs" href="<?= e((string)$idn['connect_url']) ?>"><?= e(__t('prof.acc_connect')) ?></a>
           <?php endif; ?>
         </div>
-
-        <div class="fw-bold fs-6 mb-0"><?= e($user['name']) ?></div>
-        <div class="text-muted small mb-3"><?= e($user['email']) ?></div>
-
-        <!-- Photo upload form -->
-        <form method="POST" action="<?= APP_URL ?>/profile.php"
-              enctype="multipart/form-data">
-          <?= csrf_field() ?>
-          <input type="hidden" name="action" value="update_photo">
-
-          <label for="profile_photo" class="btn btn-sm btn-outline-secondary w-100 mb-2">
-            <i class="bi bi-camera me-1"></i><?= __t('profile.photo_change') ?>
-          </label>
-          <input type="file" id="profile_photo" name="profile_photo"
-                 accept="image/jpeg,image/png" class="d-none"
-                 onchange="this.form.submit()">
-          <div class="text-muted" style="font-size:0.7rem;"><?= __t('profile.photo_hint') ?></div>
-        </form>
-      </div>
+      <?php endforeach; ?>
     </div>
+  </section>
+  <?php endif; ?>
 
-    <!-- Plan card -->
-    <div class="card border-0 shadow-sm">
-      <div class="card-body py-3 text-center">
-        <div class="text-muted small text-uppercase fw-semibold mb-2">
-          <?= __t('profile.plan_label') ?>
-        </div>
-        <span class="badge bg-<?= $planColor ?>-subtle text-<?= $planColor ?> border border-<?= $planColor ?>-subtle px-3 py-2 fs-6">
-          <?= e($planLabel) ?>
-        </span>
-        <?php if ($planExpires): ?>
-          <div class="text-muted small mt-1">
-            <?= __t('profile.plan_expires') ?>: <?= $planExpires ?>
+  <!-- Preferências -->
+  <section class="psec" id="preferencias" aria-labelledby="h-pref">
+    <div class="psec-intro">
+      <h2 id="h-pref"><?= e(__t('prof.sec_prefs')) ?></h2>
+      <p class="muted"><?= e(__t('prof.sec_prefs_sub')) ?></p>
+    </div>
+    <div class="card pad">
+      <form method="post" action="<?= APP_URL ?>/profile.php">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="update_preferences">
+        <div class="pgrid2">
+          <div class="fld">
+            <label for="p-cur"><?= e(__t('prof.display_currency')) ?></label>
+            <select id="p-cur" name="display_currency">
+              <?php foreach ($currencies as $c): ?>
+                <option value="<?= e($c) ?>" <?= $selectedCurrency === $c ? 'selected' : '' ?>><?= e(__t('currency.name.' . $c) . ' (' . currency_symbol($c) . ')') ?></option>
+              <?php endforeach; ?>
+            </select>
           </div>
+          <div class="fld">
+            <label for="p-lang"><?= e(__t('prof.language')) ?></label>
+            <select id="p-lang" name="language">
+              <?php foreach ($languages as $l): ?>
+                <option value="<?= e($l) ?>" <?= $selectedLanguage === $l ? 'selected' : '' ?>><?= e($langNames[$l] ?? $l) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+        </div>
+        <fieldset class="ptheme">
+          <legend class="lbl"><?= e(__t('prof.theme')) ?></legend>
+          <div class="seg">
+            <?php foreach ($themes as $t): ?>
+              <label class="popt">
+                <input type="radio" name="theme" value="<?= e($t) ?>" <?= $selectedTheme === $t ? 'checked' : '' ?>>
+                <span><?= e(__t('theme.' . $t)) ?></span>
+              </label>
+            <?php endforeach; ?>
+          </div>
+        </fieldset>
+        <button type="submit" class="bp mt16"><?= e(__t('prof.save')) ?></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Privacidade -->
+  <section class="psec" id="privacidade" aria-labelledby="h-priv">
+    <div class="psec-intro">
+      <h2 id="h-priv"><?= e(__t('prof.sec_privacy')) ?></h2>
+      <p class="muted"><?= e(__t('prof.sec_privacy_sub')) ?></p>
+    </div>
+    <div class="card pad">
+      <form method="post" action="<?= APP_URL ?>/profile.php">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="update_privacy">
+        <div class="between pswitch">
+          <div>
+            <p class="strong" id="an-title"><?= e(__t('prof.analytics_title')) ?></p>
+            <p class="muted small" id="an-desc"><?= e(__t('prof.analytics_sub')) ?></p>
+          </div>
+          <span class="sw">
+            <input type="checkbox" role="switch" name="analytics_consent" value="1"
+                   aria-labelledby="an-title" aria-describedby="an-desc"
+                   <?= $analyticsOn ? 'checked' : '' ?> data-autosubmit>
+            <span></span>
+          </span>
+        </div>
+        <?php if ($analyticsSince): ?>
+          <p class="hint"><?= e(__t('profile.privacy.consent_since', ['date' => $analyticsSince])) ?></p>
         <?php endif; ?>
-        <div class="text-muted small mt-2">
-          <?= __t('profile.registered_at') ?>:
-          <?= date('d/m/Y', strtotime($user['created_at'])) ?>
+        <noscript><button type="submit" class="bs mt16"><?= e(__t('prof.save')) ?></button></noscript>
+        <p class="hint"><a href="<?= APP_URL ?>/privacy.php"><?= e(__t('prof.privacy_link')) ?></a></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Plano -->
+  <section class="psec" id="plano" aria-labelledby="h-plan">
+    <div class="psec-intro">
+      <h2 id="h-plan"><?= e(__t('prof.sec_plan')) ?></h2>
+      <p class="muted"><?= e(__t('prof.sec_plan_sub')) ?></p>
+    </div>
+    <div class="card pad">
+      <?php if ($isPremium): ?>
+        <p><?= __t('prof.plan_premium_txt', ['plan' => '<strong>' . e($planLabel) . '</strong>']) ?></p>
+        <?php if ($planExpires): ?>
+          <p class="muted mt8"><?= e(__t('prof.plan_renews', ['date' => $planExpires])) ?></p>
+        <?php endif; ?>
+        <div class="row pprice">
+          <?php if ($planPrice): ?>
+            <p class="num"><span class="pval"><?= e($planPrice) ?></span> <span class="muted"><?= e($planCycle) ?></span></p>
+          <?php endif; ?>
+          <a class="bs" href="<?= APP_URL ?>/plans.php"><?= e(__t('prof.plan_manage')) ?></a>
         </div>
-      </div>
+      <?php else: ?>
+        <p><?= __t('prof.plan_free_txt', ['plan' => '<strong>' . e($planLabel) . '</strong>']) ?></p>
+        <p class="muted mt8"><?= e(__t('prof.plan_premium_pitch')) ?></p>
+        <div class="row pprice">
+          <?php if ($planPrice): ?>
+            <p class="num"><span class="pval"><?= e($planPrice) ?></span> <span class="muted"><?= e($planCycle) ?></span></p>
+          <?php endif; ?>
+          <a class="bp" href="<?= APP_URL ?>/plans.php"><?= e(__t('prof.plan_subscribe')) ?></a>
+        </div>
+      <?php endif; ?>
     </div>
+  </section>
 
-  </div>
-
-  <!-- ============================================================
-       RIGHT — Forms in tabs
-       ============================================================ -->
-  <div class="col-lg-9">
-    <div class="card border-0 shadow-sm">
-      <div class="card-header bg-transparent border-bottom">
-        <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link <?= $activeTab === 'info' ? 'active' : '' ?>"
-                    id="tab-info" data-bs-toggle="tab" data-bs-target="#pane-info"
-                    type="button" role="tab">
-              <i class="bi bi-person me-1"></i><?= __t('profile.tab_info') ?>
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link <?= $activeTab === 'password' ? 'active' : '' ?>"
-                    id="tab-password" data-bs-toggle="tab" data-bs-target="#pane-password"
-                    type="button" role="tab">
-              <i class="bi bi-lock me-1"></i><?= __t('profile.tab_password') ?>
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link <?= $activeTab === 'privacy' ? 'active' : '' ?>"
-                    id="tab-privacy" data-bs-toggle="tab" data-bs-target="#pane-privacy"
-                    type="button" role="tab">
-              <i class="bi bi-shield-lock me-1"></i><?= __t('profile.tab_privacy') ?>
-            </button>
-          </li>
-        </ul>
-      </div>
-
-      <div class="card-body p-4">
-        <div class="tab-content">
-
-          <!-- ── Tab: Personal info ─────────────────────────── -->
-          <div class="tab-pane fade <?= $activeTab === 'info' ? 'show active' : '' ?>"
-               id="pane-info" role="tabpanel">
-
-            <form method="POST" action="<?= APP_URL ?>/profile.php">
-              <?= csrf_field() ?>
-              <input type="hidden" name="action" value="update_profile">
-
-              <!-- Name -->
-              <div class="mb-3">
-                <label for="name" class="form-label fw-semibold">
-                  <?= __t('profile.name') ?> <span class="text-danger">*</span>
-                </label>
-                <input type="text" id="name" name="name" class="form-control"
-                       value="<?= e($user['name']) ?>"
-                       maxlength="100" required>
-              </div>
-
-              <!-- Email (read-only) -->
-              <div class="mb-3">
-                <label class="form-label fw-semibold"><?= __t('profile.email') ?></label>
-                <input type="email" class="form-control bg-light" value="<?= e($user['email']) ?>" disabled>
-                <div class="form-text"><?= __t('profile.email_hint') ?></div>
-              </div>
-
-              <!-- Phone -->
-              <div class="mb-4">
-                <label for="phone" class="form-label fw-semibold">
-                  <?= __t('profile.phone') ?>
-                  <span class="text-muted fw-normal"><?= __t('lbl.optional') ?></span>
-                </label>
-                <input type="tel" id="phone" name="phone" class="form-control"
-                       value="<?= e($user['phone'] ?? '') ?>"
-                       maxlength="30">
-              </div>
-
-              <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-lg me-1"></i><?= __t('btn.save') ?>
-              </button>
-            </form>
-
-          </div>
-
-          <!-- ── Tab: Change password ───────────────────────── -->
-          <div class="tab-pane fade <?= $activeTab === 'password' ? 'show active' : '' ?>"
-               id="pane-password" role="tabpanel">
-
-            <form method="POST" action="<?= APP_URL ?>/profile.php">
-              <?= csrf_field() ?>
-              <input type="hidden" name="action" value="change_password">
-
-              <div class="mb-3">
-                <label for="current_password" class="form-label fw-semibold">
-                  <?= __t('profile.current_password') ?> <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                  <input type="password" id="current_password" name="current_password"
-                         class="form-control" autocomplete="current-password" required>
-                </div>
-              </div>
-
-              <div class="mb-3">
-                <label for="new_password" class="form-label fw-semibold">
-                  <?= __t('profile.new_password') ?> <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                  <input type="password" id="new_password" name="new_password"
-                         class="form-control" autocomplete="new-password"
-                         minlength="8" required>
-                </div>
-                <div class="form-text"><?= __t('auth.password_hint') ?></div>
-              </div>
-
-              <div class="mb-4">
-                <label for="confirm_password" class="form-label fw-semibold">
-                  <?= __t('profile.confirm_password') ?> <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                  <input type="password" id="confirm_password" name="confirm_password"
-                         class="form-control" autocomplete="new-password" required>
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-primary">
-                <i class="bi bi-shield-check me-1"></i><?= __t('profile.btn_change_password') ?>
-              </button>
-            </form>
-
-          </div>
-
-          <!-- ── Tab: Privacy preferences ───────────────────── -->
-          <div class="tab-pane fade <?= $activeTab === 'privacy' ? 'show active' : '' ?>"
-               id="pane-privacy" role="tabpanel">
-
-            <form method="POST" action="<?= APP_URL ?>/profile.php">
-              <?= csrf_field() ?>
-              <input type="hidden" name="action" value="update_privacy">
-
-              <div class="mb-4">
-                <h5 class="fw-bold mb-2"><?= __t('profile.privacy.analytics_title') ?></h5>
-                <p class="text-muted small mb-3"><?= __t('profile.privacy.analytics_body') ?></p>
-
-                <div class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" role="switch"
-                         name="analytics_consent" id="analytics_consent" value="1"
-                         <?= !empty($user['analytics_consent_at']) ? 'checked' : '' ?>>
-                  <label class="form-check-label fw-semibold" for="analytics_consent">
-                    <?= __t('profile.privacy.analytics_toggle') ?>
-                  </label>
-                </div>
-
-                <?php if (!empty($user['analytics_consent_at'])): ?>
-                  <div class="text-muted small mt-2">
-                    <i class="bi bi-check-circle text-success me-1"></i>
-                    <?= __t('profile.privacy.consent_since', [
-                        'date' => date('d/m/Y H:i', strtotime($user['analytics_consent_at'])),
-                    ]) ?>
-                  </div>
-                <?php endif; ?>
-              </div>
-
-              <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-lg me-1"></i><?= __t('btn.save') ?>
-              </button>
-            </form>
-
-          </div>
-
-        </div><!-- /tab-content -->
-      </div>
+  <!-- Senha -->
+  <section class="psec" id="senha" aria-labelledby="h-pass">
+    <div class="psec-intro">
+      <h2 id="h-pass"><?= e(__t('prof.sec_password')) ?></h2>
+      <p class="muted"><?= e(__t('prof.sec_password_sub')) ?></p>
     </div>
-  </div>
+    <div class="card pad">
+      <form method="post" action="<?= APP_URL ?>/profile.php">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="change_password">
+        <div class="pgrid3">
+          <div class="fld">
+            <label for="p-s1"><?= e(__t('profile.current_password')) ?></label>
+            <input id="p-s1" type="password" name="current_password" autocomplete="current-password" required>
+          </div>
+          <div class="fld">
+            <label for="p-s2"><?= e(__t('profile.new_password')) ?></label>
+            <input id="p-s2" type="password" name="new_password" autocomplete="new-password" minlength="8" required aria-describedby="p-s2-hint">
+          </div>
+          <div class="fld">
+            <label for="p-s3"><?= e(__t('prof.confirm_password')) ?></label>
+            <input id="p-s3" type="password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+          </div>
+        </div>
+        <p class="hint" id="p-s2-hint"><?= e(__t('auth.password_hint')) ?></p>
+        <button type="submit" class="bs mt16"><?= e(__t('prof.change_password')) ?></button>
+      </form>
+    </div>
+  </section>
 
 </div>
 

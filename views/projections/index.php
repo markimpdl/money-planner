@@ -1,338 +1,247 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
-
 <?php
-function fmt(float $v): string { return number_format($v, 2, ',', '.'); }
-$fmtCur     = fn(float $v): string => number_format($v, 2, ',', '.') . ' ' . $displayCurrency;
-$saldoClass = fn(float $v) => $v >= 0 ? 'text-success' : 'text-danger';
-$saldoSign  = fn(float $v) => $v >= 0 ? '+' : '';
+// =============================================================
+// OrtoFin — Projeções
+// Variáveis: $isPremium, $months, $projection, $openingBalance,
+// $displayCurrency, $rate, $totalIncome, $totalExpense, $totalSaldo,
+// $finalAccumulated, $patrimonioFinal, $lowRow, $wReserves, $wBtc,
+// $wAssets, $chartLabels, $chartAccumulated, $hasYieldReserves,
+// $premiumPlan, $inviteTitle, $inviteText.
+// =============================================================
+require ROOT_PATH . '/views/layouts/header.php';
 
-// Componentes do patrimônio (mesmos em todas as linhas — saldos atuais)
-$wReserves = $lastRow ? $lastRow['reserves'] : 0.0;
-$wBtc      = $lastRow ? $lastRow['btc']      : 0.0;
-$wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
+$cur     = $displayCurrency;
+$signed  = fn(float $v): string => ($v > 0 ? '+' : '') . money($v, $cur);
+$negCls  = fn(float $v): string => $v < 0 ? ' neg' : '';
+$curUrl  = fn(string $c): string => APP_URL . '/currency.php?currency=' . $c . '&redirect='
+    . rawurlencode('/projections.php' . ($isPremium && $months !== 12 ? '?months=' . $months : ''));
 ?>
 
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+<header class="ph">
   <div>
-    <h4 class="mb-0 fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary"></i><?= __t('projection.title') ?></h4>
-    <p class="text-muted mb-0 small">
-      <?= $rate
-          ? __t('projection.subtitle', ['currency' => $displayCurrency, 'date' => date('d/m/Y', strtotime($rate['rate_date']))])
-          : __t('projection.subtitle_nodate', ['currency' => $displayCurrency]) ?>
+    <h1><?= e(__t('projection.page_title')) ?></h1>
+    <p class="lead">
+      <?php if (!$isPremium): ?>
+        <?= e(__t('projection.lead_free')) ?>
+      <?php else: ?>
+        <?= __t('projection.lead', [
+            'months' => $months,
+            'amount' => '<strong class="num' . $negCls($finalAccumulated) . '">' . e(money($finalAccumulated, $cur)) . '</strong>',
+        ]) ?>
+        <?php if ($lowRow && $lowRow['accumulated'] < $openingBalance): ?>
+          <?= __t('projection.lead_low', [
+              'month'  => e($lowRow['label']),
+              'amount' => '<span class="num' . $negCls($lowRow['accumulated']) . '">' . e(money($lowRow['accumulated'], $cur)) . '</span>',
+          ]) ?>
+        <?php endif; ?>
+      <?php endif; ?>
     </p>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <div class="btn-group btn-group-sm" role="group" aria-label="<?= __t('display.currency') ?>">
-      <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
-        <a href="<?= APP_URL ?>/currency.php?currency=<?= $cur ?>&redirect=/projections.php<?= $months !== 12 ? '?months=' . $months : '' ?>"
-           class="btn <?= $displayCurrency === $cur ? 'btn-primary' : 'btn-outline-secondary' ?>">
-          <?= $cur ?>
-        </a>
+  <div class="acts">
+    <?php if (!$isPremium): ?>
+      <nav class="seg" aria-label="<?= e(__t('display.currency')) ?>">
+      <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $c): ?>
+        <a class="bs bsm<?= $cur === $c ? ' bsel' : '' ?>" href="<?= e($curUrl($c)) ?>"<?= $cur === $c ? ' aria-current="true"' : '' ?>><?= $c ?></a>
       <?php endforeach; ?>
-    </div>
-    <div class="btn-group btn-group-sm" role="group">
-      <?php foreach ([12, 24, 36] as $p): ?>
-        <a href="<?= APP_URL ?>/projections.php?months=<?= $p ?>"
-           class="btn <?= $months === $p ? 'btn-primary' : 'btn-outline-primary' ?>">
-          <?= __t('projection.period', ['months' => $p]) ?>
-        </a>
-      <?php endforeach; ?>
-    </div>
+    </nav>
+    <?php endif; ?>
+    <?= theme_toggle() ?>
   </div>
-</div>
+</header>
 
-<!-- ================================================================
-     Cards de resumo do fluxo
-     ================================================================ -->
-<div class="row g-3 mb-4">
+<?php if (!$isPremium): ?>
 
-  <div class="col-sm-6 col-xl-3">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body">
-        <div class="text-muted small text-uppercase fw-semibold mb-2">
-          <i class="bi bi-arrow-up-circle-fill text-success me-1"></i><?= __t('projection.total_income') ?>
-        </div>
-        <div class="fw-bold fs-5"><?= $fmtCur($totalIncome) ?></div>
-        <div class="text-muted small"><?= __t('projection.in_months', ['months' => $months]) ?></div>
-      </div>
-    </div>
-  </div>
 
-  <div class="col-sm-6 col-xl-3">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body">
-        <div class="text-muted small text-uppercase fw-semibold mb-2">
-          <i class="bi bi-arrow-down-circle-fill text-danger me-1"></i><?= __t('projection.total_expense') ?>
-        </div>
-        <div class="fw-bold fs-5"><?= $fmtCur($totalExpense) ?></div>
-        <div class="text-muted small"><?= __t('projection.in_months', ['months' => $months]) ?></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body">
-        <div class="text-muted small text-uppercase fw-semibold mb-2">
-          <i class="bi bi-wallet2 me-1"></i><?= __t('projection.total_balance') ?>
-        </div>
-        <div class="fw-bold fs-5 <?= ($saldoClass)($finalAccumulated) ?>">
-          <?= ($saldoSign)($finalAccumulated) . $fmtCur($finalAccumulated) ?>
-        </div>
-        <div class="text-muted small"><?= __t('projection.at_end', ['months' => $months]) ?></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-sm-6 col-xl-3">
-    <div class="card border-0 shadow-sm h-100 bg-dark text-white">
-      <div class="card-body">
-        <div class="text-white-50 small text-uppercase fw-semibold mb-2">
-          <i class="bi bi-bank2 me-1"></i><?= __t('projection.final_patrimony') ?>
-        </div>
-        <div class="fw-bold fs-5"><?= fmt($patrimonioFinal) ?> <?= $displayCurrency ?></div>
-        <div class="text-white-50 small"><?= __t('projection.final_hint') ?></div>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<!-- ================================================================
-     Gráfico do fluxo mensal
-     ================================================================ -->
-<div class="card border-0 shadow-sm mb-4">
-  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
-    <span><i class="bi bi-bar-chart-line me-2"></i><?= __t('projection.evolution', ['months' => $months]) ?></span>
-    <span class="text-muted small"><?= __t('projection.values_in', ['currency' => $displayCurrency]) ?></span>
-  </div>
-  <div class="card-body">
-    <canvas id="projectionChart" style="max-height:380px;"></canvas>
-  </div>
-</div>
-
-<!-- ================================================================
-     Tabela mensal — apenas fluxo de caixa
-     ================================================================ -->
-<div class="card border-0 shadow-sm mb-4">
-  <div class="card-header bg-transparent fw-semibold">
-    <i class="bi bi-table me-2"></i><?= __t('projection.table_title', ['currency' => $displayCurrency]) ?>
-  </div>
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-sm table-hover align-middle mb-0">
-        <thead class="table-dark">
+  <section class="card pad" aria-labelledby="pv-h">
+    <h2 id="pv-h"><?= e(__t('projection.preview_title')) ?></h2>
+    <p class="sub"><?= e(__t('projection.basis')) ?></p>
+    <div class="scroll">
+      <table class="tbl num">
+        <thead>
           <tr>
-            <th class="ps-3"><?= __t('projection.col_month') ?></th>
-            <th class="text-end"><?= __t('projection.col_income') ?></th>
-            <th class="text-end"><?= __t('projection.col_expense') ?></th>
-            <th class="text-end"><?= __t('projection.col_saldo') ?></th>
-            <th class="text-end pe-3"><?= __t('projection.col_accumulated') ?></th>
+            <th scope="col"><?= e(__t('projection.col_month')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_in')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_out')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_net')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_acc')) ?></th>
           </tr>
         </thead>
         <tbody>
-          <tr class="table-secondary">
-            <td class="ps-3 fw-semibold small">
-              <i class="bi bi-arrow-return-right me-1 text-muted"></i><?= __t('projection.opening_balance') ?>
-              <span class="text-muted fw-normal d-none d-md-inline">· <?= __t('projection.opening_hint') ?></span>
-            </td>
-            <td class="text-end small text-muted">—</td>
-            <td class="text-end small text-muted">—</td>
-            <td class="text-end small text-muted">—</td>
-            <td class="text-end small fw-semibold pe-3 <?= ($saldoClass)($openingBalance) ?>">
-              <?= ($saldoSign)($openingBalance) . fmt($openingBalance) ?>
-            </td>
-          </tr>
-          <?php foreach ($projection as $i => $row): ?>
-            <tr class="<?= $i % 2 === 0 ? '' : 'table-light' ?>">
-              <td class="ps-3 fw-semibold small"><?= $row['label'] ?></td>
-              <td class="text-end small text-success"><?= fmt($row['income']) ?></td>
-              <td class="text-end small text-danger"><?= fmt($row['expense']) ?></td>
-              <td class="text-end small fw-semibold <?= ($saldoClass)($row['saldo']) ?>">
-                <?= ($saldoSign)($row['saldo']) . fmt($row['saldo']) ?>
-              </td>
-              <td class="text-end small fw-semibold pe-3 <?= ($saldoClass)($row['accumulated']) ?>">
-                <?= ($saldoSign)($row['accumulated']) . fmt($row['accumulated']) ?>
-              </td>
+          <?php foreach ($projection as $row): ?>
+            <tr>
+              <td class="c-main"><?= e($row['label']) ?></td>
+              <td class="r c-meta" data-k="<?= e(__t('projection.col_in')) ?>"><?= e(money($row['income'], $cur)) ?></td>
+              <td class="r c-meta" data-k="<?= e(__t('projection.col_out')) ?>"><?= e(money($row['expense'], $cur)) ?></td>
+              <td class="r c-meta<?= $negCls($row['saldo']) ?>" data-k="<?= e(__t('projection.col_net')) ?>"><?= e($signed($row['saldo'])) ?></td>
+              <td class="r c-amt strong<?= $negCls($row['accumulated']) ?>"><?= e(money($row['accumulated'], $cur)) ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>
-        <tfoot class="table-dark">
+      </table>
+    </div>
+    <p class="muted small" style="margin-top:12px"><?= e(__t('projection.start_point', ['amount' => money($openingBalance, $cur)])) ?></p>
+  </section>
+
+  <?php require ROOT_PATH . '/views/partials/premium_invite.php'; ?>
+
+<?php else: ?>
+
+  <div class="between">
+    <nav class="seg" aria-label="<?= e(__t('projection.period_label')) ?>">
+      <?php foreach ([12, 24, 36] as $p): ?>
+        <a class="bs bsm<?= $months === $p ? ' bsel' : '' ?>" href="<?= APP_URL ?>/projections.php?months=<?= $p ?>"<?= $months === $p ? ' aria-current="true"' : '' ?>><?= e(__t('projection.period', ['months' => $p])) ?></a>
+      <?php endforeach; ?>
+    </nav>
+      <nav class="seg" aria-label="<?= e(__t('display.currency')) ?>">
+      <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $c): ?>
+        <a class="bs bsm<?= $cur === $c ? ' bsel' : '' ?>" href="<?= e($curUrl($c)) ?>"<?= $cur === $c ? ' aria-current="true"' : '' ?>><?= $c ?></a>
+      <?php endforeach; ?>
+    </nav>
+  </div>
+
+  <section class="card kpis num" aria-label="<?= e(__t('projection.page_title')) ?>">
+    <div>
+      <p class="k"><?= e(__t('projection.k_in')) ?></p>
+      <p class="v"><?= e(money($totalIncome, $cur)) ?></p>
+      <p class="d"><?= e(__t('projection.k_months', ['months' => $months])) ?></p>
+    </div>
+    <div>
+      <p class="k"><?= e(__t('projection.k_out')) ?></p>
+      <p class="v"><?= e(money($totalExpense, $cur)) ?></p>
+      <p class="d"><?= e(__t('projection.k_months', ['months' => $months])) ?></p>
+    </div>
+    <div>
+      <p class="k"><?= e(__t('projection.k_acc')) ?></p>
+      <p class="v<?= $negCls($finalAccumulated) ?>"><?= e(money($finalAccumulated, $cur)) ?></p>
+      <p class="d"><?= e(__t('projection.k_end', ['months' => $months])) ?></p>
+    </div>
+    <div>
+      <p class="k"><?= e(__t('projection.k_wealth')) ?></p>
+      <p class="v<?= $negCls($patrimonioFinal) ?>"><?= e(money($patrimonioFinal, $cur)) ?></p>
+      <p class="d"><?= e(__t('projection.k_wealth_hint')) ?></p>
+    </div>
+  </section>
+
+  <section class="card pad" aria-labelledby="ch-h">
+    <h2 id="ch-h"><?= e(__t('projection.chart_title')) ?></h2>
+    <p class="sub"><?= e(__t('projection.chart_hint', ['currency' => $cur])) ?>
+      <?php if ($rate): ?> <?= e(__t('projection.rate_of', ['date' => date_fmt($rate['rate_date'])])) ?>.<?php endif; ?></p>
+    <div class="chart-box"><canvas id="projectionChart" role="img" aria-label="<?= e(__t('projection.chart_title')) ?>"></canvas></div>
+  </section>
+
+  <section class="card pad" aria-labelledby="fl-h">
+    <h2 id="fl-h"><?= e(__t('projection.table_flow')) ?></h2>
+    <p class="sub"><?= e(__t('projection.basis')) ?></p>
+    <div class="scroll">
+      <table class="tbl num">
+        <thead>
           <tr>
-            <th class="ps-3">Total</th>
-            <th class="text-end text-success"><?= fmt($totalIncome) ?></th>
-            <th class="text-end text-danger"><?= fmt($totalExpense) ?></th>
-            <th class="text-end <?= ($saldoClass)($totalSaldo) ?>"><?= ($saldoSign)($totalSaldo) . fmt($totalSaldo) ?></th>
-            <th class="text-end pe-3 <?= ($saldoClass)($finalAccumulated) ?>"><?= ($saldoSign)($finalAccumulated) . fmt($finalAccumulated) ?></th>
+            <th scope="col"><?= e(__t('projection.col_month')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_in')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_out')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_net')) ?></th>
+            <th scope="col" class="r"><?= e(__t('projection.col_acc')) ?></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="opening">
+            <td class="c-main"><?= e(__t('projection.opening_balance')) ?>
+              <span class="sub"><?= e(__t('projection.opening_hint')) ?></span></td>
+            <td class="r c-hide">—</td>
+            <td class="r c-hide">—</td>
+            <td class="r c-hide">—</td>
+            <td class="r c-amt<?= $negCls($openingBalance) ?>"><?= e(money($openingBalance, $cur)) ?></td>
+          </tr>
+          <?php foreach ($projection as $row): ?>
+            <tr>
+              <td class="c-main"><?= e($row['label']) ?></td>
+              <td class="r c-meta" data-k="<?= e(__t('projection.col_in')) ?>"><?= e(money($row['income'], $cur)) ?></td>
+              <td class="r c-meta" data-k="<?= e(__t('projection.col_out')) ?>"><?= e(money($row['expense'], $cur)) ?></td>
+              <td class="r c-meta<?= $negCls($row['saldo']) ?>" data-k="<?= e(__t('projection.col_net')) ?>"><?= e($signed($row['saldo'])) ?></td>
+              <td class="r c-amt strong<?= $negCls($row['accumulated']) ?>"><?= e(money($row['accumulated'], $cur)) ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td class="c-main"><?= e(__t('projection.total')) ?></td>
+            <td class="r c-meta" data-k="<?= e(__t('projection.col_in')) ?>"><?= e(money($totalIncome, $cur)) ?></td>
+            <td class="r c-meta" data-k="<?= e(__t('projection.col_out')) ?>"><?= e(money($totalExpense, $cur)) ?></td>
+            <td class="r c-meta<?= $negCls($totalSaldo) ?>" data-k="<?= e(__t('projection.col_net')) ?>"><?= e($signed($totalSaldo)) ?></td>
+            <td class="r c-amt<?= $negCls($finalAccumulated) ?>"><?= e(money($finalAccumulated, $cur)) ?></td>
           </tr>
         </tfoot>
       </table>
     </div>
-  </div>
-</div>
+  </section>
 
-<!-- ================================================================
-     Patrimônio atual — bloco separado
-     ================================================================ -->
-<div class="card border-0 shadow-sm">
-  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <span><i class="bi bi-bank2 me-2 text-warning"></i><?= __t('projection.wealth_title') ?></span>
-    <span class="text-muted small"><i class="bi bi-info-circle me-1"></i><?= __t('projection.wealth_note') ?></span>
-  </div>
-  <?php if ($hasYieldReserves ?? false): ?>
-  <div class="px-3 pt-3">
-    <div class="alert alert-warning py-2 small mb-0">
-      <i class="bi bi-exclamation-triangle me-1"></i>
-      <?= __t('yield.disclaimer') ?>
-    </div>
-  </div>
-  <?php endif; ?>
-  <div class="card-body">
-    <div class="row g-3">
+  <section class="card pad" aria-labelledby="w-h">
+    <h2 id="w-h"><?= e(__t('projection.wealth_now')) ?></h2>
+    <p class="sub"><?= e(__t('projection.wealth_hint')) ?></p>
+    <?php if ($hasYieldReserves): ?>
+      <p class="notice small" style="margin-bottom:12px"><?= e(__t('yield.disclaimer')) ?></p>
+    <?php endif; ?>
+    <div class="kv"><span><?= e(__t('projection.w_reserves')) ?></span><span><?= e(money($wReserves, $cur)) ?></span></div>
+    <div class="kv"><span><?= e(__t('projection.w_crypto')) ?></span><span><?= e(money($wBtc, $cur)) ?></span></div>
+    <div class="kv"><span><?= e(__t('projection.w_assets')) ?></span><span><?= e(money($wAssets, $cur)) ?></span></div>
+  </section>
 
-      <div class="col-sm-6 col-xl-4">
-        <div class="card h-100 border-0 bg-light">
-          <div class="card-body d-flex align-items-center gap-3">
-            <div class="flex-shrink-0 rounded-circle bg-primary bg-opacity-10 p-3">
-              <i class="bi bi-piggy-bank-fill text-primary fs-4"></i>
-            </div>
-            <div>
-              <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.reserves') ?></div>
-              <div class="fw-bold fs-6"><?= $fmtCur($wReserves) ?></div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+  (function () {
+    var el = document.getElementById('projectionChart');
+    if (!el || !window.Chart) return;
+    var labels = <?= json_encode($chartLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var data   = <?= json_encode($chartAccumulated) ?>;
+    var name   = <?= json_encode(__t('projection.col_acc'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var locale = <?= json_encode(($_SESSION['lang'] ?? DEFAULT_LANGUAGE) === 'en' ? 'en-US' : 'pt-BR') ?>;
+    var cur    = <?= json_encode(currency_symbol($cur), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var nf     = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var cf     = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+    function v(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
-      <div class="col-sm-6 col-xl-4">
-        <div class="card h-100 border-0 bg-light">
-          <div class="card-body d-flex align-items-center gap-3">
-            <div class="flex-shrink-0 rounded-circle bg-warning bg-opacity-10 p-3">
-              <i class="bi bi-currency-bitcoin text-warning fs-4"></i>
-            </div>
-            <div>
-              <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.btc') ?></div>
-              <div class="fw-bold fs-6"><?= $fmtCur($wBtc) ?></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-sm-6 col-xl-4">
-        <div class="card h-100 border-0 bg-light">
-          <div class="card-body d-flex align-items-center gap-3">
-            <div class="flex-shrink-0 rounded-circle bg-info bg-opacity-10 p-3">
-              <i class="bi bi-building text-info fs-4"></i>
-            </div>
-            <div>
-              <div class="text-muted small text-uppercase fw-semibold mb-1"><?= __t('dashboard.assets') ?></div>
-              <div class="fw-bold fs-6"><?= $fmtCur($wAssets) ?></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script>
-(function () {
-    const labels      = <?= $chartLabels ?>;
-    const incomes     = <?= $chartIncomes ?>;
-    const expenses    = <?= $chartExpenses ?>;
-    const accumulated = <?= $chartAccumulated ?>;
-    const totals      = <?= $chartTotal ?>;
-
-    const fmtAed = v => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(v) + ' <?= $displayCurrency ?>';
-
-    new Chart(document.getElementById('projectionChart'), {
-        data: {
-            labels,
-            datasets: [
-                {
-                    type: 'bar',
-                    label: '<?= addslashes(__t('projection.chart_income')) ?>',
-                    data: incomes,
-                    backgroundColor: 'rgba(25, 135, 84, 0.6)',
-                    borderColor: 'rgba(25, 135, 84, 1)',
-                    borderWidth: 1,
-                    borderRadius: 4,
-                    yAxisID: 'yBar',
-                    order: 2,
-                },
-                {
-                    type: 'bar',
-                    label: '<?= addslashes(__t('projection.chart_expense')) ?>',
-                    data: expenses,
-                    backgroundColor: 'rgba(220, 53, 69, 0.6)',
-                    borderColor: 'rgba(220, 53, 69, 1)',
-                    borderWidth: 1,
-                    borderRadius: 4,
-                    yAxisID: 'yBar',
-                    order: 3,
-                },
-                {
-                    type: 'line',
-                    label: '<?= addslashes(__t('projection.chart_accum')) ?>',
-                    data: accumulated,
-                    borderColor: 'rgba(13, 110, 253, 1)',
-                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                    borderWidth: 2.5,
-                    pointRadius: labels.length > 24 ? 2 : 4,
-                    fill: true,
-                    tension: 0.35,
-                    yAxisID: 'yLine',
-                    order: 1,
-                },
-                {
-                    type: 'line',
-                    label: '<?= addslashes(__t('projection.chart_total')) ?>',
-                    data: totals,
-                    borderColor: 'rgba(255, 193, 7, 1)',
-                    backgroundColor: 'rgba(255, 193, 7, 0)',
-                    borderWidth: 2.5,
-                    borderDash: [6, 3],
-                    pointRadius: labels.length > 24 ? 2 : 4,
-                    tension: 0.35,
-                    yAxisID: 'yLine',
-                    order: 0,
-                },
-            ],
+    var chart = new Chart(el, {
+      type: 'line',
+      data: { labels: labels, datasets: [{
+        label: name, data: data, borderWidth: 2, tension: 0.25,
+        pointRadius: labels.length > 24 ? 0 : 3, pointHoverRadius: 5, fill: false
+      }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { displayColors: false, callbacks: { label: function (c) {
+            var y = c.parsed.y; return name + ': ' + (y < 0 ? '-' : '') + cur + ' ' + nf.format(Math.abs(y));
+          } } }
         },
-        options: {
-            responsive: true,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
-                tooltip: {
-                    callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + $fmtCur(ctx.parsed.y) }
-                }
-            },
-            scales: {
-                yBar: {
-                    type: 'linear',
-                    position: 'left',
-                    beginAtZero: true,
-                    grid: { color: 'rgba(0,0,0,0.05)' },
-                    ticks: { callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) },
-                    title: { display: true, text: '<?= addslashes(__t('projection.chart_y1')) ?>' },
-                },
-                yLine: {
-                    type: 'linear',
-                    position: 'right',
-                    grid: { drawOnChartArea: false },
-                    ticks: { callback: v => new Intl.NumberFormat('pt-BR', {notation: 'compact'}).format(v) },
-                    title: { display: true, text: '<?= addslashes(__t('projection.chart_y2')) ?>' },
-                },
-                x: {
-                    ticks: { maxRotation: labels.length > 18 ? 45 : 0, font: { size: 11 } }
-                }
-            }
+        scales: {
+          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, font: { size: 12 } } },
+          y: { ticks: { font: { size: 12 }, callback: function (n) { return cf.format(n); } } }
         }
+      }
     });
-})();
-</script>
+
+    function paint() {
+      var acc = v('--accent'), bad = v('--bad'), muted = v('--muted'), line = v('--line'), ink = v('--ink'), card = v('--card');
+      var ds = chart.data.datasets[0];
+      ds.borderColor = acc;
+      ds.pointBackgroundColor = data.map(function (y) { return y < 0 ? bad : acc; });
+      ds.pointBorderColor = card;
+      ds.segment = { borderColor: function (ctx) { return ctx.p1.parsed.y < 0 ? bad : acc; } };
+      var s = chart.options.scales;
+      s.x.ticks.color = muted; s.y.ticks.color = muted;
+      s.y.grid = { color: function (c) { return c.tick.value === 0 ? muted : line; } };
+      s.x.border = { color: line }; s.y.border = { display: false };
+      chart.options.plugins.tooltip.backgroundColor = ink;
+      chart.options.plugins.tooltip.titleColor = card;
+      chart.options.plugins.tooltip.bodyColor = card;
+      chart.update('none');
+    }
+    paint();
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  })();
+  </script>
+
+<?php endif; ?>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// Money Planner v2 — AuthController
+// OrtoFin — AuthController
 // =============================================================
 
 require_once ROOT_PATH . '/models/User.php';
@@ -8,6 +8,9 @@ require_once ROOT_PATH . '/services/MailService.php';
 
 class AuthController
 {
+    /** Moedas aceitas como moeda principal do painel (ordem do formulário). */
+    private const DISPLAY_CURRENCIES = ['BRL', 'AED', 'USD', 'EUR', 'GBP', 'INR'];
+
     private User        $userModel;
     private MailService $mailService;
 
@@ -37,6 +40,9 @@ class AuthController
                         ? $_POST['lang']
                         : DEFAULT_LANGUAGE;
             $consent  = ($_POST['consent'] ?? '') === '1';
+            $currency = in_array($_POST['currency'] ?? '', self::DISPLAY_CURRENCIES, true)
+                        ? $_POST['currency']
+                        : self::DISPLAY_CURRENCIES[0];
 
             $errors = $this->validateRegister($name, $email, $password, $confirm, $consent);
 
@@ -45,15 +51,16 @@ class AuthController
                     'name'    => $name,
                     'email'   => $email,
                     'phone'   => $phone,
-                    'lang'    => $lang,
-                    'consent' => $consent ? '1' : '',
+                    'lang'     => $lang,
+                    'currency' => $currency,
+                    'consent'  => $consent ? '1' : '',
                 ]);
                 $_SESSION['errors'] = $errors;
                 redirect('/register.php');
             }
 
             $now = date('Y-m-d H:i:s');
-            $this->userModel->create([
+            $userId = $this->userModel->create([
                 'name'                 => $name,
                 'email'                => $email,
                 'phone'                => $phone ?: null,
@@ -62,6 +69,7 @@ class AuthController
                 'consent_accepted_at'  => $now,
                 'analytics_consent_at' => $now,
             ]);
+            $this->userModel->updateDisplayCurrency($userId, $currency);
 
             clear_old();
             flash('success', __t('msg.registered'));
@@ -71,7 +79,12 @@ class AuthController
         // GET
         $errors    = $_SESSION['errors'] ?? [];
         unset($_SESSION['errors']);
-        $pageTitle = __t('auth.register');
+        $currencies = [];
+        foreach (self::DISPLAY_CURRENCIES as $code) {
+            $currencies[$code] = __t('currency.name.' . $code);
+        }
+        $defaultCurrency = self::DISPLAY_CURRENCIES[0];
+        $pageTitle       = __t('auth.register');
         require ROOT_PATH . '/views/auth/register.php';
     }
 

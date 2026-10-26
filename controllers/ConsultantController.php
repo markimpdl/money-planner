@@ -1,13 +1,19 @@
 <?php
 // =============================================================
-// Money Planner v2 — ConsultantController
-// Chat com o consultor financeiro (OpenRouter).
+// OrtoFin — ConsultantController (Orto, o assistente)
+// Chat com o Orto (OpenRouter) + ações confirmadas por card.
 // Histórico guardado em sessão — sem persistência em DB (v1).
 // =============================================================
 
 require_once ROOT_PATH . '/services/OpenRouterService.php';
 require_once ROOT_PATH . '/services/ConsultantDataService.php';
 require_once ROOT_PATH . '/services/ConsultantActionService.php';
+require_once ROOT_PATH . '/services/ProjectionService.php';
+require_once ROOT_PATH . '/services/ExchangeRateService.php';
+require_once ROOT_PATH . '/services/EntryValidator.php';
+require_once ROOT_PATH . '/models/Income.php';
+require_once ROOT_PATH . '/models/Expense.php';
+require_once ROOT_PATH . '/models/Asset.php';
 
 class ConsultantController
 {
@@ -21,14 +27,28 @@ class ConsultantController
     // Ações públicas
     // ----------------------------------------------------------
 
-    /** GET / padrão — renderiza a página do chat */
+    /** GET / padrão — renderiza a página do Orto */
     public function index(): void
     {
+        $userId          = auth_id();
+        $actions         = new ConsultantActionService($userId);
         $history         = $_SESSION['consultant_history'] ?? [];
-        $pendingProposal = (new ConsultantActionService(auth_id()))->pendingProposal();
+        $pendingProposal = $this->decorateProposal($actions->pendingProposal(), $actions->pendingSummary());
+        $pendingOptions  = $this->optionsFor($actions->pendingSummary());
+        $side            = $this->sideData($userId);
+        $firstName       = trim(explode(' ', (string)(auth()['name'] ?? ''))[0] ?? '');
+        $prefill         = mb_substr(trim((string)($_GET['q'] ?? '')), 0, self::MAX_MSG_LEN);
+        $chips           = array_map(fn($i) => __t("orto.chip.{$i}"), range(1, 5));
         $activePage      = 'consultant';
-        $pageTitle  = __t('consultant.title');
+        $pageTitle       = __t('consultant.title');
+        $pageCss         = ['orto'];
         require ROOT_PATH . '/views/consultant/index.php';
+    }
+
+    /** GET action=token — CSRF novo para a fila offline reenviar um pedido guardado. */
+    public function token(): void
+    {
+        $this->jsonResponse(['csrf' => csrf_token()]);
     }
 
     /** POST action=send — endpoint AJAX, retorna JSON */
@@ -49,10 +69,9 @@ class ConsultantController
 
         // ── Camada 1: blocklist PHP (zero custo de API) ──────
         if ($this->isOffTopic($message)) {
-            $this->jsonResponse([
-                'reply' => $this->refusalMessage(),
-                'csrf'  => csrf_token(),
-            ]);
+            $reply = __t('consultant.off_topic');
+            $this->remember($message, $reply);
+            $this->jsonResponse(['reply' => $reply, 'csrf' => csrf_token()]);
         }
 
         $userId  = auth_id();
@@ -63,6 +82,9 @@ class ConsultantController
         $result  = $actions->shouldHandle($message) ? $actions->handle($message, $history) : null;
 
         if ($result !== null) {
+            $summary            = $actions->pendingSummary();
+            $result['proposal'] = $this->decorateProposal($result['proposal'] ?? null, $summary);
+            $result['options']  = empty($result['proposal']) ? $this->optionsFor($summary) : [];
             $this->remember($message, $result['reply']);
             $this->jsonResponse($result + ['csrf' => csrf_token()]);
         }
@@ -78,7 +100,12 @@ class ConsultantController
         $this->jsonResponse(['reply' => $reply, 'csrf' => csrf_token()]);
     }
 
-    /** POST action=confirm — executa a proposta exibida no card (endpoint AJAX). */
+    /**
+     * POST action=confirm — executa a proposta exibida no card (endpoint AJAX).
+     * `cid` é um token único gerado no navegador por confirmação: se o mesmo
+     * pedido chegar de novo (fila offline reenviando depois de uma resposta
+     * perdida), devolve o resultado guardado em vez de gravar outra vez.
+     */
     public function confirm(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -86,12 +113,42 @@ class ConsultantController
         }
         csrf_verify();
 
+        $userId   = auth_id();
         $token    = (string)($_POST['token'] ?? '');
         $choiceId = isset($_POST['choice']) ? (int)$_POST['choice'] : null;
+        $cid      = (string)($_POST['cid'] ?? '');
+        $cid      = preg_match('/^[A-Za-z0-9_-]{16,64}$/', $cid) ? $cid : '';
 
-        $result = (new ConsultantActionService(auth_id()))->confirm($token, $choiceId);
+        $done = $this->confirmedTokens($userId);
+        if ($cid !== '' && isset($done[$cid])) {
+            $this->jsonResponse($done[$cid]['r'] + [
+                'duplicate' => true,
+                'side_html' => $this->sideHtml($userId),
+                'csrf'      => csrf_token(),
+            ]);
+        }
+
+        $actions = new ConsultantActionService($userId);
+        $summary = $actions->pendingSummary();
+        $result  = $actions->confirm($token, $choiceId);
+        $saved   = array_key_exists('audit_id', $result);
+
+        // Depois de gravar receita/despesa, a nova sobra do mês (mesmo número do painel).
+        if ($saved && $summary !== null && $summary['entity'] !== 'asset') {
+            $side = $this->sideData($userId);
+            $result['reply'] .= "\n\n" . __t('orto.surplus_now', ['month' => $side['month'], 'amount' => $side['sobra']]);
+        }
+        $result['saved'] = $saved;
+
         $this->remember(null, $result['reply']);
-        $this->jsonResponse($result + ['csrf' => csrf_token()]);
+        if ($cid !== '') {
+            $this->storeConfirmed($userId, $cid, $result);
+        }
+
+        $this->jsonResponse($result + [
+            'side_html' => $this->sideHtml($userId),
+            'csrf'      => csrf_token(),
+        ]);
     }
 
     /** POST action=cancel — descarta a proposta exibida no card (endpoint AJAX). */
@@ -203,6 +260,176 @@ class ConsultantController
     // Helpers privados
     // ----------------------------------------------------------
 
+    /** Quantas confirmações recentes guardar para a idempotência (por usuário). */
+    private const CONFIRMED_KEEP = 50;
+    private const CONFIRMED_TTL  = 86400;
+
+    /** @return array<string,array{t:int,r:array}> confirmações recentes do usuário, já sem as vencidas */
+    private function confirmedTokens(int $userId): array
+    {
+        $all  = $_SESSION['orto_confirmed'][$userId] ?? [];
+        $keep = array_filter(
+            is_array($all) ? $all : [],
+            fn($row) => is_array($row) && ($row['t'] ?? 0) > time() - self::CONFIRMED_TTL
+        );
+        $_SESSION['orto_confirmed'][$userId] = $keep;
+        return $keep;
+    }
+
+    private function storeConfirmed(int $userId, string $cid, array $result): void
+    {
+        $done       = $this->confirmedTokens($userId);
+        $done[$cid] = ['t' => time(), 'r' => $result];
+        if (count($done) > self::CONFIRMED_KEEP) {
+            $done = array_slice($done, -self::CONFIRMED_KEEP, null, true);
+        }
+        $_SESSION['orto_confirmed'][$userId] = $done;
+    }
+
+    /**
+     * Ajusta o card para a tela nova: valor no formato da moeda e, quando a
+     * moeda não é a base, o valor convertido para AED ao lado.
+     */
+    private function decorateProposal(?array $proposal, ?array $summary): ?array
+    {
+        if ($proposal === null) {
+            return null;
+        }
+        $proposal['confirm_label'] = $proposal['kind'] === 'create' ? __t('consultant.action.confirm') : __t('orto.remove');
+
+        if ($summary === null || $summary['kind'] !== 'create' || !$summary['ready']) {
+            return $proposal;
+        }
+        $f      = $summary['fields'];
+        $key    = $summary['entity'] === 'asset' ? 'value' : 'amount';
+        $amount = $f[$key] ?? null;
+        $cur    = (string)($f['currency'] ?? '');
+        if (!is_numeric($amount) || $cur === '') {
+            return $proposal;
+        }
+
+        $value = money((float)$amount, $cur);
+        if ($cur !== BASE_CURRENCY) {
+            $value .= ' · ' . money($this->projection()->toAed((float)$amount, $cur), BASE_CURRENCY);
+        }
+        $label = __t("consultant.field.{$key}");
+        foreach ($proposal['rows'] as $i => $row) {
+            if (($row[0] ?? null) === $label) {
+                $proposal['rows'][$i][1] = $value;
+            }
+        }
+        return $proposal;
+    }
+
+    /**
+     * Opções clicáveis para o que falta na proposta (moeda, categoria, tipo
+     * de patrimônio). Só a primeira lacuna com lista fechada; o texto da
+     * opção é enviado como mensagem, como se o usuário tivesse digitado.
+     *
+     * @return string[]
+     */
+    private function optionsFor(?array $summary): array
+    {
+        if ($summary === null || $summary['ready'] || $summary['kind'] !== 'create') {
+            return [];
+        }
+        foreach ($summary['missing'] as $field) {
+            switch ($field) {
+                case 'currency':
+                    return EntryValidator::CURRENCIES;
+                case 'category':
+                    return array_values(array_map('__t', Expense::categories()));
+                case 'asset_type':
+                    return array_values(array_map('__t', Asset::types()));
+            }
+        }
+        return [];
+    }
+
+    private ?ProjectionService $projection = null;
+
+    private function projection(): ProjectionService
+    {
+        return $this->projection ??= new ProjectionService();
+    }
+
+    /**
+     * Lateral: sobra do mês (ProjectionService::monthTotals, mesmo número do
+     * painel) e lançamentos cadastrados hoje.
+     */
+    private function sideData(int $userId): array
+    {
+        $proj    = $this->projection();
+        $rate    = $proj->getRate();
+        $totals  = $proj->currentMonthTotals($userId);
+        $display = (string)($_SESSION['display_currency'] ?? BASE_CURRENCY);
+        $month   = __t('month.long.' . (int)date('n'));
+
+        $approx = null;
+        if ($display !== BASE_CURRENCY) {
+            $approx = money((new ExchangeRateService())->fromAed($totals['saldo'], $display, $rate), $display);
+        }
+
+        $rows  = [];
+        foreach ((new Income())->createdToday($userId) as $r) {
+            $rows[] = ['type' => 'in', 'row' => $r];
+        }
+        foreach ((new Expense())->createdToday($userId) as $r) {
+            $rows[] = ['type' => 'out', 'row' => $r];
+        }
+        usort($rows, fn($a, $b) => strcmp((string)$b['row']['created_at'], (string)$a['row']['created_at']));
+
+        $categories = Expense::categories();
+        $items = [];
+        foreach ($rows as ['type' => $type, 'row' => $r]) {
+            $meta = [$type === 'in' ? __t('orto.today_income') : __t($categories[$r['category'] ?? ''] ?? 'expense.cat.other')];
+            $meta[] = date('H:i', strtotime((string)$r['created_at']));
+            if (!empty($r['person_name'])) {
+                $meta[] = $r['person_name'];
+            }
+            if (($r['source'] ?? '') === 'consultant') {
+                $meta[] = __t('origin.via_orto');
+            }
+            $cur     = (string)$r['currency'];
+            $items[] = [
+                'desc' => (string)$r['description'],
+                'meta' => implode(' · ', $meta),
+                'val'  => ($type === 'in' ? '+' : '−') . money((float)$r['amount'], $cur),
+                'aed'  => $cur !== BASE_CURRENCY ? money($proj->toAed((float)$r['amount'], $cur), BASE_CURRENCY) : '',
+            ];
+        }
+
+        $rateList = [];
+        foreach (['BRL', 'USD', 'EUR', 'GBP', 'INR'] as $c) {
+            $perAed = (float)($rate[strtolower($c) . '_to_aed'] ?? 0);
+            if ($perAed > 0) {
+                $rateList[] = currency_symbol($c) . ' ' . num_fmt(1 / $perAed, 4);
+            }
+        }
+
+        return [
+            'month'     => $month,
+            'sobra'     => money($totals['saldo'], BASE_CURRENCY),
+            'sobra_neg' => $totals['saldo'] < 0,
+            'approx'    => $approx,
+            'income'    => money($totals['income'], BASE_CURRENCY),
+            'expense'   => money($totals['expense'], BASE_CURRENCY),
+            'todayDate' => __t('orto.day_month', ['d' => date('j'), 'm' => __t('month.long.' . (int)date('n'))]),
+            'today'     => $items,
+            'rateDate'  => date_fmt($rate['rate_date'] ?? null),
+            'rateList'  => implode(' · ', $rateList),
+        ];
+    }
+
+    /** HTML da lateral (mesma partial da página), para atualizar depois de gravar. */
+    private function sideHtml(int $userId): string
+    {
+        $side = $this->sideData($userId);
+        ob_start();
+        require ROOT_PATH . '/views/consultant/_side.php';
+        return (string)ob_get_clean();
+    }
+
     /** Guarda o turno no histórico da sessão, com tamanho máximo (descarta os mais antigos). */
     private function remember(?string $userMessage, string $reply): void
     {
@@ -273,13 +500,6 @@ class ConsultantController
         return $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
     }
 
-    private function refusalMessage(): string
-    {
-        $lang = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
-        return $lang === 'en'
-            ? 'I can only answer questions about finance and Money Planner.'
-            : 'Só posso responder sobre finanças e o Money Planner.';
-    }
 
     private function jsonResponse(array $data): never
     {

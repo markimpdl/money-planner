@@ -1,12 +1,13 @@
 <?php
 // =============================================================
-// Money Planner v2 — ExpenseController
+// OrtoFin — ExpenseController (Despesas)
 // =============================================================
 
 require_once ROOT_PATH . '/models/Expense.php';
 require_once ROOT_PATH . '/models/Person.php';
 require_once ROOT_PATH . '/services/AuditService.php';
 require_once ROOT_PATH . '/services/EntryValidator.php';
+require_once ROOT_PATH . '/services/ProjectionService.php';
 
 class ExpenseController
 {
@@ -26,6 +27,10 @@ class ExpenseController
         $userId   = auth_id();
         $showAuto = isset($_GET['show_auto']) && $_GET['show_auto'] === '1';
         $viewAll  = ($_GET['view'] ?? '') === 'all';
+        $nature   = $_GET['nat'] ?? 'all';
+        if (!in_array($nature, ['all', 'fixed', 'variable'], true)) {
+            $nature = 'all';
+        }
 
         if ($viewAll) {
             $selectedYear  = null;
@@ -39,18 +44,73 @@ class ExpenseController
             }
         }
 
-        $expenses = $showAuto
+        $rows = $showAuto
             ? $this->model->all($userId, $selectedYear, $selectedMonth)
             : $this->model->manual($userId, $selectedYear, $selectedMonth);
 
-        $firstDate     = $this->model->firstStartDate($userId);
-        $firstYear     = $firstDate ? (int)substr($firstDate, 0, 4) : (int)date('Y');
+        $firstDate      = $this->model->firstStartDate($userId);
+        $firstYear      = $firstDate ? (int)substr($firstDate, 0, 4) : (int)date('Y');
         $availableYears = range(min($firstYear, (int)date('Y')), (int)date('Y') + 2);
         rsort($availableYears);
 
+        // Ocorrências do mês (mesma regra do painel/extrato) para valor em AED e frase do cabeçalho.
+        $projection  = new ProjectionService();
+        $headerYear  = $selectedYear  ?? (int)date('Y');
+        $headerMonth = $selectedMonth ?? (int)date('n');
+        $occHeader   = $projection->expenseOccurrencesForMonth($userId, $headerYear, $headerMonth);
+
+        $monthFixedAed    = 0.0;
+        $monthVariableAed = 0.0;
+        foreach ($occHeader as $o) {
+            if (($o['row']['expense_nature'] ?? 'variable') === 'fixed') {
+                $monthFixedAed += $o['aed'];
+            } else {
+                $monthVariableAed += $o['aed'];
+            }
+        }
+        $monthFixedAed    = round($monthFixedAed, 2);
+        $monthVariableAed = round($monthVariableAed, 2);
+        $monthExpenseAed  = round($monthFixedAed + $monthVariableAed, 2);
+
+        // Linhas: dia efetivo no mês, valor em AED (ocorrências × cotação) e origem.
+        $expenses = [];
+        foreach ($rows as $exp) {
+            $id  = (int)$exp['id'];
+            $occ = $viewAll ? null : ($occHeader[$id] ?? null);
+            if ($viewAll || $exp['entry_type'] === 'unique') {
+                $day = $exp['start_date'];
+            } else {
+                $d   = min((int)date('j', strtotime($exp['start_date'])), (int)date('t', mktime(0, 0, 0, $selectedMonth, 1, $selectedYear)));
+                $day = sprintf('%04d-%02d-%02d', $selectedYear, $selectedMonth, $d);
+            }
+            $exp['day']        = $day;
+            $exp['occ']        = $occ['occ'] ?? 1;
+            $exp['amount_aed'] = $occ['aed'] ?? round($projection->toAed((float)$exp['amount'], $exp['currency']), 2);
+            $exp['origin']     = !empty($exp['auto_generated']) ? 'reserve'
+                               : ((($exp['source'] ?? 'manual') === 'consultant') ? 'orto' : 'manual');
+            $expenses[] = $exp;
+        }
+        if (!$viewAll) {
+            usort($expenses, fn($a, $b) => [$a['day'], $a['description']] <=> [$b['day'], $b['description']]);
+        }
+
+        $tabCounts = ['all' => count($expenses), 'fixed' => 0, 'variable' => 0];
+        foreach ($expenses as $exp) {
+            $tabCounts[($exp['expense_nature'] ?? 'variable') === 'fixed' ? 'fixed' : 'variable']++;
+        }
+        if ($nature !== 'all') {
+            $expenses = array_values(array_filter(
+                $expenses,
+                fn($x) => (($x['expense_nature'] ?? 'variable') === 'fixed' ? 'fixed' : 'variable') === $nature
+            ));
+        }
+        $selectionAed = round(array_sum(array_column($expenses, 'amount_aed')), 2);
+
         $categories = Expense::categories();
+        $people     = $this->personModel->active($userId);
         $activePage = 'expenses';
         $pageTitle  = __t('expense.title');
+        $pageCss    = ['expenses'];
         require ROOT_PATH . '/views/expenses/index.php';
     }
 

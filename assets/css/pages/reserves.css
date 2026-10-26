@@ -1,0 +1,22 @@
+/* OrtoFin — Reservas */
+.rsv-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rsv-card{display:flex;flex-direction:column;justify-content:center;padding:20px 24px;color:var(--ink) !important;text-decoration:none}
+.rsv-card:hover{border-color:var(--border)}
+.rsv-card.on{border:2px solid var(--ink);padding:19px 23px}
+.rsv-name{font-weight:600;font-size:15px}
+.rsv-meta{margin-top:2px;font-size:13px;color:var(--muted)}
+.rsv-bal{margin-top:14px;font-size:26px;font-weight:600;letter-spacing:-.01em}
+.rsv-aed{margin-top:2px;color:var(--muted)}
+.rsv-bar{margin-top:14px}
+.rsv-goal{margin-top:6px;font-size:13px;color:var(--muted)}
+.rsv-panel{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:8px}
+.rsv-src{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 24px}
+.rsv-src legend{padding:0;width:100%}
+.rsv-yield{margin-top:16px;padding:4px 16px 12px;border:1px solid var(--line);border-radius:8px}
+.rsv-yield .hint{margin-top:4px}
+.rsv-manage{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.rsv-manage form{display:inline}
+.rsv-form-sec{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+@media (max-width:860px){.rsv-cards{grid-template-columns:1fr}}
+@media (max-width:640px){.rsv-card{padding:16px}.rsv-card.on{padding:15px}.rsv-bal{font-size:22px}}
+.rsv-form-sec .form-grid{align-items:start}

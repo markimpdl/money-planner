@@ -1,87 +1,98 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Pessoas
+// Variáveis: $people (ativas, com month_in, month_out, month_count,
+// total_count), $inactive (idem), $monthLabel.
+// =============================================================
+$pageCss = ['people'];
+require ROOT_PATH . '/views/layouts/header.php';
 
-<div class="page-header d-flex justify-content-between align-items-center">
+$initial = static fn(string $name): string => mb_strtoupper(mb_substr(trim($name), 0, 1));
+?>
+
+<header class="ph">
   <div>
-    <h4 class="mb-0 fw-bold"><i class="bi bi-people me-2 text-primary"></i><?= __t('people.title') ?></h4>
-    <p class="text-muted mb-0 small"><?= __t('people.subtitle') ?></p>
+    <h1><?= e(__t('ppl.title')) ?></h1>
+    <p class="lead"><?= e(__t('ppl.lead')) ?></p>
   </div>
-  <a href="<?= APP_URL ?>/people.php?action=form" class="btn btn-primary">
-    <i class="bi bi-plus-lg me-1"></i> <?= __t('people.new') ?>
-  </a>
-</div>
+  <div class="acts">
+    <?= theme_toggle() ?>
+    <a class="bp" href="<?= APP_URL ?>/people.php?action=form"><?= e(__t('ppl.new')) ?></a>
+  </div>
+</header>
 
-<?php if (empty($people)): ?>
-  <div class="alert alert-info d-flex align-items-center gap-2">
-    <i class="bi bi-info-circle-fill"></i>
-    <span><?= __t('people.empty') ?>
-      <a href="<?= APP_URL ?>/people.php?action=form"><?= __t('empty.first_f') ?></a>
-    </span>
-  </div>
+<?php if (empty($people) && empty($inactive)): ?>
+  <section class="card pad">
+    <p class="empty"><?= e(__t('ppl.empty')) ?>
+      <a href="<?= APP_URL ?>/people.php?action=form"><?= e(__t('ppl.empty_cta')) ?></a></p>
+  </section>
 <?php else: ?>
-  <div class="card overflow-hidden">
-    <table class="table table-hover align-middle mb-0 datatable">
-          <thead class="table-light">
-            <tr>
-              <th><?= __t('lbl.id') ?></th>
-              <th><?= __t('lbl.name') ?></th>
-              <th><?= __t('lbl.status') ?></th>
-              <th><?= __t('lbl.created') ?></th>
-              <th class="text-end"><?= __t('lbl.actions') ?></th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($people as $p): ?>
-              <tr class="<?= !$p['active'] ? 'text-muted' : '' ?>">
-                <td class="text-muted small"><?= $p['id'] ?></td>
-                <td class="fw-semibold"><?= e($p['name']) ?></td>
-                <td>
-                  <?php if ($p['active']): ?>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle"><?= __t('status.active') ?></span>
-                  <?php else: ?>
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><?= __t('status.inactive') ?></span>
-                  <?php endif; ?>
-                </td>
-                <td class="small text-muted"><?= date('d/m/Y', strtotime($p['created_at'])) ?></td>
-                <td class="text-end">
-                  <a href="<?= APP_URL ?>/people.php?action=form&id=<?= $p['id'] ?>"
-                     class="btn btn-sm btn-outline-primary me-1">
-                    <i class="bi bi-pencil"></i> <?= __t('btn.edit') ?>
-                  </a>
-                  <?php if ($p['active']): ?>
-                    <form method="POST" action="<?= APP_URL ?>/people.php" class="d-inline"
-                          onsubmit="return confirm('<?= addslashes(__t('confirm.deactivate', ['name' => $p['name']])) ?>')">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="deactivate">
-                      <input type="hidden" name="id" value="<?= $p['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="<?= __t('btn.deactivate') ?>">
-                        <i class="bi bi-slash-circle"></i> <?= __t('btn.deactivate') ?>
-                      </button>
-                    </form>
-                  <?php else: ?>
-                    <form method="POST" action="<?= APP_URL ?>/people.php" class="d-inline">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="reactivate">
-                      <input type="hidden" name="id" value="<?= $p['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-success me-1" title="<?= __t('btn.reactivate') ?>">
-                        <i class="bi bi-check-circle"></i> <?= __t('btn.reactivate') ?>
-                      </button>
-                    </form>
-                  <?php endif; ?>
-                  <form method="POST" action="<?= APP_URL ?>/people.php" class="d-inline"
-                        onsubmit="return confirm('<?= addslashes(__t('confirm.delete_person', ['name' => $p['name']])) ?>')">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= $p['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __t('btn.delete') ?>">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-    </table>
-  </div>
+
+  <?php if (empty($people)): ?>
+    <section class="card pad"><p class="empty"><?= e(__t('ppl.empty_active')) ?></p></section>
+  <?php else: ?>
+    <div class="grid2" role="list" aria-label="<?= e(__t('ppl.list_label')) ?>">
+      <?php foreach ($people as $p): $pid = (int)$p['id']; ?>
+        <section class="card ppl-card" role="listitem" aria-labelledby="ppl-<?= $pid ?>">
+          <span class="ppl-av" aria-hidden="true"><?= e($initial($p['name'])) ?></span>
+          <div class="ppl-body">
+            <div class="between ppl-head">
+              <h2 id="ppl-<?= $pid ?>"><?= e($p['name']) ?></h2>
+              <div class="row ppl-acts">
+                <a class="ib sq" href="<?= APP_URL ?>/people.php?action=form&id=<?= $pid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                <form method="post" action="<?= APP_URL ?>/people.php" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $p['name']])) ?>">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="deactivate">
+                  <input type="hidden" name="id" value="<?= $pid ?>">
+                  <button type="submit" class="bs bsm"><?= e(__t('btn.deactivate')) ?></button>
+                </form>
+                <form method="post" action="<?= APP_URL ?>/people.php" data-confirm="<?= e(__t('confirm.delete_person', ['name' => $p['name']])) ?>">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="id" value="<?= $pid ?>">
+                  <button type="submit" class="ib sq bdanger" aria-label="<?= e(__t('btn.delete') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.delete')) ?>"><?= icon('trash', 16) ?></button>
+                </form>
+              </div>
+            </div>
+            <p class="ppl-sub"><?= e(__t('ppl.month_of', ['month' => $monthLabel])) ?></p>
+            <dl class="ppl-stats num">
+              <div><dt><?= e(__t('ppl.in')) ?></dt><dd><?= e(money($p['month_in'], 'AED')) ?></dd></div>
+              <div><dt><?= e(__t('ppl.out')) ?></dt><dd><?= e(money($p['month_out'], 'AED')) ?></dd></div>
+              <div><dt><?= e(__t('ppl.entries')) ?></dt><dd><?= (int)$p['month_count'] ?></dd></div>
+            </dl>
+          </div>
+        </section>
+      <?php endforeach; ?>
+    </div>
+    <p class="muted small"><?= e(__t('ppl.month_note', ['month' => $monthLabel])) ?></p>
+  <?php endif; ?>
+
+  <?php if (!empty($inactive)): ?>
+    <section class="card list" aria-labelledby="ppl-in-h">
+      <h2 id="ppl-in-h"><?= e(__t('ppl.inactive')) ?></h2>
+      <?php foreach ($inactive as $p): $pid = (int)$p['id']; ?>
+        <div class="ppl-row">
+          <span><?= e($p['name']) ?> <span class="muted">· <?= e(__t('ppl.inactive_row', ['n' => (int)$p['total_count']])) ?></span></span>
+          <div class="row">
+            <form method="post" action="<?= APP_URL ?>/people.php">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="reactivate">
+              <input type="hidden" name="id" value="<?= $pid ?>">
+              <button type="submit" class="bs"><?= e(__t('btn.reactivate')) ?></button>
+            </form>
+            <a class="ib sq" href="<?= APP_URL ?>/people.php?action=form&id=<?= $pid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+            <form method="post" action="<?= APP_URL ?>/people.php" data-confirm="<?= e(__t('confirm.delete_person', ['name' => $p['name']])) ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="<?= $pid ?>">
+              <button type="submit" class="ib sq bdanger" aria-label="<?= e(__t('btn.delete') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.delete')) ?>"><?= icon('trash', 16) ?></button>
+            </form>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </section>
+  <?php endif; ?>
+
 <?php endif; ?>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

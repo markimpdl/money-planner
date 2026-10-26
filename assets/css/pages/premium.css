@@ -1,0 +1,15 @@
+/* OrtoFin — Cripto e Projeções (convite Premium + telas completas) */
+.prem-two{display:grid;grid-template-columns:5fr 7fr;gap:16px;align-items:start}
+.card.prem-card{padding:24px}
+.prem-card .inv-h{margin:6px 0 0;font-size:20px;font-weight:600}
+.prem-card .inv-text{margin:8px 0 0;max-width:46ch}
+.prem-card .inv-buy{gap:16px;margin-top:20px}
+.inv-price{font-size:22px;font-weight:600}
+.coin-pill{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:13px}
+.ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ex-head h2{margin:0}
+.chart-box{position:relative;height:300px}
+.tbl tr.opening td{color:var(--muted)}
+.seg a.bsm{min-width:44px}
+@media (max-width:860px){.prem-two{grid-template-columns:1fr}}
+@media (max-width:640px){.chart-box{height:240px}.kpis .v{font-size:17px}}

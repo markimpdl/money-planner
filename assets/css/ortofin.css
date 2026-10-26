@@ -39,6 +39,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* ---------- App (área logada) ---------- */
 .app{display:flex;flex-wrap:wrap;min-height:100vh;background:var(--ground)}
+/* O menu é sticky com altura da janela: o fundo da coluna segue até o fim da página. */
+@media (min-width:861px){.app{background:linear-gradient(to right,var(--card) 247px,var(--line) 247px,var(--line) 248px,var(--ground) 248px)}}
 .sb{flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .sb .logo{padding:4px 10px 18px}
 .sb .logo img{height:24px;width:auto;display:block}
@@ -72,7 +74,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .card.pad{padding:20px 24px}
 .card.list{padding:16px 24px}
 .card h2,.h2{font-size:15px;font-weight:600;margin:0 0 12px}
-.card .sub{margin:-8px 0 12px;font-size:13px;color:var(--muted)}
+.card>.sub,.card h2+.sub{margin:-8px 0 12px;font-size:13px;color:var(--muted)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .kpis>div{padding:16px 20px;border-left:1px solid var(--line);min-width:0}
 .kpis>div:first-child{border-left:0}
@@ -231,6 +233,10 @@ dialog.dlg p{margin:0 0 20px}
   .form-grid,.grid4{grid-template-columns:1fr}
   .form-grid .span2,.form-grid .span3{grid-column:auto}
   .toast{left:16px;right:16px;bottom:16px;max-width:none}
+  .pub-h{padding-top:16px;padding-bottom:16px;gap:8px 12px}
+  .pub-h img{height:24px}
+  .pub-h>.row{gap:8px}
+  .pub-h .pub-note{display:none}
 }
 
 /* ---------- Impressão ---------- */

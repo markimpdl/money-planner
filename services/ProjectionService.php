@@ -155,6 +155,33 @@ class ProjectionService
     }
 
     /**
+     * Ocorrências de cada despesa num mês/ano e o valor correspondente em AED
+     * (mesma regra de ocorrência das projeções). Só inclui despesas que incidem
+     * no mês. Formato: [expense_id => ['occ' => int, 'aed' => float, 'row' => array]].
+     */
+    public function expenseOccurrencesForMonth(int $userId, int $year, int $month): array
+    {
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
+
+        $out = [];
+        foreach ($this->expenseModel->forProjection($userId) as $exp) {
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $out[(int)$exp['id']] = [
+                    'occ' => $occ,
+                    'aed' => round($occ * $this->rateService->toAed(
+                        (float)$exp['amount'], $exp['currency'], $this->rate
+                    ), 2),
+                    'row' => $exp,
+                ];
+            }
+        }
+        return $out;
+    }
+
+    /**
      * Receitas reais agrupadas por pessoa em um mês/ano, em AED.
      * Mesma regra de ocorrência das projeções. Sem pessoa = chave ''.
      *
@@ -315,6 +342,67 @@ class ProjectionService
         }
 
         return array_map(fn($v) => round($v, 2), $byPerson);
+    }
+
+    /**
+     * Despesas que incidem num mês/ano, uma linha por lançamento, com a mesma
+     * regra de ocorrência dos totais. Cada linha traz os campos da despesa +
+     * 'occ' (ocorrências no mês), 'amount_month' (valor original × occ),
+     * 'aed' (em AED) e 'due_date' (Y-m-d da ocorrência, só para únicos e
+     * recorrentes mensais; null nos semanais).
+     */
+    public function expenseEntriesForMonth(int $userId, int $year, int $month, ?string $asOf = null): array
+    {
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
+
+        $rows = [];
+        foreach ($this->expenseModel->forProjection($userId) as $exp) {
+            $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd, $asOf);
+            if ($occ <= 0) {
+                continue;
+            }
+            $due = null;
+            if ($exp['entry_type'] === 'unique') {
+                $due = $exp['start_date'];
+            } elseif (($exp['recurrence_unit'] ?? 'month') === 'month') {
+                $day = min((int)date('j', strtotime($exp['start_date'])), (int)$ref->format('t'));
+                $due = $ref->format('Y-m-') . sprintf('%02d', $day);
+            }
+            $exp['occ']          = $occ;
+            $exp['amount_month'] = round($occ * (float)$exp['amount'], 2);
+            $exp['aed']          = round($occ * $this->rateService->toAed((float)$exp['amount'], $exp['currency'], $this->rate), 2);
+            $exp['due_date']     = $due;
+            $rows[] = $exp;
+        }
+        return $rows;
+    }
+
+    /**
+     * Quantidade de lançamentos (receitas + despesas) que incidem num mês/ano,
+     * por person_id. Mesma regra de ocorrência dos totais; recorrência semanal
+     * conta cada ocorrência. Sem pessoa = chave 0.
+     */
+    public function entryCountByPersonForMonth(int $userId, ?int $year = null, ?int $month = null): array
+    {
+        $year  ??= (int)date('Y');
+        $month ??= (int)date('n');
+
+        $ref        = new DateTime(sprintf('%04d-%02d-01', $year, $month));
+        $monthStart = $ref->format('Y-m-01');
+        $monthEnd   = $ref->format('Y-m-t');
+
+        $counts = [];
+        $rows   = array_merge($this->incomeModel->forProjection($userId), $this->expenseModel->forProjection($userId));
+        foreach ($rows as $row) {
+            $occ = $this->occurrencesInMonth($row, $monthStart, $monthEnd);
+            if ($occ > 0) {
+                $pid          = (int)($row['person_id'] ?? 0);
+                $counts[$pid] = ($counts[$pid] ?? 0) + $occ;
+            }
+        }
+        return $counts;
     }
 
     // ----------------------------------------------------------------

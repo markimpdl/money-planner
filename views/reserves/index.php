@@ -1,182 +1,124 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Reservas
+// Variáveis: $reserves, $activeReserves, $inactiveReserves, $types,
+// $balancesAed (id => AED), $totalAed, $emergencyAed, $hasEmergency,
+// $fixedMonthlyAed, $goalAed, $coverageMonths, $selected (array|null),
+// $movements, $movTypes, $yieldData.
+// =============================================================
+$pageCss = ['reserves'];
+require ROOT_PATH . '/views/layouts/header.php';
 
-<div class="page-header d-flex justify-content-between align-items-center">
+$yieldText = static function (array $r): string {
+    if (empty($r['yield_enabled'])) {
+        return __t('rsv.yield_none');
+    }
+    $rate = num_fmt((float)$r['yield_rate_value'], 2);
+    $rate = rtrim(rtrim($rate, '0'), ',.');
+    return match ($r['yield_type']) {
+        'cdi'       => __t('rsv.yield_cdi', ['rate' => $rate]),
+        'selic'     => __t('rsv.yield_selic', ['rate' => $rate]),
+        'ipca_plus' => __t('rsv.yield_ipca', ['rate' => $rate]),
+        default     => __t(($r['yield_frequency'] ?? '') === 'monthly' ? 'rsv.yield_fixed_month' : 'rsv.yield_fixed_year', ['rate' => $rate]),
+    };
+};
+$selectedId = $selected ? (int)$selected['id'] : 0;
+?>
+
+<header class="ph">
   <div>
-    <h4 class="mb-0 fw-bold"><i class="bi bi-piggy-bank me-2 text-primary"></i><?= __t('reserve.title') ?></h4>
-    <p class="text-muted mb-0 small"><?= __t('reserve.subtitle') ?></p>
+    <h1><?= e(__t('reserve.title')) ?></h1>
+    <p class="lead">
+      <?= __t('rsv.lead_total', ['amount' => '<strong class="num">' . e(money($totalAed, 'AED')) . '</strong>']) ?>
+      <?php if ($hasEmergency && $coverageMonths !== null): ?>
+        <?= e(__t('rsv.lead_cover', ['n' => num_fmt($coverageMonths, 1)])) ?>
+      <?php elseif ($hasEmergency): ?>
+        <?= e(__t('rsv.lead_no_fixed')) ?>
+      <?php endif; ?>
+    </p>
   </div>
-  <a href="<?= APP_URL ?>/reserves.php?action=form" class="btn btn-primary">
-    <i class="bi bi-plus-lg me-1"></i> <?= __t('reserve.new') ?>
-  </a>
-</div>
-
-<!-- Card total em AED -->
-<div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <div class="card border-primary">
-      <div class="card-body d-flex align-items-center gap-3">
-        <div class="rounded-circle bg-primary bg-opacity-10 p-3 flex-shrink-0">
-          <i class="bi bi-piggy-bank text-primary fs-4"></i>
-        </div>
-        <div>
-          <div class="text-muted small"><?= __t('lbl.total_aed') ?></div>
-          <div class="fw-bold fs-5"><?= number_format($totalAed, 2, ',', '.') ?> AED</div>
-        </div>
-      </div>
-    </div>
+  <div class="acts">
+    <?= theme_toggle() ?>
+    <a class="bp" href="<?= APP_URL ?>/reserves.php?action=form"><?= e(__t('rsv.new')) ?></a>
   </div>
-  <?php if ($rate): ?>
-  <div class="col-md-4">
-    <div class="card bg-light">
-      <div class="card-body py-2 px-3">
-        <div class="small text-muted"><?= __t('lbl.rate_used') ?></div>
-        <div class="small">
-          USD → AED: <strong><?= number_format((float)$rate['usd_to_aed'], 4) ?></strong>
-          &nbsp;|&nbsp;
-          BRL → AED: <strong><?= number_format((float)$rate['brl_to_aed'], 4) ?></strong>
-        </div>
-        <div class="small text-muted"><?= date('d/m/Y', strtotime($rate['rate_date'])) ?></div>
-      </div>
-    </div>
-  </div>
-  <?php endif; ?>
-</div>
+</header>
 
 <?php if (empty($reserves)): ?>
-  <div class="alert alert-info d-flex align-items-center gap-2">
-    <i class="bi bi-info-circle-fill"></i>
-    <span><?= __t('reserve.empty') ?>
-      <a href="<?= APP_URL ?>/reserves.php?action=form"><?= __t('empty.first_f') ?></a>
-    </span>
-  </div>
+  <section class="card pad">
+    <p class="empty"><?= e(__t('rsv.empty')) ?>
+      <a href="<?= APP_URL ?>/reserves.php?action=form"><?= e(__t('rsv.empty_cta')) ?></a></p>
+  </section>
 <?php else: ?>
-  <div class="card overflow-hidden">
-    <table class="table table-hover align-middle mb-0 datatable">
-          <thead class="table-light">
-            <tr>
-              <th><?= __t('lbl.id') ?></th>
-              <th><?= __t('lbl.name') ?></th>
-              <th><?= __t('lbl.type') ?></th>
-              <th><?= __t('reserve.col_original') ?></th>
-              <th><?= __t('reserve.col_current') ?></th>
-              <th><?= __t('lbl.equiv_aed') ?></th>
-              <th><?= __t('reserve.col_origin') ?></th>
-              <th><?= __t('yield.col_yield') ?></th>
-              <th><?= __t('lbl.status') ?></th>
-              <th class="text-end"><?= __t('lbl.actions') ?></th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($reserves as $res): ?>
-              <?php
-                $equivAed  = $rateService->toAed((float)$res['balance'], $res['currency'], $rate ?? []);
-                $variation = (float)$res['balance'] - (float)$res['original_balance'];
-              ?>
-              <tr class="<?= !$res['active'] ? 'text-muted' : '' ?>">
-                <td class="text-muted small"><?= $res['id'] ?></td>
-                <td class="fw-semibold"><?= e($res['name']) ?></td>
-                <td>
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                    <?= __t($types[$res['reserve_type']] ?? $res['reserve_type']) ?>
-                  </span>
-                </td>
-                <td class="small text-muted">
-                  <?= number_format((float)$res['original_balance'], 2, ',', '.') ?>
-                  <span class="text-muted"><?= $res['currency'] ?></span>
-                </td>
-                <td>
-                  <div class="fw-semibold">
-                    <?= number_format((float)$res['balance'], 2, ',', '.') ?>
-                    <span class="text-muted small"><?= $res['currency'] ?></span>
-                  </div>
-                  <?php if ($variation != 0): ?>
-                    <div class="small <?= $variation > 0 ? 'text-success' : 'text-danger' ?>">
-                      <?= $variation > 0 ? '+' : '' ?><?= number_format($variation, 2, ',', '.') ?>
-                    </div>
-                  <?php endif; ?>
-                </td>
-                <td class="small text-muted">
-                  <?= ($res['currency'] !== 'AED' && $rate)
-                      ? number_format($equivAed, 2, ',', '.') . ' AED'
-                      : '—' ?>
-                </td>
-                <td>
-                  <?php if ($res['from_balance']): ?>
-                    <span class="badge bg-info-subtle text-info border border-info-subtle small"><?= __t('reserve.origin_balance') ?></span>
-                  <?php else: ?>
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small"><?= __t('reserve.origin_extra') ?></span>
-                  <?php endif; ?>
-                </td>
-                <td>
-                  <?php if (!empty($res['yield_enabled'])): ?>
-                    <?php
-                      $yieldBadge = match ($res['yield_type']) {
-                          'cdi'       => 'CDI',
-                          'selic'     => 'SELIC',
-                          'ipca_plus' => 'IPCA+',
-                          default     => __t('yield.type_badge.fixed'),
-                      };
-                    ?>
-                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle small"
-                          title="<?= __t('yield.badge_tooltip') ?>">
-                      <i class="bi bi-graph-up-arrow me-1"></i><?= $yieldBadge ?>
-                    </span>
-                  <?php else: ?>
-                    <span class="text-muted small">—</span>
-                  <?php endif; ?>
-                </td>
-                <td>
-                  <?php if ($res['active']): ?>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle"><?= __t('status.active_f') ?></span>
-                  <?php else: ?>
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><?= __t('status.inactive_f') ?></span>
-                  <?php endif; ?>
-                </td>
-                <td class="text-end">
-                  <a href="<?= APP_URL ?>/reserves.php?action=movements&id=<?= $res['id'] ?>"
-                     class="btn btn-sm btn-outline-primary me-1"
-                     title="<?= __t('reserve.movements_btn') ?>">
-                    <i class="bi bi-list-ul"></i> <?= __t('reserve.movements_btn') ?>
-                  </a>
-                  <a href="<?= APP_URL ?>/reserves.php?action=form&id=<?= $res['id'] ?>"
-                     class="btn btn-sm btn-outline-secondary me-1">
-                    <i class="bi bi-pencil"></i>
-                  </a>
-                  <?php if ($res['active']): ?>
-                    <form method="POST" action="<?= APP_URL ?>/reserves.php" class="d-inline"
-                          onsubmit="return confirm('<?= addslashes(__t('confirm.deactivate', ['name' => $res['name']])) ?>')">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="deactivate">
-                      <input type="hidden" name="id" value="<?= $res['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="<?= __t('btn.deactivate') ?>">
-                        <i class="bi bi-slash-circle"></i>
-                      </button>
-                    </form>
-                  <?php else: ?>
-                    <form method="POST" action="<?= APP_URL ?>/reserves.php" class="d-inline">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="reactivate">
-                      <input type="hidden" name="id" value="<?= $res['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-success me-1" title="<?= __t('btn.reactivate') ?>">
-                        <i class="bi bi-check-circle"></i>
-                      </button>
-                    </form>
-                  <?php endif; ?>
-                  <form method="POST" action="<?= APP_URL ?>/reserves.php" class="d-inline"
-                        onsubmit="return confirm('<?= addslashes(__t('confirm.delete_reserve', ['name' => $res['name']])) ?>')">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= $res['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __t('btn.delete') ?>">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
+
+  <?php if (!empty($activeReserves)): ?>
+  <nav class="rsv-cards" aria-label="<?= e(__t('rsv.list_label')) ?>">
+    <?php foreach ($activeReserves as $r):
+        $rid   = (int)$r['id'];
+        $isSel = $rid === $selectedId;
+        $bal   = (float)$r['balance'];
+        $aed   = $balancesAed[$rid] ?? 0.0;
+        $isEm  = $r['reserve_type'] === 'emergency' && $goalAed > 0;
+        $pct   = $isEm ? (int)round($aed / $goalAed * 100) : 0;
+    ?>
+      <a class="card rsv-card<?= $isSel ? ' on' : '' ?>" href="<?= APP_URL ?>/reserves.php?action=movements&id=<?= $rid ?>"<?= $isSel ? ' aria-current="true"' : '' ?>>
+        <span class="rsv-name"><?= e($r['name']) ?></span>
+        <span class="rsv-meta"><?= e(__t($types[$r['reserve_type']] ?? 'reserve.type.other')) ?> · <?= e($yieldText($r)) ?></span>
+        <span class="rsv-bal num"><?= e(money($bal, $r['currency'])) ?></span>
+        <span class="rsv-aed num"><?= e($r['currency'] === 'AED' ? __t('rsv.account_aed') : __t('rsv.approx_aed', ['amount' => money($aed, 'AED')])) ?></span>
+        <?php if ($isEm): ?>
+          <span class="bar rsv-bar" aria-hidden="true"><i style="width:<?= min(100, max(0, $pct)) ?>%"></i></span>
+          <span class="rsv-goal num"><?= e(__t('rsv.goal', ['pct' => $pct, 'amount' => money($goalAed, 'AED')])) ?></span>
+        <?php endif; ?>
+      </a>
+    <?php endforeach; ?>
+  </nav>
+  <?php endif; ?>
+
+  <?php if ($selected) require ROOT_PATH . '/views/reserves/movements.php'; ?>
+
+  <?php if ($hasEmergency && $fixedMonthlyAed > 0): ?>
+    <p class="muted small"><?= e(__t('rsv.goal_hint', ['amount' => money($fixedMonthlyAed, 'AED')])) ?></p>
+  <?php endif; ?>
+
+  <?php if (!empty($inactiveReserves)): ?>
+  <section class="card list" aria-labelledby="rsv-inactive-h">
+    <h2 id="rsv-inactive-h"><?= e(__t('rsv.inactive_title')) ?></h2>
+    <table class="tbl num">
+      <thead>
+        <tr>
+          <th scope="col"><?= e(__t('lbl.name')) ?></th>
+          <th scope="col" class="r"><?= e(__t('reserve.col_current')) ?></th>
+          <th scope="col"><span class="sr-only"><?= e(__t('lbl.actions')) ?></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($inactiveReserves as $r): $rid = (int)$r['id']; ?>
+          <tr>
+            <td class="c-main"><a href="<?= APP_URL ?>/reserves.php?action=movements&id=<?= $rid ?>"<?= $rid === $selectedId ? ' aria-current="true"' : '' ?>><?= e($r['name']) ?></a>
+              <span class="sub"><?= e(__t($types[$r['reserve_type']] ?? 'reserve.type.other')) ?> · <?= e(__t('status.inactive_f')) ?></span></td>
+            <td class="r c-amt"><?= e(money((float)$r['balance'], $r['currency'])) ?></td>
+            <td class="acts">
+              <form method="post" action="<?= APP_URL ?>/reserves.php">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="reactivate">
+                <input type="hidden" name="id" value="<?= $rid ?>">
+                <button type="submit" class="bs bsm"><?= e(__t('btn.reactivate')) ?></button>
+              </form>
+              <form method="post" action="<?= APP_URL ?>/reserves.php"
+                    data-confirm="<?= e(__t('confirm.delete_reserve', ['name' => $r['name']])) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="id" value="<?= $rid ?>">
+                <button type="submit" class="ib sq bdanger" aria-label="<?= e(__t('btn.delete') . ': ' . $r['name']) ?>" title="<?= e(__t('btn.delete')) ?>"><?= icon('trash', 16) ?></button>
+              </form>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
     </table>
-  </div>
+  </section>
+  <?php endif; ?>
+
 <?php endif; ?>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

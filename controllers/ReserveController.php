@@ -38,26 +38,59 @@ class ReserveController
     }
 
     // ----------------------------------------------------------
-    // Listagem
+    // Listagem: cartões das reservas + movimentações da selecionada
     // ----------------------------------------------------------
 
-    public function index(): void
+    public function index(?int $selectedId = null): void
     {
         $userId   = auth_id();
         $reserves = $this->model->all($userId);
         $types    = Reserve::types();
-        $rate     = $this->rateService->getOrFetch();
+        $rate     = $this->rateService->getOrFetch() ?: [];
 
-        $totalAed = 0.0;
+        $totalAed     = 0.0;
+        $emergencyAed = 0.0;
+        $hasEmergency = false;
+        $balancesAed  = [];
         foreach ($reserves as $r) {
+            $aed = $this->rateService->toAed((float)$r['balance'], $r['currency'], $rate);
+            $balancesAed[(int)$r['id']] = $aed;
             if ($r['active']) {
-                $totalAed += $this->rateService->toAed((float)$r['balance'], $r['currency'], $rate);
+                $totalAed += $aed;
+                if ($r['reserve_type'] === 'emergency') {
+                    $emergencyAed += $aed;
+                    $hasEmergency  = true;
+                }
             }
         }
 
-        $rateService = $this->rateService;
-        $activePage  = 'reserves';
-        $pageTitle   = __t('reserve.title');
+        // Meta da reserva de emergência: 6 meses das despesas fixas recorrentes vigentes.
+        $fixedMonthlyAed = $this->fixedMonthlyAed($userId, $rate);
+        $goalAed         = round($fixedMonthlyAed * 6, 2);
+        $coverageMonths  = $fixedMonthlyAed > 0 ? $emergencyAed / $fixedMonthlyAed : null;
+
+        $activeReserves   = array_values(array_filter($reserves, fn($r) => (bool)$r['active']));
+        $inactiveReserves = array_values(array_filter($reserves, fn($r) => !$r['active']));
+
+        $selected = null;
+        if ($selectedId !== null) {
+            foreach ($reserves as $r) {
+                if ((int)$r['id'] === $selectedId) {
+                    $selected = $r;
+                    break;
+                }
+            }
+        }
+        $selected ??= $activeReserves[0] ?? ($reserves[0] ?? null);
+
+        $movements = $selected ? $this->movModel->allByReserve((int)$selected['id'], $userId) : [];
+        $movTypes  = ReserveMovement::types();
+        $yieldData = $selected ? $this->yieldService->calculate($selected, $movements) : null;
+
+        $activePage = 'reserves';
+        $pageTitle  = $selected && $selectedId !== null
+            ? __t('movement.title', ['name' => $selected['name']])
+            : __t('reserve.title');
         require ROOT_PATH . '/views/reserves/index.php';
     }
 
@@ -126,22 +159,11 @@ class ReserveController
 
     public function movements(int $id): void
     {
-        $userId  = auth_id();
-        $reserve = $this->model->find($id, $userId);
-        if (!$reserve) {
+        if (!$this->model->find($id, auth_id())) {
             flash('danger', __t('flash.reserve.not_found'));
             redirect('/reserves.php');
         }
-
-        $movements = $this->movModel->allByReserve($id, $userId);
-        $movTypes  = ReserveMovement::types();
-
-        // Yield projection (only computed if yield_enabled = 1)
-        $yieldData = $this->yieldService->calculate($reserve, $movements);
-
-        $activePage = 'reserves';
-        $pageTitle  = __t('movement.title', ['name' => $reserve['name']]);
-        require ROOT_PATH . '/views/reserves/movements.php';
+        $this->index($id);
     }
 
     // ----------------------------------------------------------
@@ -529,6 +551,31 @@ class ReserveController
     // ----------------------------------------------------------
     // Helpers privados
     // ----------------------------------------------------------
+
+    /**
+     * Total mensal (em AED) das despesas fixas recorrentes vigentes hoje.
+     * Recorrência a cada N meses vira valor/N; semanal vira valor × 52/12/N.
+     */
+    private function fixedMonthlyAed(int $userId, array $rate): float
+    {
+        $today      = date('Y-m-d');
+        $monthStart = date('Y-m-01');
+        $total      = 0.0;
+        foreach ($this->expenseModel->forProjection($userId) as $exp) {
+            if (($exp['expense_nature'] ?? '') !== 'fixed' || $exp['entry_type'] !== 'recurring') {
+                continue;
+            }
+            if ($exp['start_date'] > $today || (!empty($exp['end_date']) && $exp['end_date'] < $monthStart)) {
+                continue;
+            }
+            $interval = max(1, (int)($exp['recurrence_interval'] ?? 1));
+            $monthly  = ($exp['recurrence_unit'] ?? 'month') === 'week'
+                ? (float)$exp['amount'] * 52 / 12 / $interval
+                : (float)$exp['amount'] / $interval;
+            $total += $this->rateService->toAed($monthly, $exp['currency'], $rate);
+        }
+        return round($total, 2);
+    }
 
     private function requirePost(): void
     {

@@ -1,0 +1,127 @@
+/* =============================================================
+   OrtoFin — Landing pública (index.php)
+   Coluna estreita deslocada à esquerda, como no protótipo Main.
+   ============================================================= */
+
+.ld{--col:clamp(0px,calc(22vw - 200px),180px);font-size:clamp(1.0625rem,1rem + .25vw,1.1875rem);line-height:1.55}
+.ld .num{font-variant-numeric:tabular-nums}
+.ld-col{margin-left:var(--col);max-width:540px}
+.ld-wide{margin-left:var(--col);max-width:960px}
+
+/* Navegação do cabeçalho */
+.ld-nav{display:flex;align-items:center;gap:28px}
+.ld-navlinks{display:flex;gap:28px}
+.ld-nav a{color:var(--ink);text-decoration:none;font-size:15px}
+.ld-nav a:hover{color:var(--accent)}
+
+/* Botões e links */
+.ld-btn{height:40px;padding:0 18px;font-size:16px}
+.ld-ctas{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:28px}
+.ld-ctas a:not(.bp){font-size:16px}
+.ld a:focus-visible,.ld button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Hero */
+.ld-hero{padding:18vh 0 16vh}
+.ld-h1{margin:0 0 0 var(--col);font-size:clamp(44px,6vw,92px);font-weight:500;letter-spacing:-.035em;line-height:1}
+.ld-intro{margin:32px 0 0}
+
+/* Seções */
+.ld-sec{padding-bottom:15vh}
+.ld-h2{margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em}
+.ld-h2-gap{margin-bottom:56px}
+.ld-sub{margin:8px 0 24px;font-size:16px;color:var(--muted)}
+.ld-badge{display:inline-block;margin-left:4px;padding:1px 8px;border:1px solid var(--border);border-radius:999px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.ld-small{font-size:15px}
+.ld-note{margin:16px 0 0;font-size:15px;color:var(--muted)}
+
+/* Demo */
+.ld-demo-w{max-width:760px}
+.ld-demo{display:grid;grid-template-columns:62fr 38fr;background:var(--surface);border-radius:12px;overflow:hidden;min-height:560px}
+.ld-chat{padding:24px;display:flex;flex-direction:column;gap:14px;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px 0 0 12px}
+.ld-av{width:32px;height:32px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ld-av img{width:26px;height:auto;display:block}
+.ld-me{align-self:flex-end;background:var(--soft);border-radius:14px 14px 4px 14px;padding:8px 14px}
+.ld-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;max-width:340px}
+.ld-card-h{margin:0 0 6px;color:var(--muted);font-size:13px}
+.ld-kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--soft)}
+.ld-kv[hidden],.ld-ans[hidden]{display:none}
+.ld-ok{margin:10px 0 0;font-size:13px;color:var(--accent)}
+.ld-ans{margin:0}
+.ld-ans strong{font-weight:600}
+.ld-curs{padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.ld-curs-h{margin:0 14px 10px;font-size:14px;color:var(--muted)}
+.ld-crow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.ld-crow .num{color:var(--muted)}
+.ld-crow:hover{background:var(--hover)}
+.ld-crow.on{background:var(--card);font-weight:600}
+.ld-crow.on .num{color:var(--ink)}
+
+/* Como funciona */
+.ld-step{margin:0;font-size:20px;font-weight:500}
+.ld-step-gap{margin-top:88px}
+.ld-say{margin-top:16px;background:var(--surface);border-radius:8px;padding:20px}
+.ld-indent{margin:16px 0 0 56px}
+.ld-pill{border:1px solid var(--border);border-radius:999px;padding:4px 12px}
+.ld-fake-bp{background:var(--accent);color:var(--on-accent);border-radius:6px;padding:6px 14px;font-weight:600}
+.ld-fake-bs{background:var(--soft);border-radius:6px;padding:6px 14px}
+.ld-close{max-width:none;padding:24px}
+.ld-close-h{margin:6px 0 16px;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.ld-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ld-tbl th{text-align:left;font-weight:400;font-size:13px;color:var(--muted);padding-bottom:6px}
+.ld-tbl td{padding:8px 0;border-top:1px solid var(--soft)}
+.ld-tbl .r{text-align:right;white-space:nowrap;padding-left:12px}
+
+/* Recursos */
+.ld-feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.ld-feat-h{margin:0 0 16px;font-size:17px;font-weight:600}
+.ld-feat-l{list-style:none;margin:0;padding:0}
+.ld-feat-l li{margin-bottom:6px}
+.ld-fname{display:block;background:none;border:0;padding:0;margin:0;text-align:left;font-family:inherit;font-size:17px;line-height:1.25;color:var(--muted);cursor:default;transition:color .2s ease}
+.ld-fname:hover,.ld-fname:focus-visible{color:var(--ink)}
+.ld-fmob{display:none}
+.ld-fdesc{margin:0;font-size:17px;line-height:1.5}
+
+/* Integrações */
+.ld-proof-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:16px 32px}
+.ld-proof-n{font-size:22px;font-weight:500}
+
+/* Dúvidas */
+.ld-faq{display:grid;grid-template-columns:5fr 1fr 6fr;gap:0 24px;align-items:start}
+.ld-faq-q{display:flex;flex-direction:column;gap:18px}
+.ld-faq-a{grid-column:3;position:sticky;top:120px}
+.ld-faq-h{margin:0;font-size:18px;font-weight:400;color:var(--muted)}
+.ld-fq{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font-family:inherit;font-size:18px;text-align:left;cursor:pointer;line-height:1.4;color:var(--muted)}
+.ld-fq.on{color:var(--ink)}
+.ld-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dot)}
+.ld-fq.on .ld-dot{background:var(--accent)}
+.ld-answer{margin:0;font-size:clamp(22px,1.9vw,27px);line-height:1.3;max-width:30ch;animation:ld-fade .3s ease both}
+.ld-answer[hidden]{display:none}
+
+/* Chamada final */
+.ld-cta{padding:10vh 0 14vh}
+.ld-cta-h{margin:0;max-width:34ch;font-size:22px;font-weight:400;line-height:1.4}
+
+/* Movimento */
+.rise{animation:ld-rise .8s cubic-bezier(.2,.7,.1,1) both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}
+@keyframes ld-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes ld-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rise,.ld-answer{animation:none}}
+
+@media (max-width:900px){
+  .ld-demo{grid-template-columns:1fr;min-height:0}
+  .ld-chat{border-radius:12px 12px 0 0}
+  .ld-navlinks{display:none}
+  .ld-feats{grid-template-columns:1fr}
+  .ld-fdesc{display:none}
+  .ld-fname{color:var(--ink);font-weight:500}
+  .ld-fmob{display:block;font-size:15px;color:var(--muted);margin-bottom:8px}
+  .ld-faq{grid-template-columns:1fr}
+  .ld-faq-a{grid-column:auto;position:static;margin-top:24px}
+  .ld-indent{margin-left:0}
+}
+@media (max-width:640px){
+  .ld-hero{padding:8vh 0 10vh}
+  .ld-sec{padding-bottom:10vh}
+  .ld-step-gap{margin-top:56px}
+  .ld-nav{gap:16px}
+}

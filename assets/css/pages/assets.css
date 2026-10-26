@@ -1,0 +1,3 @@
+/* OrtoFin — Imóveis e bens */
+.bens-total td{padding-top:12px;border-top:2px solid var(--ink)}
+@media (max-width:640px){.tbl tr.bens-total{border-top:2px solid var(--ink)}}

@@ -1,117 +1,92 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Orçamentos do mês
+// Variáveis: $summary, $overList, $variableTotal, $budgetSum, $month,
+// $categories, $unusedCategories, $budget (null).
+// =============================================================
+require ROOT_PATH . '/views/layouts/header.php';
 
-<div class="page-header d-flex justify-content-between align-items-center">
+$openForm = isset($_GET['new']);
+if (empty($summary)) {
+    $lead = e(__t('bdg.lead_empty'));
+} elseif (empty($overList)) {
+    $lead = e(__t('bdg.lead_all_ok'));
+} else {
+    $parts = array_map(
+        fn($r) => e(__t('bdg.lead_item', ['cat' => $r['label'], 'amount' => money($r['diff'], 'AED')])),
+        $overList
+    );
+    $lead = e(__t('bdg.lead_over_prefix')) . implode(e(__t('bdg.lead_and')), $parts) . e(__t('bdg.lead_over_suffix'));
+    if (count($overList) < count($summary)) {
+        $lead .= ' ' . e(__t('bdg.lead_rest_ok'));
+    }
+}
+?>
+
+<header class="ph">
   <div>
-    <h4 class="mb-0 fw-bold">
-      <i class="bi bi-clipboard-data me-2 text-primary"></i><?= __t('budget.title') ?>
-    </h4>
-    <p class="text-muted mb-0 small"><?= __t('budget.subtitle') ?></p>
+    <h1><?= e(__t('bdg.heading', ['month' => __t('month.long.' . $month)])) ?></h1>
+    <p class="lead"><?= $lead ?></p>
   </div>
-  <?php if (!empty($unusedCategories ?? array_diff(array_keys($categories), array_column($budgets, 'category')))): ?>
-    <a href="<?= APP_URL ?>/budgets.php?action=form" class="btn btn-primary">
-      <i class="bi bi-plus-lg me-1"></i> <?= __t('budget.new') ?>
-    </a>
+  <div class="acts">
+    <?= theme_toggle() ?>
+    <?php if (!empty($unusedCategories)): ?>
+      <button type="button" class="bp" data-toggle="#newBudget" aria-expanded="<?= $openForm ? 'true' : 'false' ?>"><?= e(__t('budget.new')) ?></button>
+    <?php endif; ?>
+  </div>
+</header>
+
+<section class="card pad<?= $openForm ? '' : ' hidden' ?>" id="newBudget" aria-label="<?= e(__t('budget.new')) ?>">
+  <?php require ROOT_PATH . '/views/budgets/_fields.php'; ?>
+</section>
+
+<section class="card bdg" aria-label="<?= e(__t('bdg.list_label')) ?>">
+  <?php if (empty($summary)): ?>
+    <p class="empty"><?= e(__t('budget.empty')) ?>
+      <button type="button" class="blink" data-toggle="#newBudget"><?= e(__t('empty.first')) ?></button></p>
+  <?php else: ?>
+    <?php foreach ($summary as $row): ?>
+      <div class="brow">
+        <div>
+          <p class="strong" style="font-size:15px"><?= e($row['label']) ?></p>
+          <p class="small muted"><?= e(__t('bdg.entries', ['n' => $row['count']])) ?></p>
+        </div>
+        <div>
+          <div class="bar" aria-hidden="true" style="height:8px"><i class="<?= $row['over'] ? 'bad' : '' ?>" style="width:<?= (int)$row['bar'] ?>%"></i></div>
+          <p class="num small muted" style="margin-top:6px"><?= e(__t('bdg.usage', [
+              'spent' => money($row['actual_aed'], 'AED'),
+              'limit' => money($row['budget_aed'], 'AED'),
+              'pct'   => $row['pct'],
+          ])) ?><?php if ($row['currency'] !== 'AED'): ?> · <?= e(__t('bdg.defined_in', ['amount' => money((float)$row['amount'], $row['currency'])])) ?><?php endif; ?></p>
+        </div>
+        <div class="bend">
+          <p class="num strong<?= $row['over'] ? ' neg' : '' ?>"><?= e(__t($row['over'] ? 'bdg.over_by' : 'bdg.left', ['amount' => money($row['diff'], 'AED')])) ?></p>
+          <span class="bacts">
+            <a class="ib sq" href="<?= APP_URL ?>/budgets.php?action=form&id=<?= (int)$row['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $row['label']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+            <form method="post" action="<?= APP_URL ?>/budgets.php" data-confirm="<?= e(__t('confirm.delete', ['name' => $row['label']])) ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+              <button type="submit" class="ib sq bdanger" aria-label="<?= e(__t('btn.delete') . ': ' . $row['label']) ?>" title="<?= e(__t('btn.delete')) ?>"><?= icon('trash', 16) ?></button>
+            </form>
+          </span>
+        </div>
+      </div>
+    <?php endforeach; ?>
   <?php endif; ?>
+</section>
+
+<div class="grid2">
+  <section class="card pad">
+    <h2 style="margin-bottom:6px"><?= e(__t('bdg.what_counts')) ?></h2>
+    <p><?= e(__t('bdg.what_counts_text')) ?></p>
+    <p class="small muted mt8"><?= e(__t('budget.projection_note')) ?></p>
+  </section>
+  <section class="card pad">
+    <h2 style="margin-bottom:6px"><?= e(__t('bdg.variable_total')) ?></h2>
+    <p class="num" style="font-size:20px;font-weight:600"><?= e(money($variableTotal, 'AED')) ?>
+      <?php if ($budgetSum > 0): ?><span class="muted" style="font-size:14px;font-weight:400"><?= e(__t('bdg.of_planned', ['amount' => money($budgetSum, 'AED')])) ?></span><?php endif; ?></p>
+  </section>
 </div>
-
-<!-- Nota explicativa -->
-<div class="alert alert-info border-0 d-flex align-items-start gap-2 mb-3">
-  <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
-  <div class="small"><?= __t('budget.projection_note') ?></div>
-</div>
-
-<?php if (empty($summary)): ?>
-  <div class="alert alert-light border d-flex align-items-center gap-2">
-    <i class="bi bi-clipboard-x text-muted"></i>
-    <span>
-      <?= __t('budget.empty') ?>
-      <a href="<?= APP_URL ?>/budgets.php?action=form"><?= __t('empty.first') ?></a>
-    </span>
-  </div>
-<?php else: ?>
-  <div class="card overflow-hidden">
-    <table class="table table-hover align-middle mb-0 datatable">
-          <thead class="table-light">
-            <tr>
-              <th><?= __t('budget.col_category') ?></th>
-              <th><?= __t('budget.col_amount') ?></th>
-              <th><?= __t('lbl.equiv_aed') ?></th>
-              <th><?= __t('budget.col_actual') ?></th>
-              <th style="min-width:160px"><?= __t('budget.col_usage') ?></th>
-              <th class="text-end"><?= __t('lbl.actions') ?></th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($summary as $row): ?>
-              <?php
-                $barColor = $row['pct'] >= 100 ? 'bg-danger'
-                          : ($row['pct'] >= 80  ? 'bg-warning'
-                          : 'bg-success');
-              ?>
-              <tr>
-                <td>
-                  <span class="badge bg-light text-dark border">
-                    <?= __t($categories[$row['category']] ?? $row['category']) ?>
-                  </span>
-                </td>
-                <td class="fw-semibold">
-                  <?= number_format((float)$row['amount'], 2, ',', '.') ?>
-                  <span class="text-muted small"><?= $row['currency'] ?></span>
-                </td>
-                <td class="text-muted small">
-                  <?= number_format($row['budget_aed'], 2, ',', '.') ?> AED
-                </td>
-                <td class="fw-semibold <?= $row['actual_aed'] > $row['budget_aed'] ? 'text-danger' : '' ?>">
-                  <?= number_format($row['actual_aed'], 2, ',', '.') ?>
-                  <span class="text-muted small">AED</span>
-                </td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <div class="progress flex-grow-1" style="height:8px">
-                      <div class="progress-bar <?= $barColor ?>"
-                           role="progressbar"
-                           style="width:<?= $row['pct'] ?>%"
-                           aria-valuenow="<?= $row['pct'] ?>"
-                           aria-valuemin="0" aria-valuemax="100">
-                      </div>
-                    </div>
-                    <span class="small fw-semibold <?= $row['pct'] >= 100 ? 'text-danger' : 'text-muted' ?>"
-                          style="min-width:38px">
-                      <?= $row['pct'] ?>%
-                    </span>
-                  </div>
-                </td>
-                <td class="text-end">
-                  <a href="<?= APP_URL ?>/budgets.php?action=form&id=<?= $row['id'] ?>"
-                     class="btn btn-sm btn-outline-primary me-1">
-                    <i class="bi bi-pencil"></i> <?= __t('btn.edit') ?>
-                  </a>
-                  <form method="POST" action="<?= APP_URL ?>/budgets.php" class="d-inline"
-                        onsubmit="return confirm('<?= addslashes(__t('confirm.delete', ['name' => __t($categories[$row['category']] ?? $row['category'])])) ?>')">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                      <i class="bi bi-trash"></i> <?= __t('btn.delete') ?>
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-    </table>
-  </div>
-
-  <?php
-    $unusedInPage = array_diff(array_keys($categories), array_column($summary, 'category'));
-    if (!empty($unusedInPage)):
-  ?>
-    <div class="mt-3">
-      <a href="<?= APP_URL ?>/budgets.php?action=form" class="btn btn-outline-primary btn-sm">
-        <i class="bi bi-plus-lg me-1"></i> <?= __t('budget.add_another') ?>
-      </a>
-    </div>
-  <?php endif; ?>
-<?php endif; ?>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>
