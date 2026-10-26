@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS asaas_webhook_events (
   event         VARCHAR(60)   NOT NULL,
   payload       LONGTEXT      NOT NULL,
   processed_at  DATETIME      NULL DEFAULT NULL,
+  attempts      SMALLINT UNSIGNED NOT NULL DEFAULT 1,
   error         VARCHAR(255)  NULL DEFAULT NULL,
   received_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

@@ -34,7 +34,7 @@ class PlansController
 
         // Pix gerado e ainda não pago → tela de espera.
         if ($current && $current['status'] === 'pending' && $current['billing_type'] === 'PIX') {
-            $pix = (new SubscriptionService())->pendingPix($userId, $current);
+            $pix = (new SubscriptionService())->openPayment($userId, $current);
             if ($pix) {
                 $pageTitle = __t('checkout.pix_title');
                 require ROOT_PATH . '/views/plans/pix.php';
@@ -46,6 +46,10 @@ class PlansController
         if ($isPremium || ($current && $current['status'] !== 'pending')) {
             $latest     = $this->subscriptions->latest($userId);
             $payments   = (new Payment())->forUser($userId);
+            // Renovação em aberto (Pix do mês ou cartão recusado): mostra como pagar aqui.
+            $openPay    = $current && in_array($current['status'], ['active', 'overdue'], true)
+                ? (new SubscriptionService())->openPayment($userId, $current)
+                : null;
             $justPaid   = isset($_GET['paid']);
             $activePage = 'profile';
             $pageTitle  = __t('subscription.title');

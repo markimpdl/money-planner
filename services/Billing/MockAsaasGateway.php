@@ -15,6 +15,9 @@ class MockAsaasGateway implements PaymentGateway
 {
     public const REFUSED_SUFFIX = '0002';
 
+    /** Cobranças geradas nesta requisição, por assinatura (o mock não tem estado entre requests). */
+    private array $payments = [];
+
     public function environment(): string
     {
         return 'mock';
@@ -59,20 +62,24 @@ class MockAsaasGateway implements PaymentGateway
             'externalReference' => $subscription['externalReference'] ?? null,
         ];
 
+        $this->payments[$subId] = [$payment];
+
         return [
-            'subscription' => [
-                'object'      => 'subscription',
-                'id'          => $subId,
-                'customer'    => $subscription['customer'],
-                'billingType' => $subscription['billingType'],
-                'value'       => (float)$subscription['value'],
-                'cycle'       => 'MONTHLY',
-                'nextDueDate' => date('Y-m-d', strtotime('+1 month', strtotime($payment['dueDate']))),
-                'status'      => 'ACTIVE',
-                'creditCard'  => $card ?: null,
-            ],
-            'payments' => [$payment],
+            'object'      => 'subscription',
+            'id'          => $subId,
+            'customer'    => $subscription['customer'],
+            'billingType' => $subscription['billingType'],
+            'value'       => (float)$subscription['value'],
+            'cycle'       => 'MONTHLY',
+            'nextDueDate' => date('Y-m-d', strtotime('+1 month', strtotime($payment['dueDate']))),
+            'status'      => 'ACTIVE',
+            'creditCard'  => $card ?: null,
         ];
+    }
+
+    public function subscriptionPayments(string $subscriptionId): array
+    {
+        return $this->payments[$subscriptionId] ?? [];
     }
 
     public function pixQrCode(string $paymentId): array

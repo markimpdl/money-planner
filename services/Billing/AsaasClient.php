@@ -39,9 +39,12 @@ class AsaasClient implements PaymentGateway
 
     public function createSubscription(array $subscription): array
     {
-        $created  = $this->request('POST', '/subscriptions', $subscription);
-        $payments = $this->request('GET', '/subscriptions/' . rawurlencode($created['id']) . '/payments');
-        return ['subscription' => $created, 'payments' => $payments['data'] ?? []];
+        return $this->request('POST', '/subscriptions', $subscription);
+    }
+
+    public function subscriptionPayments(string $subscriptionId): array
+    {
+        return $this->request('GET', '/subscriptions/' . rawurlencode($subscriptionId) . '/payments')['data'] ?? [];
     }
 
     public function pixQrCode(string $paymentId): array
@@ -51,10 +54,11 @@ class AsaasClient implements PaymentGateway
 
     public function cancelSubscription(string $subscriptionId): void
     {
-        $this->request('DELETE', '/subscriptions/' . rawurlencode($subscriptionId));
+        $this->request('DELETE', '/subscriptions/' . rawurlencode($subscriptionId), null, [404]);
     }
 
-    private function request(string $method, string $path, ?array $body = null): array
+    /** @param int[] $okCodes códigos de erro tratados como sucesso (ex.: 404 no DELETE) */
+    private function request(string $method, string $path, ?array $body = null, array $okCodes = []): array
     {
         $ch = curl_init(self::BASE_URLS[$this->env] . $path);
         curl_setopt_array($ch, [
@@ -83,6 +87,9 @@ class AsaasClient implements PaymentGateway
         $data = json_decode((string)$raw, true);
         if ($code >= 200 && $code < 300 && is_array($data)) {
             return $data;
+        }
+        if (in_array($code, $okCodes, true)) {
+            return [];
         }
 
         // O Asaas responde 400 com errors[{code, description}]; recusa de cartão

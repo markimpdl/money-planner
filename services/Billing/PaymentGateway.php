@@ -30,16 +30,19 @@ interface PaymentGateway
     public function createCustomer(array $customer): array;
 
     /**
-     * POST /subscriptions seguido de GET /subscriptions/{id}/payments.
-     * Para cartão, $subscription traz creditCard + creditCardHolderInfo + remoteIp
-     * (checkout transparente: os dados passam pelo servidor só em memória).
-     * @return array ['subscription' => array, 'payments' => array[]]
+     * POST /subscriptions. Para cartão, $subscription traz creditCard +
+     * creditCardHolderInfo + remoteIp (checkout transparente: os dados passam
+     * pelo servidor só em memória).
+     * @return array assinatura criada (contém 'id')
      */
     public function createSubscription(array $subscription): array;
+
+    /** GET /subscriptions/{id}/payments → lista de cobranças (formato do Asaas). */
+    public function subscriptionPayments(string $subscriptionId): array;
 
     /** GET /payments/{id}/pixQrCode → encodedImage, payload, expirationDate */
     public function pixQrCode(string $paymentId): array;
 
-    /** DELETE /subscriptions/{id} */
+    /** DELETE /subscriptions/{id} — assinatura que já não existe conta como cancelada. */
     public function cancelSubscription(string $subscriptionId): void;
 }

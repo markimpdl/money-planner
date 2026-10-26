@@ -13,30 +13,46 @@ class WebhookEvent
         $this->pdo = db();
     }
 
-    /** Registra o evento; devolve o id da linha, ou null se já foi processado antes. */
-    public function claim(string $eventId, string $event, string $payload): ?int
+    /**
+     * Registra o evento (ou mais uma tentativa dele).
+     * @return array{id:int,attempts:int}|null null quando já foi processado antes
+     */
+    public function claim(string $eventId, string $event, string $payload): ?array
     {
         $stmt = $this->pdo->prepare(
             'INSERT IGNORE INTO asaas_webhook_events (event_id, event, payload, received_at) VALUES (?, ?, ?, NOW())'
         );
         $stmt->execute([$eventId, $event, $payload]);
         if ($stmt->rowCount() === 1) {
-            return (int)$this->pdo->lastInsertId();
+            return ['id' => (int)$this->pdo->lastInsertId(), 'attempts' => 1];
         }
 
-        // Já existe: só reprocessa se a tentativa anterior falhou.
-        $row = $this->pdo->prepare('SELECT id, processed_at FROM asaas_webhook_events WHERE event_id = ? LIMIT 1');
+        // Já existe: só tenta de novo se a anterior falhou.
+        $row = $this->pdo->prepare('SELECT id, processed_at, attempts FROM asaas_webhook_events WHERE event_id = ? LIMIT 1');
         $row->execute([$eventId]);
         $found = $row->fetch();
-        return ($found && $found['processed_at'] === null) ? (int)$found['id'] : null;
+        if (!$found || $found['processed_at'] !== null) {
+            return null;
+        }
+        $this->pdo->prepare('UPDATE asaas_webhook_events SET attempts = attempts + 1 WHERE id = ?')->execute([$found['id']]);
+        return ['id' => (int)$found['id'], 'attempts' => (int)$found['attempts'] + 1];
     }
 
-    public function markProcessed(int $id, ?string $error = null): void
+    public function markProcessed(int $id): void
     {
-        $stmt = $this->pdo->prepare(
-            'UPDATE asaas_webhook_events SET processed_at = IF(? IS NULL, NOW(), NULL), error = ? WHERE id = ?'
-        );
-        $stmt->execute([$error, $error, $id]);
+        $this->pdo->prepare('UPDATE asaas_webhook_events SET processed_at = NOW(), error = NULL WHERE id = ?')->execute([$id]);
+    }
+
+    /** Falhou, mas pode dar certo no reenvio do Asaas. */
+    public function markFailed(int $id, string $error): void
+    {
+        $this->pdo->prepare('UPDATE asaas_webhook_events SET error = ? WHERE id = ?')->execute([$error, $id]);
+    }
+
+    /** Desiste: marca como tratado mantendo o erro (aparece no painel administrativo). */
+    public function giveUp(int $id, string $error): void
+    {
+        $this->pdo->prepare('UPDATE asaas_webhook_events SET processed_at = NOW(), error = ? WHERE id = ?')->execute([$error, $id]);
     }
 
     /** Último evento recebido (saúde do webhook no painel administrativo). */

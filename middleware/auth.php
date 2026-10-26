@@ -16,6 +16,7 @@ function require_auth(): void
     }
 
     if (_attempt_remember_login()) {
+        _refresh_session_user();
         return;
     }
 

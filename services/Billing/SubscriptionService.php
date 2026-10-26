@@ -23,6 +23,7 @@ class SubscriptionService
     public const COUNTRIES = ['BR', 'AE'];
 
     private PaymentGateway   $gateway;
+    private bool             $injected;
     private Subscription     $subscriptions;
     private Payment          $payments;
     private WebhookProcessor $processor;
@@ -30,6 +31,7 @@ class SubscriptionService
     public function __construct(?PaymentGateway $gateway = null)
     {
         $this->gateway       = $gateway ?? BillingFactory::gateway();
+        $this->injected      = $gateway !== null;
         $this->subscriptions = new Subscription();
         $this->payments      = new Payment();
         $this->processor     = new WebhookProcessor();
@@ -134,7 +136,7 @@ class SubscriptionService
         $open = $this->subscriptions->current($userId);
         if ($open && $open['status'] === 'pending') {
             if ($open['asaas_subscription_id']) {
-                $this->gateway->cancelSubscription($open['asaas_subscription_id']);
+                $this->gatewayOf($open)->cancelSubscription($open['asaas_subscription_id']);
             }
             $this->subscriptions->updateStatus((int)$open['id'], 'failed');
             $this->payments->closeOpen((int)$open['id']);
@@ -183,12 +185,13 @@ class SubscriptionService
             $request['remoteIp'] = $remoteIp;
         }
 
-        $result = $this->gateway->createSubscription($request);
+        $remote = $this->gateway->createSubscription($request);
         unset($request, $d['card']);
 
-        $remote = $result['subscription'];
-        $card   = $remote['creditCard'] ?? null;
-        $subId  = $this->subscriptions->create([
+        // Grava já: daqui em diante a assinatura existe no Asaas (e o cartão pode
+        // ter sido cobrado). Se algo falhar depois, o webhook completa o estado.
+        $card  = $remote['creditCard'] ?? null;
+        $subId = $this->subscriptions->create([
             'user_id'               => $userId,
             'plan_id'               => (int)$plan['id'],
             'environment'           => $this->gateway->environment(),
@@ -208,34 +211,39 @@ class SubscriptionService
         (new User())->updateCountry($userId, $d['country']);
 
         $sub = $this->subscriptions->find($subId, $userId);
-        foreach ($result['payments'] as $p) {
-            $this->processor->applyPayment($sub, $p);
+        try {
+            foreach ($this->gateway->subscriptionPayments($remote['id']) as $p) {
+                $this->processor->applyPayment($sub, $p);
+            }
+        } catch (GatewayException $e) {
+            // Sem a lista agora: a cobrança chega pelo webhook (PAYMENT_CREATED/CONFIRMED).
+            error_log('[billing] subscriptionPayments ' . $remote['id'] . ': ' . $e->getMessage());
         }
 
         return $this->subscriptions->find($subId, $userId);
     }
 
     /**
-     * Cobrança Pix pendente da assinatura, com QR Code (buscado no Asaas
-     * uma vez e guardado; um novo é pedido quando o anterior expira).
+     * Cobrança em aberto (pendente ou vencida) da assinatura. Sendo Pix, vem
+     * com QR Code (buscado no Asaas uma vez e guardado; renovado ao expirar).
      */
-    public function pendingPix(int $userId, array $sub): ?array
+    public function openPayment(int $userId, array $sub): ?array
     {
-        $payment = $this->payments->pendingPix($userId, (int)$sub['id']);
-        if (!$payment) {
-            return null;
+        $payment = $this->payments->openPayment($userId, (int)$sub['id']);
+        if (!$payment || $payment['billing_type'] !== 'PIX') {
+            return $payment;
         }
         $expired = $payment['pix_expires_at'] !== null && strtotime($payment['pix_expires_at']) < time();
         if ($payment['pix_payload'] === null || $expired) {
             try {
-                $qr = $this->gateway->pixQrCode($payment['asaas_payment_id']);
+                $qr = $this->gatewayOf($sub)->pixQrCode($payment['asaas_payment_id']);
                 $this->payments->savePixQr(
                     (int)$payment['id'],
                     $qr['encodedImage'] ?? null,
                     (string)$qr['payload'],
                     !empty($qr['expirationDate']) ? date('Y-m-d H:i:s', strtotime($qr['expirationDate'])) : null
                 );
-                $payment = $this->payments->pendingPix($userId, (int)$sub['id']);
+                $payment = $this->payments->openPayment($userId, (int)$sub['id']);
             } catch (GatewayException $e) {
                 error_log('[billing] pixQrCode: ' . $e->getMessage());
             }
@@ -251,7 +259,7 @@ class SubscriptionService
             return false;
         }
         if ($sub['asaas_subscription_id']) {
-            $this->gateway->cancelSubscription($sub['asaas_subscription_id']);
+            $this->gatewayOf($sub)->cancelSubscription($sub['asaas_subscription_id']);
         }
         if ($sub['status'] === 'pending') {
             // Pix nunca pago: só desiste da cobrança, o plano não muda.
@@ -271,12 +279,13 @@ class SubscriptionService
      */
     public function simulatePixReceived(int $userId): bool
     {
-        if (!BillingFactory::isMock()) {
+        $sub = $this->subscriptions->current($userId);
+        // Só assinatura criada no mock: trocar o ambiente depois não libera Pix real de graça.
+        if (!$sub || $sub['environment'] !== 'mock') {
             return false;
         }
-        $sub = $this->subscriptions->current($userId);
-        $payment = $sub ? $this->payments->pendingPix($userId, (int)$sub['id']) : null;
-        if (!$payment) {
+        $payment = $this->payments->openPayment($userId, (int)$sub['id']);
+        if (!$payment || $payment['billing_type'] !== 'PIX') {
             return false;
         }
         $this->processor->handle([
@@ -293,6 +302,12 @@ class SubscriptionService
             ],
         ]);
         return true;
+    }
+
+    /** Gateway do ambiente em que a assinatura foi criada. */
+    private function gatewayOf(array $sub): PaymentGateway
+    {
+        return $this->injected ? $this->gateway : BillingFactory::gatewayFor((string)$sub['environment']);
     }
 
     // ----------------------------------------------------------

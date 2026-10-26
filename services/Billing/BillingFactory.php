@@ -20,9 +20,19 @@ final class BillingFactory
         return in_array($env, ['mock', 'sandbox', 'production'], true) ? $env : 'mock';
     }
 
+    /** Gateway do ambiente vigente (assinaturas novas). */
     public static function gateway(): PaymentGateway
     {
-        return match (self::environment()) {
+        return self::gatewayFor(self::environment());
+    }
+
+    /**
+     * Gateway de um ambiente específico. Assinatura existente sempre fala com o
+     * ambiente em que foi criada, mesmo que o admin troque o ambiente depois.
+     */
+    public static function gatewayFor(string $env): PaymentGateway
+    {
+        return match ($env) {
             'sandbox'    => new AsaasClient('sandbox', ASAAS_API_KEY_SANDBOX),
             'production' => new AsaasClient('production', ASAAS_API_KEY_PRODUCTION),
             default      => new MockAsaasGateway(),

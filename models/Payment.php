@@ -26,12 +26,12 @@ class Payment
         return $stmt->fetchAll();
     }
 
-    /** Cobrança Pix aguardando pagamento da assinatura informada. */
-    public function pendingPix(int $userId, int $subscriptionId): ?array
+    /** Cobrança em aberto (pendente ou vencida) mais antiga da assinatura. */
+    public function openPayment(int $userId, int $subscriptionId): ?array
     {
         $stmt = $this->pdo->prepare(
             "SELECT * FROM payments
-             WHERE user_id = ? AND subscription_id = ? AND billing_type = 'PIX' AND status = 'PENDING'
+             WHERE user_id = ? AND subscription_id = ? AND status IN ('PENDING','OVERDUE')
              ORDER BY due_date ASC, id ASC LIMIT 1"
         );
         $stmt->execute([$userId, $subscriptionId]);
@@ -107,5 +107,16 @@ class Payment
              WHERE subscription_id = ? AND status IN ('PENDING','OVERDUE')"
         );
         $stmt->execute([$subscriptionId]);
+    }
+
+    /** Vencimento da última cobrança paga da assinatura (null se nenhuma). */
+    public function lastPaidDue(int $subscriptionId): ?string
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT MAX(due_date) FROM payments
+             WHERE subscription_id = ? AND status IN ('RECEIVED','CONFIRMED','RECEIVED_IN_CASH')"
+        );
+        $stmt->execute([$subscriptionId]);
+        return $stmt->fetchColumn() ?: null;
     }
 }

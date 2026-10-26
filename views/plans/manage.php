@@ -1,7 +1,7 @@
 <?php
 // =============================================================
 // OrtoFin — Assinatura Premium: situação, cobranças e cancelamento
-// Variáveis: $user, $plan, $current, $latest, $payments, $justPaid.
+// Variáveis: $user, $plan, $current, $latest, $payments, $justPaid, $openPay.
 // =============================================================
 require ROOT_PATH . '/views/layouts/header.php';
 
@@ -47,6 +47,35 @@ $statusKey = [
   </div>
   <div class="acts"><?= theme_toggle() ?></div>
 </header>
+
+<?php if (!empty($openPay)): ?>
+  <section class="card pad" aria-labelledby="open-h" style="border-color:<?= $openPay['status'] === 'OVERDUE' ? 'var(--bad)' : 'var(--accent)' ?>">
+    <h2 id="open-h"><?= e(__t($openPay['status'] === 'OVERDUE' ? 'subscription.open_overdue' : 'subscription.open_title', [
+        'price' => money((float)$openPay['value'], 'BRL'),
+        'date'  => date_fmt($openPay['due_date']),
+    ])) ?></h2>
+    <?php if ($openPay['billing_type'] === 'PIX' && !empty($openPay['pix_payload'])): ?>
+      <div class="row" style="align-items:flex-start;gap:20px">
+        <?php if (!empty($openPay['pix_qr_image'])): ?>
+          <img src="data:image/png;base64,<?= e($openPay['pix_qr_image']) ?>" alt="<?= e(__t('checkout.pix_qr_alt')) ?>" width="160" height="160" style="background:#fff">
+        <?php endif; ?>
+        <div style="flex:1 1 260px;min-width:0">
+          <label class="lbl" for="openPix"><?= e(__t('checkout.pix_copy_label')) ?></label>
+          <div class="row" style="flex-wrap:nowrap">
+            <input class="inp" id="openPix" type="text" readonly value="<?= e($openPay['pix_payload']) ?>" style="font-size:13px">
+            <button type="button" class="bs" data-copy="#openPix" data-copied="<?= e(__t('btn.copied')) ?>"><?= e(__t('btn.copy')) ?></button>
+          </div>
+          <p class="hint"><?= e(__t('checkout.pix_auto')) ?></p>
+        </div>
+      </div>
+    <?php elseif (!empty($openPay['invoice_url'])): ?>
+      <p><a class="bp" href="<?= e($openPay['invoice_url']) ?>" target="_blank" rel="noopener"><?= e(__t('subscription.open_invoice')) ?></a></p>
+      <p class="hint"><?= e(__t('subscription.open_invoice_hint')) ?></p>
+    <?php else: ?>
+      <p class="muted"><?= e(__t('subscription.open_email')) ?></p>
+    <?php endif; ?>
+  </section>
+<?php endif; ?>
 
 <div class="grid2">
   <section class="card pad" aria-labelledby="sub-h">
