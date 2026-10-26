@@ -34,12 +34,18 @@ class AuditLog
         ?string $dataBeforeJson,
         ?string $dataAfterJson,
         string $source = 'manual',
+        ?int $actorId = null,
     ): int {
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO audit_log
+        // actor_id só existe a partir da migration 020; sem autor, mantém o INSERT antigo.
+        $stmt = $this->pdo->prepare($actorId === null
+            ? 'INSERT INTO audit_log
                 (user_id, module, action, entity_id, entity_label,
                  data_before, data_after, source, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+            : 'INSERT INTO audit_log
+                (user_id, module, action, entity_id, entity_label,
+                 data_before, data_after, source, actor_id, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $userId,
@@ -50,6 +56,7 @@ class AuditLog
             $dataBeforeJson,
             $dataAfterJson,
             $source,
+            ...($actorId === null ? [] : [$actorId]),
         ]);
         return (int)$this->pdo->lastInsertId();
     }

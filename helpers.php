@@ -409,3 +409,25 @@ function sso_providers(): array
     }
     return $out;
 }
+
+/**
+ * Configuração editável no painel administrativo (tabela app_settings).
+ * Sem a tabela ou sem a chave, devolve $default (normalmente o valor do .env).
+ */
+function app_setting(string $key, mixed $default = null): mixed
+{
+    static $cache = null;
+    if ($key === '__reset__') {
+        $cache = null;
+        return null;
+    }
+    if ($cache === null) {
+        try {
+            require_once ROOT_PATH . '/models/AppSetting.php';
+            $cache = (new AppSetting())->all();
+        } catch (Throwable $e) {
+            $cache = [];
+        }
+    }
+    return array_key_exists($key, $cache) ? $cache[$key] : $default;
+}

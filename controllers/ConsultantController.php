@@ -14,6 +14,7 @@ require_once ROOT_PATH . '/services/EntryValidator.php';
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
 require_once ROOT_PATH . '/models/Asset.php';
+require_once ROOT_PATH . '/models/LlmUsage.php';
 
 class ConsultantController
 {
@@ -76,6 +77,14 @@ class ConsultantController
 
         $userId  = auth_id();
         $history = $_SESSION['consultant_history'] ?? [];
+
+        // Limite diário por plano (painel administrativo; 0 = sem limite).
+        $limit = $this->dailyLimit();
+        $usage = new LlmUsage();
+        if ($limit > 0 && $usage->messagesToday($userId) >= $limit) {
+            $this->jsonResponse(['reply' => __t('consultant.daily_limit', ['n' => $limit]), 'csrf' => csrf_token()]);
+        }
+        LlmUsage::recordMessage($userId);
 
         // ── Camada 2: ações (cadastrar/remover) ──────────────
         $actions = new ConsultantActionService($userId);
@@ -500,6 +509,14 @@ class ConsultantController
         return $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
     }
 
+
+    private function dailyLimit(): int
+    {
+        $premium = (int)($_SESSION['user']['plan_id'] ?? 1) === 2;
+        return $premium
+            ? (int)app_setting('llm.daily_limit.premium', 300)
+            : (int)app_setting('llm.daily_limit.free', 30);
+    }
 
     private function jsonResponse(array $data): never
     {
