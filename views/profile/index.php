@@ -4,7 +4,7 @@
 // Variáveis: $user, $errors, $photoUrl, $initials, $isPremium,
 // $planLabel, $planPrice, $planCycle, $planExpires, $currencies,
 // $languages, $themes, $selectedCurrency, $selectedLanguage,
-// $selectedTheme, $analyticsOn, $analyticsSince, $identities.
+// $selectedTheme, $analyticsOn, $analyticsSince, $identities, $hasPassword.
 // $identities: lista de ['label' => 'Google', 'email' => ?string,
 // 'connected' => bool, 'connect_url' => ?string, 'provider' => 'google'].
 // =============================================================
@@ -231,10 +231,14 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="change_password">
         <div class="pgrid3">
+          <?php if ($hasPassword): ?>
           <div class="fld">
             <label for="p-s1"><?= e(__t('profile.current_password')) ?></label>
             <input id="p-s1" type="password" name="current_password" autocomplete="current-password" required>
           </div>
+          <?php else: ?>
+          <p class="muted small"><?= e(__t('sso.no_password_yet')) ?></p>
+          <?php endif; ?>
           <div class="fld">
             <label for="p-s2"><?= e(__t('profile.new_password')) ?></label>
             <input id="p-s2" type="password" name="new_password" autocomplete="new-password" minlength="8" required aria-describedby="p-s2-hint">

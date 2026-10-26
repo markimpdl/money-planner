@@ -110,7 +110,7 @@ class AuthController
 
             $user = $this->userModel->findByEmail($email);
 
-            if (!$user || !password_verify($password, $user['password_hash'])) {
+            if (!$user || empty($user['password_hash']) || !password_verify($password, $user['password_hash'])) {
                 flash_old(['email' => $email]);
                 flash('danger', __t('validation.invalid_credentials'));
                 redirect('/login.php');

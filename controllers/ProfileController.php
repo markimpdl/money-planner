@@ -7,6 +7,7 @@
 // =============================================================
 
 require_once ROOT_PATH . '/models/User.php';
+require_once ROOT_PATH . '/controllers/SocialAuthController.php';
 require_once ROOT_PATH . '/models/Plan.php';
 require_once ROOT_PATH . '/services/AuditService.php';
 
@@ -76,9 +77,10 @@ class ProfileController
         $analyticsOn    = !empty($user['analytics_consent_at']);
         $analyticsSince = $analyticsOn ? date_fmt($user['analytics_consent_at'], true) : null;
 
-        // Preenchido pelo login social (Google, Apple, Microsoft); a seção
-        // "Contas conectadas" só aparece quando houver provedores.
-        $identities = [];
+        // Login social (Google, Apple, Microsoft): a seção "Contas conectadas"
+        // aparece quando há provedor configurado ou já conectado.
+        $identities  = SocialAuthController::profileRows($userId);
+        $hasPassword = $this->model->hasPassword($userId);
 
         $activePage = 'profile';
         $pageTitle  = __t('prof.title');
@@ -217,7 +219,9 @@ class ProfileController
 
         $errors = [];
 
-        if (!$user || !password_verify($current, $user['password_hash'])) {
+        // Conta criada pelo login social ainda sem senha: define sem pedir a atual.
+        $hasPassword = !empty($user['password_hash']);
+        if (!$user || ($hasPassword && !password_verify($current, $user['password_hash']))) {
             $errors[] = __t('err.profile.password_wrong');
         }
         if (strlen($new) < 8) {

@@ -80,6 +80,34 @@ class User
         return (int)$this->pdo->lastInsertId();
     }
 
+    /** Conta criada pelo login social: sem senha até a pessoa definir uma. */
+    public function createSocial(array $data): int
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO users (name, email, password_hash, preferred_language, preferred_display_currency,
+                                signup_provider, active, consent_accepted_at, analytics_consent_at,
+                                last_login_at, created_at, updated_at)
+             VALUES (?, ?, NULL, ?, ?, ?, 1, ?, ?, NOW(), NOW(), NOW())'
+        );
+        $stmt->execute([
+            $data['name'],
+            $data['email'],
+            $data['preferred_language'] ?? DEFAULT_LANGUAGE,
+            $data['preferred_display_currency'] ?? 'BRL',
+            $data['signup_provider'],
+            $data['consent_accepted_at'],
+            $data['analytics_consent_at'] ?? null,
+        ]);
+        return (int)$this->pdo->lastInsertId();
+    }
+
+    public function hasPassword(int $id): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT password_hash IS NOT NULL FROM users WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return (bool)$stmt->fetchColumn();
+    }
+
     // ----------------------------------------------------------
     // Atualização
     // ----------------------------------------------------------
