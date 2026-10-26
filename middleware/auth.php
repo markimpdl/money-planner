@@ -75,6 +75,8 @@ function _refresh_session_user(): void
     $done = true;
 
     try {
+        require_once ROOT_PATH . '/models/User.php';
+        (new User())->expirePlanIfDue((int)$_SESSION['user']['id']);
         $stmt = db()->prepare('SELECT plan_id, active FROM users WHERE id = ? LIMIT 1');
         $stmt->execute([(int)$_SESSION['user']['id']]);
         $row = $stmt->fetch();

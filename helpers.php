@@ -203,7 +203,7 @@ function can_use(string $feature): bool
 
 /**
  * Requires that the current user's plan allows the feature.
- * On failure: sets a flash message and redirects to /profile.php.
+ * On failure: sets a flash message and redirects to the Premium checkout.
  *
  * Usage (in a controller or entry point):
  *   require_feature('ai_consultor');
@@ -212,7 +212,7 @@ function require_feature(string $feature): void
 {
     if (!can_use($feature)) {
         flash('warning', __t('feature.upgrade_required'));
-        redirect('/profile.php');
+        redirect('/plans.php');
     }
 }
 
