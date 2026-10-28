@@ -12,9 +12,9 @@ $pageCss  = array_merge(['admin'], (array)($pageCss ?? []));
 
 $adminNav = [
     ['overview', '/admin/',             'home',   'admin.nav.overview'],
-    ['accounts', '/admin/accounts.php', 'people', 'admin.nav.accounts'],
-    ['ai',       '/admin/ai.php',       'chat',   'admin.nav.ai'],
-    ['billing',  '/admin/billing.php',  'safe',   'admin.nav.billing'],
+    ['accounts', '/admin/accounts', 'people', 'admin.nav.accounts'],
+    ['ai',       '/admin/ai',       'chat',   'admin.nav.ai'],
+    ['billing',  '/admin/billing',  'safe',   'admin.nav.billing'],
 ];
 
 require ROOT_PATH . '/views/layouts/head.php';
@@ -34,7 +34,7 @@ require ROOT_PATH . '/views/layouts/head.php';
       <a class="nv<?= ($activeAdmin ?? '') === $key ? ' on' : '' ?>" href="<?= APP_URL . $href ?>"<?= ($activeAdmin ?? '') === $key ? ' aria-current="page"' : '' ?>><?= icon($ico) ?><?= e(__t($labelKey)) ?></a>
     <?php endforeach; ?>
     <p class="grp"><?= e(__t('admin.nav.exit')) ?></p>
-    <a class="nv" href="<?= APP_URL ?>/dashboard.php"><?= icon('back') ?><?= e(__t('admin.nav.back')) ?></a>
+    <a class="nv" href="<?= APP_URL ?>/dashboard"><?= icon('back') ?><?= e(__t('admin.nav.back')) ?></a>
     <div class="foot">
       <div>
         <p class="strong"><?= e($authUser['name'] ?? '') ?></p>

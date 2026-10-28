@@ -97,14 +97,14 @@ class AuditController
     public function undo(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/audit.php');
+            redirect('/audit');
         }
         csrf_verify();
 
         $userId  = auth_id();
         $auditId = (int)($_POST['audit_id'] ?? 0);
         $filters = $this->filtersFrom($_POST);
-        $back    = '/audit.php?' . http_build_query([
+        $back    = '/audit?' . http_build_query([
             'range'  => $filters['range'],
             'action' => $filters['action'],
             'module' => $filters['module'],

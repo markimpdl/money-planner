@@ -27,7 +27,7 @@ class UndoController
     public function handle(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/dashboard.php');
+            redirect('/dashboard');
         }
         csrf_verify();
 
@@ -64,14 +64,14 @@ class UndoController
 
     /**
      * Returns a same-host relative path from the Referer header, or
-     * '/dashboard.php' as a safe fallback. Prevents open-redirect
+     * '/dashboard' as a safe fallback. Prevents open-redirect
      * vectors on the post-undo redirect.
      */
     private function safeReferer(): string
     {
         $ref = $_SERVER['HTTP_REFERER'] ?? '';
         if ($ref === '') {
-            return '/dashboard.php';
+            return '/dashboard';
         }
         $parts = parse_url($ref);
         $host  = $parts['host'] ?? '';
@@ -80,7 +80,7 @@ class UndoController
 
         $appHost = parse_url(APP_URL, PHP_URL_HOST) ?? '';
         if ($host !== '' && $appHost !== '' && $host !== $appHost) {
-            return '/dashboard.php';
+            return '/dashboard';
         }
         return $path . $query;
     }

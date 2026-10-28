@@ -71,7 +71,7 @@ class AssetController
             $asset = $this->model->find($id, $userId);
             if (!$asset) {
                 flash('danger', __t('flash.asset.not_found'));
-                redirect('/assets.php');
+                redirect('/assets');
             }
         }
 
@@ -101,7 +101,7 @@ class AssetController
                     );
                     flash('success', __t('flash.asset.created'), $auditId ?: null);
                 }
-                redirect('/assets.php');
+                redirect('/assets');
             }
 
             $asset = array_merge($asset ?? [], $data);
@@ -119,7 +119,7 @@ class AssetController
     public function deactivate(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/assets.php');
+            redirect('/assets');
         }
         csrf_verify();
 
@@ -135,13 +135,13 @@ class AssetController
             );
             flash('success', __t('flash.asset.deactivated'), $auditId ?: null);
         }
-        redirect('/assets.php');
+        redirect('/assets');
     }
 
     public function reactivate(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/assets.php');
+            redirect('/assets');
         }
         csrf_verify();
 
@@ -157,13 +157,13 @@ class AssetController
             );
             flash('success', __t('flash.asset.reactivated'), $auditId ?: null);
         }
-        redirect('/assets.php');
+        redirect('/assets');
     }
 
     public function delete(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/assets.php');
+            redirect('/assets');
         }
         csrf_verify();
 
@@ -180,6 +180,6 @@ class AssetController
         } else {
             flash('danger', __t('flash.asset.not_found'));
         }
-        redirect('/assets.php');
+        redirect('/assets');
     }
 }

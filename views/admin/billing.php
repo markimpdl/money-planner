@@ -26,7 +26,7 @@ $keyTail    = fn(string $k): string => $k === '' ? __t('admin.billing.key_missin
   <section class="card pad" aria-labelledby="fg-h">
     <h2 id="fg-h"><?= e(__t('admin.billing.features')) ?></h2>
     <p class="sub"><?= e(__t('admin.billing.features_sub')) ?></p>
-    <form method="post" action="<?= APP_URL ?>/admin/billing.php">
+    <form method="post" action="<?= APP_URL ?>/admin/billing">
       <?= csrf_field() ?>
       <input type="hidden" name="do" value="features">
       <div class="scroll">
@@ -66,7 +66,7 @@ $keyTail    = fn(string $k): string => $k === '' ? __t('admin.billing.key_missin
 
   <section class="card pad" aria-labelledby="as-h">
     <h2 id="as-h">Asaas</h2>
-    <form method="post" action="<?= APP_URL ?>/admin/billing.php" data-confirm="<?= e(__t('admin.billing.env_confirm')) ?>">
+    <form method="post" action="<?= APP_URL ?>/admin/billing" data-confirm="<?= e(__t('admin.billing.env_confirm')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="do" value="environment">
       <fieldset style="border:0;padding:0;margin:0">
@@ -93,7 +93,7 @@ $keyTail    = fn(string $k): string => $k === '' ? __t('admin.billing.key_missin
               ? __t('admin.billing.webhook_no_token')
               : ($webhook ? __t('admin.billing.webhook_last', ['when' => date_fmt($webhook['received_at'], true), 'event' => $webhook['event']]) : __t('admin.billing.webhook_none'))) ?>
         </span></div>
-      <div class="kv"><span><?= e(__t('admin.billing.webhook_url')) ?></span><span class="small" style="word-break:break-all"><?= e(APP_URL . '/asaas_webhook.php') ?></span></div>
+      <div class="kv"><span><?= e(__t('admin.billing.webhook_url')) ?></span><span class="small" style="word-break:break-all"><?= e(APP_URL . '/asaas_webhook') ?></span></div>
       <div class="kv"><span>Pix</span><span><?= e(__t('admin.billing.pix_rule')) ?></span></div>
       <div class="kv"><span><?= e(__t('admin.billing.card')) ?></span><span><?= e(__t('admin.billing.card_rule')) ?></span></div>
       <div class="kv"><span><?= e(__t('admin.billing.recurrence')) ?></span><span><?= e(__t('admin.billing.recurrence_rule')) ?></span></div>
@@ -128,7 +128,7 @@ $keyTail    = fn(string $k): string => $k === '' ? __t('admin.billing.key_missin
           ?>
             <tr>
               <td class="c-meta muted"><?= e(date_fmt($p['created_at'], true)) ?></td>
-              <td class="c-main"><a href="<?= APP_URL ?>/admin/accounts.php?id=<?= (int)$p['user_id'] ?>" style="color:var(--ink)"><?= e($p['name']) ?></a>
+              <td class="c-main"><a href="<?= APP_URL ?>/admin/accounts?id=<?= (int)$p['user_id'] ?>" style="color:var(--ink)"><?= e($p['name']) ?></a>
                 <?php if (($p['environment'] ?? '') === 'mock'): ?><span class="sub"><?= e(__t('admin.billing.env.mock')) ?></span><?php endif; ?></td>
               <td class="c-meta"><?= e($how) ?></td>
               <td class="r c-amt"><?= e(money((float)$p['value'], 'BRL')) ?></td>

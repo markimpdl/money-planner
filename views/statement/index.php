@@ -36,13 +36,13 @@ $bal = fn(float $v): string => ($v < 0 ? '−' : '') . num_fmt(abs($v));
     <?php if ($canPdf): ?>
       <a class="bs" href="<?= e($printUrl) ?>" data-print><?= icon('download', 16) ?><?= e(__t('stm.download_pdf')) ?></a>
     <?php else: ?>
-      <a class="bs" href="<?= APP_URL ?>/plans.php"><?= e(__t('stm.download_pdf')) ?> <span class="prem" style="margin-left:8px"><?= e(__t('plan.premium_name')) ?></span></a>
+      <a class="bs" href="<?= APP_URL ?>/plans"><?= e(__t('stm.download_pdf')) ?> <span class="prem" style="margin-left:8px"><?= e(__t('plan.premium_name')) ?></span></a>
     <?php endif; ?>
   </div>
 </header>
 
 <div class="between no-print">
-<form method="get" action="<?= APP_URL ?>/statement.php" class="row" aria-label="<?= e(__t('statement.period')) ?>">
+<form method="get" action="<?= APP_URL ?>/statement" class="row" aria-label="<?= e(__t('statement.period')) ?>">
   <label class="sr-only" for="sm"><?= e(__t('lbl.month')) ?></label>
   <select id="sm" name="month" class="inp" style="width:auto;height:32px" data-autosubmit>
     <?php for ($mm = 1; $mm <= 12; $mm++): ?>
@@ -57,7 +57,7 @@ $bal = fn(float $v): string => ($v < 0 ? '−' : '') . num_fmt(abs($v));
   </select>
   <noscript><button class="bs bsm" type="submit"><?= e(__t('btn.filter')) ?></button></noscript>
 </form>
-<form method="get" action="<?= APP_URL ?>/currency.php" class="row">
+<form method="get" action="<?= APP_URL ?>/currency" class="row">
   <input type="hidden" name="redirect" value="<?= e($selfPath) ?>">
   <label class="small muted" for="sc"><?= e(__t('stm.show_in')) ?></label>
   <select id="sc" name="currency" class="inp" style="width:auto;height:32px" data-autosubmit>

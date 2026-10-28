@@ -6,12 +6,12 @@
 require ROOT_PATH . '/views/layouts/header.php';
 
 $isEdit = !empty($person['id']);
-$action = APP_URL . '/people.php?action=form' . ($isEdit ? '&id=' . (int)$person['id'] : '');
+$action = APP_URL . '/people?action=form' . ($isEdit ? '&id=' . (int)$person['id'] : '');
 ?>
 
 <header class="ph">
   <div>
-    <p class="small"><a href="<?= APP_URL ?>/people.php"><?= e(__t('ppl.title')) ?></a></p>
+    <p class="small"><a href="<?= APP_URL ?>/people"><?= e(__t('ppl.title')) ?></a></p>
     <h1><?= e($isEdit ? __t('ppl.edit') : __t('ppl.new')) ?></h1>
   </div>
   <div class="acts"><?= theme_toggle() ?></div>
@@ -32,7 +32,7 @@ $action = APP_URL . '/people.php?action=form' . ($isEdit ? '&id=' . (int)$person
     </div>
     <div class="form-acts full">
       <button type="submit" class="bp"><?= e($isEdit ? __t('btn.save') : __t('btn.create')) ?></button>
-      <a class="bs" href="<?= APP_URL ?>/people.php"><?= e(__t('btn.cancel')) ?></a>
+      <a class="bs" href="<?= APP_URL ?>/people"><?= e(__t('btn.cancel')) ?></a>
     </div>
   </form>
 </section>

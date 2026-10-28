@@ -11,10 +11,10 @@ require ROOT_PATH . '/views/layouts/header.php';
 $baseParams    = $viewAll ? ['view' => 'all'] : ['m' => $selectedMonth, 'y' => $selectedYear];
 $natParams     = $nature !== 'all' ? ['nat' => $nature] : [];
 $autoParams    = $showAuto ? ['show_auto' => 1] : [];
-$urlToggleAuto = APP_URL . '/expenses.php?' . http_build_query(array_merge($baseParams, $natParams, $showAuto ? [] : ['show_auto' => 1]));
-$urlViewAll    = APP_URL . '/expenses.php?' . http_build_query(array_merge(['view' => 'all'], $natParams, $autoParams));
-$urlByMonth    = APP_URL . '/expenses.php?' . http_build_query(array_merge($natParams, $autoParams));
-$tabUrl        = fn(string $k): string => APP_URL . '/expenses.php?' . http_build_query(array_merge($baseParams, $k !== 'all' ? ['nat' => $k] : [], $autoParams));
+$urlToggleAuto = APP_URL . '/expenses?' . http_build_query(array_merge($baseParams, $natParams, $showAuto ? [] : ['show_auto' => 1]));
+$urlViewAll    = APP_URL . '/expenses?' . http_build_query(array_merge(['view' => 'all'], $natParams, $autoParams));
+$urlByMonth    = APP_URL . '/expenses?' . http_build_query(array_merge($natParams, $autoParams));
+$tabUrl        = fn(string $k): string => APP_URL . '/expenses?' . http_build_query(array_merge($baseParams, $k !== 'all' ? ['nat' => $k] : [], $autoParams));
 $openForm      = isset($_GET['new']);
 
 $recurrenceText = function (array $exp): string {
@@ -44,7 +44,7 @@ $recurrenceText = function (array $exp): string {
   </div>
   <div class="acts">
     <?= theme_toggle() ?>
-    <a class="bs" href="<?= APP_URL ?>/consultant.php"><?= e(__t('nav.quick_orto')) ?></a>
+    <a class="bs" href="<?= APP_URL ?>/consultant"><?= e(__t('nav.quick_orto')) ?></a>
     <button type="button" class="bp" data-toggle="#newExpense" aria-expanded="<?= $openForm ? 'true' : 'false' ?>"><?= e(__t('expense.new')) ?></button>
   </div>
 </header>
@@ -55,7 +55,7 @@ $recurrenceText = function (array $exp): string {
 
 <section class="card list" aria-label="<?= e(__t('expn.list_label')) ?>">
   <div class="between" style="margin-bottom:12px">
-    <form method="get" action="<?= APP_URL ?>/expenses.php" class="row">
+    <form method="get" action="<?= APP_URL ?>/expenses" class="row">
       <?php if ($showAuto): ?><input type="hidden" name="show_auto" value="1"><?php endif; ?>
       <?php if ($nature !== 'all'): ?><input type="hidden" name="nat" value="<?= e($nature) ?>"><?php endif; ?>
       <?php if ($viewAll): ?>
@@ -128,9 +128,9 @@ $recurrenceText = function (array $exp): string {
                 <?php if ($isAuto): ?><span class="sub"><?= e(__t('expn.locked_hint')) ?></span><?php endif; ?></td>
               <td class="acts">
                 <?php if (!$isAuto): ?>
-                  <a class="ib sq" href="<?= APP_URL ?>/expenses.php?action=form&id=<?= (int)$exp['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $exp['description']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                  <a class="ib sq" href="<?= APP_URL ?>/expenses?action=form&id=<?= (int)$exp['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $exp['description']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
                 <?php endif; ?>
-                <form method="post" action="<?= APP_URL ?>/expenses.php"
+                <form method="post" action="<?= APP_URL ?>/expenses"
                       data-confirm="<?= e(__t($isAuto ? 'confirm.delete_auto' : 'confirm.delete', ['name' => $exp['description']])) ?>">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="delete">

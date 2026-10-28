@@ -21,7 +21,7 @@ function require_auth(): void
     }
 
     flash('warning', __t('auth.login_required'));
-    redirect('/login.php');
+    redirect('/login');
 }
 
 /**
@@ -32,11 +32,11 @@ function require_auth(): void
 function require_guest(): void
 {
     if (isset($_SESSION['user'])) {
-        redirect('/dashboard.php');
+        redirect('/dashboard');
     }
 
     if (_attempt_remember_login()) {
-        redirect('/dashboard.php');
+        redirect('/dashboard');
     }
 }
 
@@ -97,7 +97,7 @@ function _refresh_session_user(): void
         $_SESSION = [];
         session_regenerate_id(true);
         flash('warning', __t('validation.account_inactive'));
-        redirect('/login.php');
+        redirect('/login');
     }
 
     $_SESSION['user']['plan_id']  = (int)$row['plan_id'];
@@ -114,7 +114,7 @@ function require_admin(): void
     if (!is_admin()) {
         http_response_code(403);
         flash('danger', __t('admin.denied'));
-        redirect('/dashboard.php');
+        redirect('/dashboard');
     }
 }
 

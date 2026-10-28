@@ -165,7 +165,7 @@ function e(string $value): string
  * Usage:
  *   if (!can_use('ai_consultor')) {
  *       flash('warning', __t('feature.upgrade_required'));
- *       redirect('/profile.php');
+ *       redirect('/profile');
  *   }
  */
 function can_use(string $feature): bool
@@ -212,7 +212,7 @@ function require_feature(string $feature): void
 {
     if (!can_use($feature)) {
         flash('warning', __t('feature.upgrade_required'));
-        redirect('/plans.php');
+        redirect('/plans');
     }
 }
 

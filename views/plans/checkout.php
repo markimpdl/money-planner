@@ -45,7 +45,7 @@ $oldCpf   = $_SESSION['old']['cpf']   ?? $lastCpf;
   </aside>
 
   <section class="co-main" aria-labelledby="data-h">
-    <form method="post" action="<?= APP_URL ?>/plans.php" id="checkoutForm" novalidate>
+    <form method="post" action="<?= APP_URL ?>/plans" id="checkoutForm" novalidate>
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="subscribe">
 
@@ -158,7 +158,7 @@ $oldCpf   = $_SESSION['old']['cpf']   ?? $lastCpf;
         </div>
       </div>
     </form>
-    <p class="small muted mt24"><a href="<?= APP_URL ?>/dashboard.php"><?= e(__t('checkout.back_app')) ?></a></p>
+    <p class="small muted mt24"><a href="<?= APP_URL ?>/dashboard"><?= e(__t('checkout.back_app')) ?></a></p>
   </section>
 </div>
 

@@ -21,7 +21,7 @@ $statusKey = [
         'email' => $user['email'],
         'next'  => $sub && $sub['next_due_date'] ? date_fmt($sub['next_due_date']) : '—',
     ])) ?></p>
-    <p class="mt24"><a class="bp blg" href="<?= APP_URL ?>/dashboard.php"><?= e(__t('checkout.open_dashboard')) ?></a></p>
+    <p class="mt24"><a class="bp blg" href="<?= APP_URL ?>/dashboard"><?= e(__t('checkout.open_dashboard')) ?></a></p>
   </section>
 <?php endif; ?>
 
@@ -94,7 +94,7 @@ $statusKey = [
     <?php endif; ?>
 
     <?php if ($current && in_array($current['status'], ['active', 'overdue'], true)): ?>
-      <form method="post" action="<?= APP_URL ?>/plans.php" class="mt16" data-confirm="<?= e(__t('subscription.cancel_confirm', ['date' => $until ?? '—'])) ?>">
+      <form method="post" action="<?= APP_URL ?>/plans" class="mt16" data-confirm="<?= e(__t('subscription.cancel_confirm', ['date' => $until ?? '—'])) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="cancel">
         <button type="submit" class="bs bdanger"><?= e(__t('subscription.cancel')) ?></button>

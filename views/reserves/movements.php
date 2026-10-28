@@ -26,7 +26,7 @@ $today    = date('Y-m-d');
     <p class="notice mt16"><?= e(__t('rsv.inactive_note')) ?></p>
   <?php else: ?>
     <!-- Depositar -->
-    <form method="post" action="<?= APP_URL ?>/reserves.php" class="rsv-panel hidden" id="mvDeposit" aria-label="<?= e(__t('rsv.deposit_title')) ?>">
+    <form method="post" action="<?= APP_URL ?>/reserves" class="rsv-panel hidden" id="mvDeposit" aria-label="<?= e(__t('rsv.deposit_title')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="deposit">
       <input type="hidden" name="id" value="<?= $rid ?>">
@@ -56,7 +56,7 @@ $today    = date('Y-m-d');
     </form>
 
     <!-- Sacar para o saldo -->
-    <form method="post" action="<?= APP_URL ?>/reserves.php" class="rsv-panel hidden" id="mvWithdraw" aria-label="<?= e(__t('rsv.btn_withdraw')) ?>">
+    <form method="post" action="<?= APP_URL ?>/reserves" class="rsv-panel hidden" id="mvWithdraw" aria-label="<?= e(__t('rsv.btn_withdraw')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="withdraw">
       <input type="hidden" name="id" value="<?= $rid ?>">
@@ -83,7 +83,7 @@ $today    = date('Y-m-d');
     </form>
 
     <!-- Pagar com a reserva -->
-    <form method="post" action="<?= APP_URL ?>/reserves.php" class="rsv-panel hidden" id="mvPay" aria-label="<?= e(__t('rsv.btn_pay')) ?>">
+    <form method="post" action="<?= APP_URL ?>/reserves" class="rsv-panel hidden" id="mvPay" aria-label="<?= e(__t('rsv.btn_pay')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="pay_reserve">
       <input type="hidden" name="id" value="<?= $rid ?>">
@@ -156,7 +156,7 @@ $today    = date('Y-m-d');
               <td class="c-meta muted"><?= e($effect) ?></td>
               <td class="r c-amt<?= $isIn ? ' pos' : '' ?>"><?= $isIn ? '+' : '−' ?><?= e(money($amount, $cur)) ?></td>
               <td class="acts">
-                <form method="post" action="<?= APP_URL ?>/reserves.php" data-confirm="<?= e(__t('confirm.cancel_movement')) ?>">
+                <form method="post" action="<?= APP_URL ?>/reserves" data-confirm="<?= e(__t('confirm.cancel_movement')) ?>">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="cancel_movement">
                   <input type="hidden" name="id" value="<?= $rid ?>">
@@ -176,23 +176,23 @@ $today    = date('Y-m-d');
     <span class="muted small"><?= e(__t('rsv.original')) ?>: <span class="num"><?= e(money((float)$selected['original_balance'], $cur)) ?></span>
       · <?= e($selected['from_balance'] ? __t('reserve.from_balance_yes') : __t('reserve.from_balance_no')) ?></span>
     <div class="row">
-      <a class="bo bsm" href="<?= APP_URL ?>/reserves.php?action=form&id=<?= $rid ?>"><?= icon('edit', 14) ?><?= e(__t('btn.edit')) ?></a>
+      <a class="bo bsm" href="<?= APP_URL ?>/reserves?action=form&id=<?= $rid ?>"><?= icon('edit', 14) ?><?= e(__t('btn.edit')) ?></a>
       <?php if ($isActive): ?>
-        <form method="post" action="<?= APP_URL ?>/reserves.php" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $selected['name']])) ?>">
+        <form method="post" action="<?= APP_URL ?>/reserves" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $selected['name']])) ?>">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="deactivate">
           <input type="hidden" name="id" value="<?= $rid ?>">
           <button type="submit" class="bo bsm"><?= e(__t('btn.deactivate')) ?></button>
         </form>
       <?php else: ?>
-        <form method="post" action="<?= APP_URL ?>/reserves.php">
+        <form method="post" action="<?= APP_URL ?>/reserves">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="reactivate">
           <input type="hidden" name="id" value="<?= $rid ?>">
           <button type="submit" class="bo bsm"><?= e(__t('btn.reactivate')) ?></button>
         </form>
       <?php endif; ?>
-      <form method="post" action="<?= APP_URL ?>/reserves.php" data-confirm="<?= e(__t('confirm.delete_reserve', ['name' => $selected['name']])) ?>">
+      <form method="post" action="<?= APP_URL ?>/reserves" data-confirm="<?= e(__t('confirm.delete_reserve', ['name' => $selected['name']])) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="id" value="<?= $rid ?>">

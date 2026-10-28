@@ -57,6 +57,7 @@ const EXCLUDE_PATHS = [
     // Only the local-only deploy tooling is excluded; scripts/cron/* IS shipped
     // because it contains production cron jobs (e.g. purge-audit-log.php).
     "scripts/deploy",
+    "scripts/dev",
     "CLAUDE.md",
     "README.md",
     // Arquivos órfãos de ferramentas externas que aparecem na raiz

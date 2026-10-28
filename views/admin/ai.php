@@ -41,7 +41,7 @@ $fbRows = array_merge($fallbacks, ['']); // linha vazia para adicionar
   <div><p class="k"><?= e(__t('admin.ai.m_latency')) ?></p><p class="v"><?= $metrics['p50_ms'] !== null ? e(num_fmt($metrics['p50_ms'] / 1000, 1)) . ' s' : '—' ?></p></div>
 </section>
 
-<form method="post" action="<?= APP_URL ?>/admin/ai.php" id="aiForm" class="stack">
+<form method="post" action="<?= APP_URL ?>/admin/ai" id="aiForm" class="stack">
   <?= csrf_field() ?>
   <input type="hidden" name="do" value="save">
   <div class="grid2">
@@ -117,7 +117,7 @@ $fbRows = array_merge($fallbacks, ['']); // linha vazia para adicionar
 
 <section class="card pad" aria-labelledby="ts-h">
   <h2 id="ts-h"><?= e(__t('admin.ai.test')) ?></h2>
-  <form method="post" action="<?= APP_URL ?>/admin/ai.php" class="row">
+  <form method="post" action="<?= APP_URL ?>/admin/ai" class="row">
     <?= csrf_field() ?>
     <input type="hidden" name="do" value="test">
     <label class="sr-only" for="tm"><?= e(__t('admin.ai.test_label')) ?></label>

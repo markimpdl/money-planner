@@ -95,7 +95,7 @@ class BudgetController
             $budget = $this->model->find($id, $userId);
             if (!$budget) {
                 flash('danger', __t('flash.budget.not_found'));
-                redirect('/budgets.php');
+                redirect('/budgets');
             }
         }
 
@@ -125,7 +125,7 @@ class BudgetController
                     );
                     flash('success', __t('flash.budget.created'), $auditId ?: null);
                 }
-                redirect('/budgets.php');
+                redirect('/budgets');
             }
 
             $budget = array_merge($budget ?? [], $data);
@@ -139,7 +139,7 @@ class BudgetController
     public function delete(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/budgets.php');
+            redirect('/budgets');
         }
         csrf_verify();
 
@@ -156,7 +156,7 @@ class BudgetController
                 : 0;
             flash('success', __t('flash.budget.deleted'), $auditId ?: null);
         }
-        redirect('/budgets.php');
+        redirect('/budgets');
     }
 
     // ----------------------------------------------------------

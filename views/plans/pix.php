@@ -37,7 +37,7 @@ $expiresTs = $pix['pix_expires_at'] ? strtotime($pix['pix_expires_at']) : null;
         <li><?= e(__t('checkout.pix_step3')) ?></li>
       </ol>
       <?php if ($isMock): ?>
-        <form method="post" action="<?= APP_URL ?>/plans.php">
+        <form method="post" action="<?= APP_URL ?>/plans">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="simulate_pix">
           <button type="submit" class="mock-btn"><?= e(__t('checkout.pix_simulate')) ?></button>
@@ -47,8 +47,8 @@ $expiresTs = $pix['pix_expires_at'] ? strtotime($pix['pix_expires_at']) : null;
   </div>
 
   <div class="row mt24" style="gap:16px">
-    <a href="<?= APP_URL ?>/dashboard.php"><?= e(__t('checkout.back_app')) ?></a>
-    <form method="post" action="<?= APP_URL ?>/plans.php" data-confirm="<?= e(__t('checkout.pix_change_confirm')) ?>">
+    <a href="<?= APP_URL ?>/dashboard"><?= e(__t('checkout.back_app')) ?></a>
+    <form method="post" action="<?= APP_URL ?>/plans" data-confirm="<?= e(__t('checkout.pix_change_confirm')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="cancel">
       <button type="submit" class="blink"><?= e(__t('checkout.pix_change')) ?></button>
@@ -73,9 +73,9 @@ $expiresTs = $pix['pix_expires_at'] ? strtotime($pix['pix_expires_at']) : null;
   tick(); setInterval(tick, 1000);
 
   function poll() {
-    fetch(<?= json_encode(APP_URL . '/plans.php?action=status') ?>, { credentials: 'same-origin', cache: 'no-store' })
+    fetch(<?= json_encode(APP_URL . '/plans?action=status') ?>, { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (d.paid) location.href = <?= json_encode(APP_URL . '/plans.php?paid=1') ?>; })
+      .then(function (d) { if (d.paid) location.href = <?= json_encode(APP_URL . '/plans?paid=1') ?>; })
       .catch(function () {});
   }
   setInterval(poll, 5000);

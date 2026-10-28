@@ -13,7 +13,7 @@ if (empty($flash['audit_id'])) {
 ?>
 <div class="toast" id="undoToast" role="status" aria-live="polite" aria-atomic="true" data-seconds="10">
   <span><?= e(__t('undo.message')) ?> (<span data-undo-seconds>10</span>s)</span>
-  <form method="post" action="<?= APP_URL ?>/undo.php" style="margin:0">
+  <form method="post" action="<?= APP_URL ?>/undo" style="margin:0">
     <?= csrf_field() ?>
     <input type="hidden" name="audit_id" value="<?= (int)$flash['audit_id'] ?>">
     <button type="submit" class="bs bsm"><?= icon('undo', 14) ?><?= e(__t('undo.button')) ?></button>

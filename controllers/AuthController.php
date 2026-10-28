@@ -57,7 +57,7 @@ class AuthController
                     'consent'  => $consent ? '1' : '',
                 ]);
                 $_SESSION['errors'] = $errors;
-                redirect('/register.php');
+                redirect('/register');
             }
 
             $now = date('Y-m-d H:i:s');
@@ -74,7 +74,7 @@ class AuthController
 
             clear_old();
             flash('success', __t('msg.registered'));
-            redirect('/login.php');
+            redirect('/login');
         }
 
         // GET
@@ -106,7 +106,7 @@ class AuthController
             if (empty($email) || empty($password)) {
                 flash_old(['email' => $email]);
                 flash('danger', __t('validation.invalid_credentials'));
-                redirect('/login.php');
+                redirect('/login');
             }
 
             $user = $this->userModel->findByEmail($email);
@@ -114,12 +114,12 @@ class AuthController
             if (!$user || empty($user['password_hash']) || !password_verify($password, $user['password_hash'])) {
                 flash_old(['email' => $email]);
                 flash('danger', __t('validation.invalid_credentials'));
-                redirect('/login.php');
+                redirect('/login');
             }
 
             if (!$user['active']) {
                 flash('warning', __t('validation.account_inactive'));
-                redirect('/login.php');
+                redirect('/login');
             }
 
             start_user_session($user);
@@ -139,7 +139,7 @@ class AuthController
             }
 
             clear_old();
-            redirect('/dashboard.php');
+            redirect('/dashboard');
         }
 
         // GET
@@ -182,7 +182,7 @@ class AuthController
         session_start();
 
         flash('success', __t('msg.logged_out'));
-        redirect('/login.php');
+        redirect('/login');
     }
 
     // ----------------------------------------------------------
@@ -208,7 +208,7 @@ class AuthController
             }
 
             flash('success', __t('msg.password_reset_sent'));
-            redirect('/forgot_password.php');
+            redirect('/forgot_password');
         }
 
         // GET
@@ -229,7 +229,7 @@ class AuthController
 
         if (!$reset) {
             flash('danger', __t('validation.token_invalid'));
-            redirect('/forgot_password.php');
+            redirect('/forgot_password');
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -248,7 +248,7 @@ class AuthController
 
             if (!empty($errors)) {
                 $_SESSION['errors'] = $errors;
-                redirect('/reset_password.php?token=' . urlencode($token));
+                redirect('/reset_password?token=' . urlencode($token));
             }
 
             $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
@@ -256,7 +256,7 @@ class AuthController
             $this->userModel->markResetTokenUsed((int)$reset['id']);
 
             flash('success', __t('msg.password_reset_ok'));
-            redirect('/login.php');
+            redirect('/login');
         }
 
         // GET

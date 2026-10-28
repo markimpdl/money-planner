@@ -148,7 +148,7 @@ class BtcController
             $holding = $this->model->find($id, $userId);
             if (!$holding) {
                 flash('danger', __t('flash.btc.not_found'));
-                redirect('/btc.php');
+                redirect('/btc');
             }
         }
 
@@ -178,7 +178,7 @@ class BtcController
                     );
                     flash('success', __t('flash.btc.created'), $auditId ?: null);
                 }
-                redirect('/btc.php');
+                redirect('/btc');
             }
 
             $holding = array_merge($holding ?? [], $data);
@@ -193,7 +193,7 @@ class BtcController
     public function delete(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/btc.php');
+            redirect('/btc');
         }
         csrf_verify();
         require_feature('crypto_module');
@@ -209,7 +209,7 @@ class BtcController
             );
             flash('success', __t('flash.btc.deleted'), $auditId ?: null);
         }
-        redirect('/btc.php');
+        redirect('/btc');
     }
 
     private function extractPost(): array

@@ -7,7 +7,7 @@
 require ROOT_PATH . '/views/layouts/admin_header.php';
 
 $planTabs = ['all' => 'admin.accounts.all', 'free' => 'plan.free_name', 'premium' => 'plan.premium_name', 'inactive' => 'admin.accounts.inactive'];
-$qs = fn(array $extra): string => APP_URL . '/admin/accounts.php?' . http_build_query(array_filter(
+$qs = fn(array $extra): string => APP_URL . '/admin/accounts?' . http_build_query(array_filter(
     array_merge(['q' => $q, 'plan' => $plan === 'all' ? '' : $plan], $extra),
     fn($v) => $v !== '' && $v !== null
 ));
@@ -23,7 +23,7 @@ $isPremium = fn(array $u): bool => (int)$u['plan_id'] === AdminReport::PREMIUM_P
 </header>
 
 <section class="card pad">
-  <form method="get" action="<?= APP_URL ?>/admin/accounts.php" class="row" style="align-items:flex-end;gap:12px">
+  <form method="get" action="<?= APP_URL ?>/admin/accounts" class="row" style="align-items:flex-end;gap:12px">
     <div class="fld" style="flex:1 1 280px">
       <label for="q"><?= e(__t('admin.accounts.search')) ?></label>
       <input id="q" name="q" type="search" value="<?= e($q) ?>" placeholder="<?= e(__t('admin.accounts.search_ph')) ?>">

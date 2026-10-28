@@ -26,8 +26,8 @@ if (!$todayMode && $isCurrentMonth) {
 if ($todayMode) {
     $keep['today'] = '1';
 }
-$selfPath  = '/dashboard.php' . ($keep ? '?' . http_build_query($keep) : '');
-$todayUrl  = APP_URL . '/dashboard.php' . ($todayQuery ? '?' . http_build_query($todayQuery) : '');
+$selfPath  = '/dashboard' . ($keep ? '?' . http_build_query($keep) : '');
+$todayUrl  = APP_URL . '/dashboard' . ($todayQuery ? '?' . http_build_query($todayQuery) : '');
 
 // Frase do cabeçalho: sobra do mês + ponto de atenção
 $leadKey = $todayMode
@@ -60,17 +60,17 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
     <?= theme_toggle() ?>
     <div class="curseg" role="group" aria-label="<?= e(__t('display.currency')) ?>">
       <?php foreach ($currencies as $c): ?>
-        <a href="<?= APP_URL ?>/currency.php?<?= e(http_build_query(['currency' => $c, 'redirect' => $selfPath])) ?>"
+        <a href="<?= APP_URL ?>/currency?<?= e(http_build_query(['currency' => $c, 'redirect' => $selfPath])) ?>"
            class="<?= $c === $displayCurrency ? 'on' : '' ?>"
            <?= $c === $displayCurrency ? 'aria-current="true"' : '' ?>><?= e($c) ?></a>
       <?php endforeach; ?>
     </div>
-    <a class="bs" href="<?= APP_URL ?>/expenses.php?new=1"><?= e(__t('dash.new_entry')) ?></a>
+    <a class="bs" href="<?= APP_URL ?>/expenses?new=1"><?= e(__t('dash.new_entry')) ?></a>
   </div>
 </header>
 
 <div class="between">
-  <form method="get" action="<?= APP_URL ?>/dashboard.php" class="row">
+  <form method="get" action="<?= APP_URL ?>/dashboard" class="row">
     <label class="sr-only" for="dm"><?= e(__t('dash.month_select')) ?></label>
     <select id="dm" name="ym" class="inp" style="width:auto;height:32px" data-autosubmit>
       <?php foreach ($monthOptions as $opt): ?>
@@ -96,12 +96,12 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
     <p class="d"><?= e(__t('dash.k_accumulated_d')) ?></p>
   </div>
   <div>
-    <p class="k"><a href="<?= APP_URL ?>/reserves.php"><?= e(__t('dash.k_reserves')) ?></a></p>
+    <p class="k"><a href="<?= APP_URL ?>/reserves"><?= e(__t('dash.k_reserves')) ?></a></p>
     <p class="v"><?= e($fmt($reservesAed)) ?></p>
     <p class="d"><?= e(__t('dash.k_reserves_d')) ?></p>
   </div>
   <div>
-    <p class="k"><a href="<?= APP_URL ?>/btc.php"><?= e(__t('dash.k_crypto')) ?></a></p>
+    <p class="k"><a href="<?= APP_URL ?>/btc"><?= e(__t('dash.k_crypto')) ?></a></p>
     <?php if ($cryptoLocked && $cryptoAed <= 0): ?>
       <p class="v">—</p>
       <p class="d"><?= e(__t('dash.k_crypto_locked')) ?></p>
@@ -111,7 +111,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
     <?php endif; ?>
   </div>
   <div>
-    <p class="k"><a href="<?= APP_URL ?>/assets.php"><?= e(__t('dash.k_assets')) ?></a></p>
+    <p class="k"><a href="<?= APP_URL ?>/assets"><?= e(__t('dash.k_assets')) ?></a></p>
     <p class="v"><?= e($fmt($assetsAed)) ?></p>
     <p class="d"><?= e(__t('dash.k_assets_d')) ?></p>
   </div>
@@ -220,7 +220,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
   <section class="card pad" aria-labelledby="venc-h">
     <div class="between" style="margin-bottom:12px">
       <h2 id="venc-h" style="margin:0"><?= e(__t('dash.up_title', ['n' => $upcomingDays])) ?></h2>
-      <a class="small" href="<?= APP_URL ?>/expenses.php"><?= e(__t('dash.up_all')) ?></a>
+      <a class="small" href="<?= APP_URL ?>/expenses"><?= e(__t('dash.up_all')) ?></a>
     </div>
     <?php if (!$upcoming): ?>
       <p class="empty"><?= e(__t('dash.up_empty', ['n' => $upcomingDays])) ?></p>
@@ -251,7 +251,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
     <div class="orto-box">
       <p class="strong">Orto</p>
       <?php if ($canOrto): ?>
-        <form method="get" action="<?= APP_URL ?>/consultant.php">
+        <form method="get" action="<?= APP_URL ?>/consultant">
           <label for="dq" class="small muted" style="display:block;margin:4px 0 6px"><?= e(__t('dash.orto_label')) ?></label>
           <div class="row" style="flex-wrap:nowrap">
             <input id="dq" name="q" type="text" class="inp" maxlength="500" placeholder="<?= e(__t('dash.orto_ph')) ?>">
@@ -260,12 +260,12 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
         </form>
         <div class="chips" style="margin-top:10px">
           <?php foreach ([__t('dash.orto_chip1'), __t('dash.orto_chip2', ['month' => $prevName]), __t('dash.orto_chip3')] as $chip): ?>
-            <a class="chip" href="<?= APP_URL ?>/consultant.php?<?= e(http_build_query(['q' => $chip])) ?>"><?= e($chip) ?></a>
+            <a class="chip" href="<?= APP_URL ?>/consultant?<?= e(http_build_query(['q' => $chip])) ?>"><?= e($chip) ?></a>
           <?php endforeach; ?>
         </div>
       <?php else: ?>
         <p style="margin:4px 0 10px"><?= e(__t('dash.orto_premium')) ?></p>
-        <a class="bs bsm" href="<?= APP_URL ?>/plans.php"><?= e(__t('dash.subscribe')) ?></a>
+        <a class="bs bsm" href="<?= APP_URL ?>/plans"><?= e(__t('dash.subscribe')) ?></a>
       <?php endif; ?>
     </div>
   </section>
@@ -281,7 +281,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
       <?php if ($premiumPrice !== null): ?>
         <p class="num" style="margin:0"><span class="dash-price"><?= e($premiumPrice) ?></span> <span class="muted"><?= e(__t('dash.per_month')) ?></span></p>
       <?php endif; ?>
-      <a class="bp" href="<?= APP_URL ?>/plans.php"><?= e(__t('dash.subscribe')) ?></a>
+      <a class="bp" href="<?= APP_URL ?>/plans"><?= e(__t('dash.subscribe')) ?></a>
     </div>
   </section>
 <?php endif; ?>
@@ -290,7 +290,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
   <?php if ($rateDate): ?>
     <?= e(__t('dash.rate_note', ['date' => date_fmt($rateDate), 'brl' => money($rateBrl, 'BRL', 4)])) ?><?php if ($rateDisp !== null): ?> · 1 AED = <?= e(money($rateDisp, $displayCurrency, 4)) ?><?php endif; ?> ·
   <?php endif; ?>
-  <a href="<?= APP_URL ?>/rates.php"><?= e(__t('dash.rates_link')) ?></a>
+  <a href="<?= APP_URL ?>/rates"><?= e(__t('dash.rates_link')) ?></a>
 </p>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

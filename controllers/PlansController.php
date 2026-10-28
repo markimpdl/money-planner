@@ -82,7 +82,7 @@ class PlansController
     public function subscribe(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/plans.php');
+            redirect('/plans');
         }
         csrf_verify();
 
@@ -97,7 +97,7 @@ class PlansController
                 'country' => $data['country'], 'billing_type' => $data['method'],
             ]);
             $_SESSION['checkout_errors'] = $errors;
-            redirect('/plans.php#pagar');
+            redirect('/plans#pagar');
         }
 
         try {
@@ -115,43 +115,43 @@ class PlansController
                 default              => 'checkout.err.unavailable',
             };
             flash('danger', __t($key));
-            redirect('/plans.php');
+            redirect('/plans');
         }
 
         ga_queue_event('subscribe_started', ['method' => strtolower($data['method'])]);
-        redirect($sub['status'] === 'active' ? '/plans.php?paid=1' : '/plans.php');
+        redirect($sub['status'] === 'active' ? '/plans?paid=1' : '/plans');
     }
 
     public function simulatePix(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/plans.php');
+            redirect('/plans');
         }
         csrf_verify();
         if ((new SubscriptionService())->simulatePixReceived(auth_id())) {
-            redirect('/plans.php?paid=1');
+            redirect('/plans?paid=1');
         }
-        redirect('/plans.php');
+        redirect('/plans');
     }
 
     public function cancel(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/plans.php');
+            redirect('/plans');
         }
         csrf_verify();
         $wasPending = ($this->subscriptions->current(auth_id())['status'] ?? '') === 'pending';
         try {
             $ok = (new SubscriptionService())->cancel(auth_id());
             if ($wasPending) {
-                redirect('/plans.php');
+                redirect('/plans');
             }
             flash($ok ? 'success' : 'warning', __t($ok ? 'subscription.canceled' : 'subscription.none'));
         } catch (GatewayException $e) {
             error_log('[checkout] cancel user ' . auth_id() . ': ' . $e->getMessage());
             flash('danger', __t('checkout.err.unavailable'));
         }
-        redirect('/plans.php');
+        redirect('/plans');
     }
 
     /** Consultado a cada poucos segundos pela tela do Pix. */

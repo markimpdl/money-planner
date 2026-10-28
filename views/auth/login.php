@@ -2,7 +2,7 @@
 // =============================================================
 // OrtoFin — Entrar
 // =============================================================
-$publicNav = '<a href="' . APP_URL . '/register.php" style="color:var(--ink);text-decoration:none;font-size:15px">' . e(__t('auth.register')) . '</a>';
+$publicNav = '<a href="' . APP_URL . '/register" style="color:var(--ink);text-decoration:none;font-size:15px">' . e(__t('auth.register')) . '</a>';
 $pageCss   = ['auth'];
 $ssoIntent = 'login';
 require ROOT_PATH . '/views/layouts/public_header.php';
@@ -13,7 +13,7 @@ require ROOT_PATH . '/views/layouts/public_header.php';
 
   <?php require ROOT_PATH . '/views/auth/_sso.php'; ?>
 
-  <form method="POST" action="<?= APP_URL ?>/login.php" class="stack" novalidate>
+  <form method="POST" action="<?= APP_URL ?>/login" class="stack" novalidate>
     <?= csrf_field() ?>
     <div class="fld">
       <label for="email"><?= e(__t('auth.email')) ?></label>
@@ -22,7 +22,7 @@ require ROOT_PATH . '/views/layouts/public_header.php';
     <div class="fld">
       <div class="between">
         <label for="password"><?= e(__t('auth.password')) ?></label>
-        <a class="small" href="<?= APP_URL ?>/forgot_password.php"><?= e(__t('auth.forgot_password')) ?></a>
+        <a class="small" href="<?= APP_URL ?>/forgot_password"><?= e(__t('auth.forgot_password')) ?></a>
       </div>
       <input type="password" id="password" name="password" autocomplete="current-password" required>
     </div>
@@ -33,6 +33,6 @@ require ROOT_PATH . '/views/layouts/public_header.php';
     <button type="submit" class="bp au-go"><?= e(__t('auth.login')) ?></button>
   </form>
 
-  <p class="au-alt"><?= e(__t('auth.no_account')) ?> <a href="<?= APP_URL ?>/register.php"><?= e(__t('auth.register')) ?></a></p>
+  <p class="au-alt"><?= e(__t('auth.no_account')) ?> <a href="<?= APP_URL ?>/register"><?= e(__t('auth.register')) ?></a></p>
 </div>
 <?php require ROOT_PATH . '/views/layouts/public_footer.php'; ?>

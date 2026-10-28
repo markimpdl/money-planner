@@ -58,7 +58,7 @@ class MailService
      */
     public function sendPasswordReset(string $toEmail, string $toName, string $token): bool
     {
-        $resetUrl = APP_URL . '/reset_password.php?token=' . urlencode($token);
+        $resetUrl = APP_URL . '/reset_password?token=' . urlencode($token);
         $appName  = APP_NAME;
         $subject  = "{$appName} — Recuperação de senha";
 

@@ -38,11 +38,11 @@ class SocialAuthController
         $intent   = in_array($_GET['intent'] ?? '', ['login', 'register', 'link'], true) ? $_GET['intent'] : 'login';
 
         if ($intent === 'link' && !auth_id()) {
-            redirect('/login.php');
+            redirect('/login');
         }
         if (!OAuthService::isEnabled($provider)) {
             flash('danger', __t('sso.err.disabled'));
-            redirect($intent === 'link' ? '/profile.php#contas' : '/login.php');
+            redirect($intent === 'link' ? '/profile#contas' : '/login');
         }
 
         redirect((new OAuthService())->authorizationUrl($provider, $intent));
@@ -59,7 +59,7 @@ class SocialAuthController
             exit;
         }
 
-        $back = auth_id() ? '/profile.php#contas' : '/login.php';
+        $back = auth_id() ? '/profile#contas' : '/login';
         if (!empty($_GET['error'])) {
             // Cancelou na tela do provedor.
             flash('warning', __t('sso.err.canceled'));
@@ -94,7 +94,7 @@ class SocialAuthController
                 $this->identities->link($me, $id['provider'], $id['sub'], $id['email']);
                 flash('success', __t('sso.linked', ['provider' => $this->label($id['provider'])]));
             }
-            redirect('/profile.php#contas');
+            redirect('/profile#contas');
         }
 
         if ($known) {
@@ -109,16 +109,16 @@ class SocialAuthController
         } elseif ($id['email'] && $this->users->findByEmail($id['email'])) {
             // E-mail não verificado pelo provedor (Microsoft): não vincula sozinho.
             flash('warning', __t('sso.err.link_from_profile', ['provider' => $this->label($id['provider'])]));
-            redirect('/login.php');
+            redirect('/login');
         }
 
         if (!$id['email']) {
             flash('danger', __t('sso.err.no_email'));
-            redirect('/register.php');
+            redirect('/register');
         }
 
         $_SESSION[self::PENDING_KEY] = $id + ['at' => time()];
-        redirect('/oauth_complete.php');
+        redirect('/oauth_complete');
     }
 
     /**
@@ -136,11 +136,11 @@ class SocialAuthController
             $_SESSION[self::LINK_KEY] = $id + ['user_id' => $userId, 'at' => time()];
             flash_old(['email' => $existing['email']]);
             flash('info', __t('sso.confirm_with_password', ['provider' => $this->label($id['provider'])]));
-            redirect('/login.php');
+            redirect('/login');
         }
         if (isset($this->identities->forUser($userId)['microsoft'])) {
             flash('warning', __t('sso.err.link_other_provider', ['provider' => $this->label($id['provider'])]));
-            redirect('/login.php');
+            redirect('/login');
         }
         $this->identities->link($userId, $id['provider'], $id['sub'], $id['email']);
         $this->loginUser($userId);
@@ -170,10 +170,10 @@ class SocialAuthController
         $user = $this->users->findById($userId);
         if (!$user || !$user['active']) {
             flash('warning', __t('validation.account_inactive'));
-            redirect('/login.php');
+            redirect('/login');
         }
         start_user_session($user);
-        redirect('/dashboard.php');
+        redirect('/dashboard');
     }
 
     /** Passo 2 do cadastro pelo login social: GET mostra, POST cria a conta. */
@@ -183,7 +183,7 @@ class SocialAuthController
         if (!$pending || time() - $pending['at'] > self::PENDING_TTL) {
             unset($_SESSION[self::PENDING_KEY]);
             flash('warning', __t('sso.err.expired'));
-            redirect('/register.php');
+            redirect('/register');
         }
 
         $errors = [];
@@ -210,7 +210,7 @@ class SocialAuthController
             if ($this->users->isEmailTaken($pending['email'])) {
                 unset($_SESSION[self::PENDING_KEY]);
                 flash('warning', __t('sso.err.email_taken'));
-                redirect('/login.php');
+                redirect('/login');
             }
 
             if (!$errors) {
@@ -243,7 +243,7 @@ class SocialAuthController
     public function disconnect(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/profile.php#contas');
+            redirect('/profile#contas');
         }
         csrf_verify();
         $me       = auth_id();
@@ -253,12 +253,12 @@ class SocialAuthController
         // Nunca deixa a conta sem nenhum jeito de entrar.
         if (!$this->users->hasPassword($me) && count($linked) <= 1) {
             flash('warning', __t('sso.err.last_method'));
-            redirect('/profile.php#senha');
+            redirect('/profile#senha');
         }
         if ($this->identities->unlink($me, $provider)) {
             flash('success', __t('sso.unlinked', ['provider' => $this->label($provider)]));
         }
-        redirect('/profile.php#contas');
+        redirect('/profile#contas');
     }
 
     /** Linhas da seção "Contas conectadas" do Perfil. */
@@ -275,7 +275,7 @@ class SocialAuthController
                 'label'       => self::providerLabel($p),
                 'email'       => $linked[$p]['email'] ?? null,
                 'connected'   => isset($linked[$p]),
-                'connect_url' => APP_URL . '/oauth.php?provider=' . $p . '&intent=link',
+                'connect_url' => APP_URL . '/oauth?provider=' . $p . '&intent=link',
             ];
         }
         return $rows;

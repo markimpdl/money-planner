@@ -9,7 +9,7 @@ if (!$expense) ga_emit_event('add_expense_started');
 
 <header class="ph">
   <div>
-    <p class="small"><a href="<?= APP_URL ?>/expenses.php"><?= e(__t('expense.title')) ?></a></p>
+    <p class="small"><a href="<?= APP_URL ?>/expenses"><?= e(__t('expense.title')) ?></a></p>
     <h1><?= e(!empty($expense['id']) ? __t('expense.edit') : __t('expense.new')) ?></h1>
   </div>
   <div class="acts"><?= theme_toggle() ?></div>

@@ -9,7 +9,7 @@ if (!$income) ga_emit_event('add_income_started');
 
 <header class="ph">
   <div>
-    <p class="small"><a href="<?= APP_URL ?>/incomes.php"><?= e(__t('income.title')) ?></a></p>
+    <p class="small"><a href="<?= APP_URL ?>/incomes"><?= e(__t('income.title')) ?></a></p>
     <h1><?= e(!empty($income['id']) ? __t('income.edit') : __t('income.new')) ?></h1>
   </div>
   <div class="acts"><?= theme_toggle() ?></div>
@@ -21,7 +21,7 @@ if (!$income) ga_emit_event('add_income_started');
 
 <?php if (empty($people)): ?>
   <p class="notice"><?= e(__t('income.no_people')) ?>
-    <a href="<?= APP_URL ?>/people.php?action=form"><?= e(__t('income.no_people_link')) ?></a> <?= e(__t('income.no_people_suffix')) ?></p>
+    <a href="<?= APP_URL ?>/people?action=form"><?= e(__t('income.no_people_link')) ?></a> <?= e(__t('income.no_people_suffix')) ?></p>
 <?php endif; ?>
 
 <section class="card pad">

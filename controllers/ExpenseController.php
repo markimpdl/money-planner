@@ -126,11 +126,11 @@ class ExpenseController
             $expense = $this->model->find($id, $userId);
             if (!$expense) {
                 flash('danger', __t('flash.expense.not_found'));
-                redirect('/expenses.php');
+                redirect('/expenses');
             }
             if ($expense['auto_generated']) {
                 flash('warning', __t('flash.expense.auto_generated'));
-                redirect('/expenses.php');
+                redirect('/expenses');
             }
         }
 
@@ -169,7 +169,7 @@ class ExpenseController
                     flash('success', __t('flash.expense.created'), $auditId ?: null);
                     ga_queue_event('add_expense_completed');
                 }
-                redirect('/expenses.php');
+                redirect('/expenses');
             }
 
             $expense = array_merge($expense ?? [], $data);
@@ -183,7 +183,7 @@ class ExpenseController
     public function delete(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/expenses.php');
+            redirect('/expenses');
         }
         csrf_verify();
 
@@ -208,6 +208,6 @@ class ExpenseController
                 flash('danger', __t('flash.expense.cannot_delete'));
             }
         }
-        redirect('/expenses.php');
+        redirect('/expenses');
     }
 }

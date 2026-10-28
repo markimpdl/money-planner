@@ -6,7 +6,7 @@
 // Os corpos das seções são HTML fixo dos arquivos de idioma (sem dado do usuário).
 // =============================================================
 $publicNav = $isGuest
-    ? '<a href="' . APP_URL . '/register.php" style="font-size:15px">' . e(__t('auth.register')) . '</a>'
+    ? '<a href="' . APP_URL . '/register" style="font-size:15px">' . e(__t('auth.register')) . '</a>'
     : '';
 require ROOT_PATH . '/views/layouts/public_header.php';
 ?>

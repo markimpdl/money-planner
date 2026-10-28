@@ -3,7 +3,7 @@
 // OrtoFin — Redefinir senha
 // Variáveis: $token, $errors
 // =============================================================
-$publicNav = '<a href="' . APP_URL . '/login.php" style="color:var(--ink);text-decoration:none;font-size:15px">' . e(__t('auth.login')) . '</a>';
+$publicNav = '<a href="' . APP_URL . '/login" style="color:var(--ink);text-decoration:none;font-size:15px">' . e(__t('auth.login')) . '</a>';
 $pageCss   = ['auth'];
 require ROOT_PATH . '/views/layouts/public_header.php';
 ?>
@@ -21,7 +21,7 @@ require ROOT_PATH . '/views/layouts/public_header.php';
     </div>
   <?php endif; ?>
 
-  <form method="POST" action="<?= APP_URL ?>/reset_password.php?token=<?= urlencode($token) ?>" class="stack" novalidate>
+  <form method="POST" action="<?= APP_URL ?>/reset_password?token=<?= urlencode($token) ?>" class="stack" novalidate>
     <?= csrf_field() ?>
     <div class="fld">
       <label for="password"><?= e(__t('auth.new_password')) ?></label>

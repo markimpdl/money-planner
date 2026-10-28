@@ -12,8 +12,8 @@ require ROOT_PATH . '/views/layouts/header.php';
 $cur     = $displayCurrency;
 $signed  = fn(float $v): string => ($v > 0 ? '+' : '') . money($v, $cur);
 $negCls  = fn(float $v): string => $v < 0 ? ' neg' : '';
-$curUrl  = fn(string $c): string => APP_URL . '/currency.php?currency=' . $c . '&redirect='
-    . rawurlencode('/projections.php' . ($isPremium && $months !== 12 ? '?months=' . $months : ''));
+$curUrl  = fn(string $c): string => APP_URL . '/currency?currency=' . $c . '&redirect='
+    . rawurlencode('/projections' . ($isPremium && $months !== 12 ? '?months=' . $months : ''));
 ?>
 
 <header class="ph">
@@ -88,7 +88,7 @@ $curUrl  = fn(string $c): string => APP_URL . '/currency.php?currency=' . $c . '
   <div class="between">
     <nav class="seg" aria-label="<?= e(__t('projection.period_label')) ?>">
       <?php foreach ([12, 24, 36] as $p): ?>
-        <a class="bs bsm<?= $months === $p ? ' bsel' : '' ?>" href="<?= APP_URL ?>/projections.php?months=<?= $p ?>"<?= $months === $p ? ' aria-current="true"' : '' ?>><?= e(__t('projection.period', ['months' => $p])) ?></a>
+        <a class="bs bsm<?= $months === $p ? ' bsel' : '' ?>" href="<?= APP_URL ?>/projections?months=<?= $p ?>"<?= $months === $p ? ' aria-current="true"' : '' ?>><?= e(__t('projection.period', ['months' => $p])) ?></a>
       <?php endforeach; ?>
     </nav>
       <nav class="seg" aria-label="<?= e(__t('display.currency')) ?>">

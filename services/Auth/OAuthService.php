@@ -46,7 +46,7 @@ class OAuthService
 
     public static function redirectUri(): string
     {
-        return APP_URL . '/oauth_callback.php';
+        return APP_URL . '/oauth_callback';
     }
 
     public static function clientId(string $provider): string

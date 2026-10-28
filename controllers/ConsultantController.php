@@ -261,12 +261,12 @@ class ConsultantController
     public function clear(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/consultant.php');
+            redirect('/consultant');
         }
         csrf_verify();
         unset($_SESSION['consultant_history']);
         (new ConsultantActionService(auth_id()))->clear();
-        redirect('/consultant.php');
+        redirect('/consultant');
     }
 
     // ----------------------------------------------------------

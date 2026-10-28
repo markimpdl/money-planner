@@ -7,7 +7,7 @@
 $selectedSymbol = $holding['crypto_symbol'] ?? 'BTC';
 ?>
 <form method="post"
-      action="<?= APP_URL ?>/btc.php?action=form<?= !empty($holding['id']) ? '&id=' . (int)$holding['id'] : '' ?>"
+      action="<?= APP_URL ?>/btc?action=form<?= !empty($holding['id']) ? '&id=' . (int)$holding['id'] : '' ?>"
       class="form-grid">
   <?= csrf_field() ?>
   <div class="fld">
@@ -43,6 +43,6 @@ $selectedSymbol = $holding['crypto_symbol'] ?? 'BTC';
   </div>
   <div class="form-acts full">
     <button type="submit" class="bp"><?= e(!empty($holding['id']) ? __t('btn.save') : __t('btn.create')) ?></button>
-    <a class="bs" href="<?= APP_URL ?>/btc.php"><?= e(__t('btn.cancel')) ?></a>
+    <a class="bs" href="<?= APP_URL ?>/btc"><?= e(__t('btn.cancel')) ?></a>
   </div>
 </form>

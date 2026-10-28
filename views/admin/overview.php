@@ -31,7 +31,7 @@ $ago = function (?string $dt): string {
   </div>
   <div class="acts">
     <?= theme_toggle() ?>
-    <a class="bs" href="<?= APP_URL ?>/admin/accounts.php"><?= e(__t('admin.overview.see_accounts')) ?></a>
+    <a class="bs" href="<?= APP_URL ?>/admin/accounts"><?= e(__t('admin.overview.see_accounts')) ?></a>
   </div>
 </header>
 
@@ -104,7 +104,7 @@ $ago = function (?string $dt): string {
     <div class="kv"><span><?= e(__t('admin.orto.messages')) ?></span><span class="strong"><?= e(num_fmt($orto['messages'], 0)) ?></span></div>
     <div class="kv"><span><?= e(__t('admin.orto.created')) ?></span><span class="strong"><?= e(num_fmt($orto['created'], 0)) ?></span></div>
     <div class="kv"><span><?= e(__t('admin.orto.undone')) ?></span><span class="strong"><?= e($pct($orto['undone'], $orto['created'])) ?></span></div>
-    <p class="mt16"><a href="<?= APP_URL ?>/admin/ai.php"><?= e(__t('admin.overview.config_ai')) ?></a></p>
+    <p class="mt16"><a href="<?= APP_URL ?>/admin/ai"><?= e(__t('admin.overview.config_ai')) ?></a></p>
   </section>
 </div>
 

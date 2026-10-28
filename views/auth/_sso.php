@@ -11,7 +11,7 @@ if (empty($ssoList)) {
 ?>
 <div class="sso">
   <?php foreach ($ssoList as $key => $label): ?>
-    <a href="<?= APP_URL ?>/oauth.php?provider=<?= urlencode($key) ?>&amp;intent=<?= urlencode($ssoIntent) ?>"><?= e(__t('auth.sso_continue', ['provider' => $label])) ?></a>
+    <a href="<?= APP_URL ?>/oauth?provider=<?= urlencode($key) ?>&amp;intent=<?= urlencode($ssoIntent) ?>"><?= e(__t('auth.sso_continue', ['provider' => $label])) ?></a>
   <?php endforeach; ?>
 </div>
 <p class="or"><?= e(__t('auth.or_email')) ?></p>

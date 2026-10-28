@@ -17,14 +17,14 @@ $initial = static fn(string $name): string => mb_strtoupper(mb_substr(trim($name
   </div>
   <div class="acts">
     <?= theme_toggle() ?>
-    <a class="bp" href="<?= APP_URL ?>/people.php?action=form"><?= e(__t('ppl.new')) ?></a>
+    <a class="bp" href="<?= APP_URL ?>/people?action=form"><?= e(__t('ppl.new')) ?></a>
   </div>
 </header>
 
 <?php if (empty($people) && empty($inactive)): ?>
   <section class="card pad">
     <p class="empty"><?= e(__t('ppl.empty')) ?>
-      <a href="<?= APP_URL ?>/people.php?action=form"><?= e(__t('ppl.empty_cta')) ?></a></p>
+      <a href="<?= APP_URL ?>/people?action=form"><?= e(__t('ppl.empty_cta')) ?></a></p>
   </section>
 <?php else: ?>
 
@@ -39,14 +39,14 @@ $initial = static fn(string $name): string => mb_strtoupper(mb_substr(trim($name
             <div class="between ppl-head">
               <h2 id="ppl-<?= $pid ?>"><?= e($p['name']) ?></h2>
               <div class="row ppl-acts">
-                <a class="ib sq" href="<?= APP_URL ?>/people.php?action=form&id=<?= $pid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
-                <form method="post" action="<?= APP_URL ?>/people.php" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $p['name']])) ?>">
+                <a class="ib sq" href="<?= APP_URL ?>/people?action=form&id=<?= $pid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                <form method="post" action="<?= APP_URL ?>/people" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $p['name']])) ?>">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="deactivate">
                   <input type="hidden" name="id" value="<?= $pid ?>">
                   <button type="submit" class="bs bsm"><?= e(__t('btn.deactivate')) ?></button>
                 </form>
-                <form method="post" action="<?= APP_URL ?>/people.php" data-confirm="<?= e(__t('confirm.delete_person', ['name' => $p['name']])) ?>">
+                <form method="post" action="<?= APP_URL ?>/people" data-confirm="<?= e(__t('confirm.delete_person', ['name' => $p['name']])) ?>">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="delete">
                   <input type="hidden" name="id" value="<?= $pid ?>">
@@ -74,14 +74,14 @@ $initial = static fn(string $name): string => mb_strtoupper(mb_substr(trim($name
         <div class="ppl-row">
           <span><?= e($p['name']) ?> <span class="muted">· <?= e(__t('ppl.inactive_row', ['n' => (int)$p['total_count']])) ?></span></span>
           <div class="row">
-            <form method="post" action="<?= APP_URL ?>/people.php">
+            <form method="post" action="<?= APP_URL ?>/people">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="reactivate">
               <input type="hidden" name="id" value="<?= $pid ?>">
               <button type="submit" class="bs"><?= e(__t('btn.reactivate')) ?></button>
             </form>
-            <a class="ib sq" href="<?= APP_URL ?>/people.php?action=form&id=<?= $pid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
-            <form method="post" action="<?= APP_URL ?>/people.php" data-confirm="<?= e(__t('confirm.delete_person', ['name' => $p['name']])) ?>">
+            <a class="ib sq" href="<?= APP_URL ?>/people?action=form&id=<?= $pid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $p['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+            <form method="post" action="<?= APP_URL ?>/people" data-confirm="<?= e(__t('confirm.delete_person', ['name' => $p['name']])) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="id" value="<?= $pid ?>">

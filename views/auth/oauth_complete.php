@@ -15,7 +15,7 @@ require ROOT_PATH . '/views/layouts/public_header.php';
     </div>
   <?php endif; ?>
 
-  <form method="post" action="<?= APP_URL ?>/oauth_complete.php" class="stack" novalidate>
+  <form method="post" action="<?= APP_URL ?>/oauth_complete" class="stack" novalidate>
     <?= csrf_field() ?>
     <div class="fld">
       <label for="name"><?= e(__t('auth.name_orto')) ?></label>
@@ -40,8 +40,8 @@ require ROOT_PATH . '/views/layouts/public_header.php';
     <label class="chk au-consent">
       <input type="checkbox" name="consent" value="1" required>
       <span><?= __t('auth.consent_label', [
-          'privacy' => '<a href="' . APP_URL . '/privacy.php" target="_blank" rel="noopener">' . e(__t('legal.privacy_link')) . '</a>',
-          'terms'   => '<a href="' . APP_URL . '/terms.php" target="_blank" rel="noopener">' . e(__t('legal.terms_link')) . '</a>',
+          'privacy' => '<a href="' . APP_URL . '/privacy" target="_blank" rel="noopener">' . e(__t('legal.privacy_link')) . '</a>',
+          'terms'   => '<a href="' . APP_URL . '/terms" target="_blank" rel="noopener">' . e(__t('legal.terms_link')) . '</a>',
       ]) ?></span>
     </label>
     <button type="submit" class="bp au-go"><?= e(__t('auth.start')) ?></button>

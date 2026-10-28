@@ -157,13 +157,13 @@ class AdminController
         csrf_verify();
         $id     = (int)($_POST['id'] ?? 0);
         $action = (string)($_POST['do'] ?? '');
-        $back   = '/admin/accounts.php?id=' . $id;
+        $back   = '/admin/accounts?id=' . $id;
         $target = $id > 0 ? $this->report->account($id) : null;
         $meId   = auth_id();
 
         if (!$target) {
             flash('danger', __t('admin.accounts.not_found'));
-            redirect('/admin/accounts.php');
+            redirect('/admin/accounts');
         }
 
         $users = new User();
@@ -300,7 +300,7 @@ class AdminController
         foreach (array_merge([$primary], $fallbacks) as $m) {
             if (!preg_match($valid, $m) || strlen($m) > 120) {
                 flash('danger', __t('admin.ai.err_model'));
-                redirect('/admin/ai.php');
+                redirect('/admin/ai');
             }
         }
         $temp   = (float)str_replace(',', '.', (string)($_POST['temperature'] ?? '0.2'));
@@ -309,7 +309,7 @@ class AdminController
         $prem   = (int)($_POST['limit_premium'] ?? 0);
         if ($temp < 0 || $temp > 1 || $tokens < 200 || $tokens > 8000 || $free < 0 || $prem < 0 || $free > 10000 || $prem > 10000) {
             flash('danger', __t('admin.ai.err_numbers'));
-            redirect('/admin/ai.php');
+            redirect('/admin/ai');
         }
         $instructions = trim(mb_substr((string)($_POST['instructions'] ?? ''), 0, 2000));
 
@@ -325,7 +325,7 @@ class AdminController
         }
 
         flash('success', __t('admin.ai.saved'));
-        redirect('/admin/ai.php');
+        redirect('/admin/ai');
     }
 
     // ----------------------------------------------------------
@@ -362,7 +362,7 @@ class AdminController
                 $price = (float)str_replace(',', '.', (string)($_POST['price'] ?? ''));
                 if ($price < 1 || $price > 9999) {
                     flash('danger', __t('admin.billing.err_price'));
-                    redirect('/admin/billing.php');
+                    redirect('/admin/billing');
                 }
                 // Matriz completa enviada a cada salvar: checkbox ausente = desligado.
                 $on = (array)($_POST['f'] ?? []);
@@ -380,12 +380,12 @@ class AdminController
                 $key = ['sandbox' => ASAAS_API_KEY_SANDBOX, 'production' => ASAAS_API_KEY_PRODUCTION][$env] ?? null;
                 if (!in_array($env, ['mock', 'sandbox', 'production'], true) || ($env !== 'mock' && $key === '')) {
                     flash('danger', __t('admin.billing.err_env_key'));
-                    redirect('/admin/billing.php');
+                    redirect('/admin/billing');
                 }
                 $this->settings->set('asaas.environment', $env, $me);
                 flash('success', __t('admin.billing.env_saved', ['env' => __t('admin.billing.env.' . $env)]));
                 break;
         }
-        redirect('/admin/billing.php');
+        redirect('/admin/billing');
     }
 }

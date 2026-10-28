@@ -15,11 +15,11 @@ foreach ($history as $i => $msg) {
 
 $ortoCfg = [
     'urls' => [
-        'send'    => APP_URL . '/consultant.php?action=send',
-        'confirm' => APP_URL . '/consultant.php?action=confirm',
-        'cancel'  => APP_URL . '/consultant.php?action=cancel',
-        'token'   => APP_URL . '/consultant.php?action=token',
-        'undo'    => APP_URL . '/undo.php',
+        'send'    => APP_URL . '/consultant?action=send',
+        'confirm' => APP_URL . '/consultant?action=confirm',
+        'cancel'  => APP_URL . '/consultant?action=cancel',
+        'token'   => APP_URL . '/consultant?action=token',
+        'undo'    => APP_URL . '/undo',
     ],
     'pending' => $pendingProposal,
     'options' => $pendingOptions,
@@ -43,7 +43,7 @@ $ortoCfg = [
 <div class="orto-page">
   <section class="card orto-chat" aria-label="<?= e(__t('orto.chat_label')) ?>">
     <header class="orto-h">
-      <a class="ib sq orto-back" href="<?= APP_URL ?>/dashboard.php" aria-label="<?= e(__t('orto.back')) ?>">
+      <a class="ib sq orto-back" href="<?= APP_URL ?>/dashboard" aria-label="<?= e(__t('orto.back')) ?>">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>
       </a>
       <span class="orto-av" aria-hidden="true">
@@ -59,7 +59,7 @@ $ortoCfg = [
         <p class="num strong<?= $side['sobra_neg'] ? ' neg' : '' ?>" data-orto-sobra><?= e($side['sobra']) ?></p>
       </div>
       <div class="orto-acts">
-        <form method="post" action="<?= APP_URL ?>/consultant.php?action=clear">
+        <form method="post" action="<?= APP_URL ?>/consultant?action=clear">
           <?= csrf_field() ?>
           <button type="submit" class="ib" aria-label="<?= e(__t('consultant.clear')) ?>" title="<?= e(__t('consultant.clear')) ?>"><?= icon('refresh', 16) ?></button>
         </form>
