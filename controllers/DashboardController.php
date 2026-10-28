@@ -1,26 +1,29 @@
 <?php
 // =============================================================
-// Money Planner v2 — DashboardController
+// OrtoFin — DashboardController (Visão geral)
+// Todos os valores saem do ProjectionService (mesma regra de
+// ocorrência do extrato, das projeções e do Orto) e são guardados
+// em AED; a view converte para a moeda de exibição via $fmt/$cvt.
 // =============================================================
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
 require_once ROOT_PATH . '/services/AccumulatedBalanceService.php';
+require_once ROOT_PATH . '/services/ExchangeRateService.php';
 require_once ROOT_PATH . '/models/Budget.php';
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
-require_once ROOT_PATH . '/models/Reserve.php';
-require_once ROOT_PATH . '/models/Asset.php';
-require_once ROOT_PATH . '/models/User.php';
+require_once ROOT_PATH . '/models/Plan.php';
 
 class DashboardController
 {
-    private ProjectionService          $projService;
-    private AccumulatedBalanceService  $accumulatedService;
-    private Budget                     $budgetModel;
-    private Income                     $incomeModel;
-    private Expense                    $expenseModel;
-    private Reserve                    $reserveModel;
-    private Asset                      $assetModel;
+    private const CURRENCIES    = ['AED', 'BRL', 'USD', 'EUR', 'GBP', 'INR'];
+    private const UPCOMING_DAYS = 30;
+
+    private ProjectionService         $projService;
+    private AccumulatedBalanceService $accumulatedService;
+    private Budget                    $budgetModel;
+    private Income                    $incomeModel;
+    private Expense                   $expenseModel;
 
     public function __construct()
     {
@@ -29,8 +32,6 @@ class DashboardController
         $this->budgetModel        = new Budget();
         $this->incomeModel        = new Income();
         $this->expenseModel       = new Expense();
-        $this->reserveModel       = new Reserve();
-        $this->assetModel         = new Asset();
     }
 
     public function index(): void
@@ -38,188 +39,280 @@ class DashboardController
         $userId = auth_id();
         $rate   = $this->projService->getRate();
 
-        // Modo "valores de hoje": quando ativo (?today=1), os cards do mês
-        // desconsideram lançamentos com data futura dentro do mês corrente.
-        // Alterna apenas nesta visão (via URL, sem persistir em sessão).
-        $todayMode = (($_GET['today'] ?? '') === '1');
-        $asOf      = $todayMode ? date('Y-m-d') : null;
-
-        // Totais do mês atual (receitas, despesas reais, saldo). No modo "hoje"
-        // ficam limitados a $asOf; guardamos o valor cheio do mês à parte para
-        // ajustar o saldo acumulado sem recomputar os meses anteriores.
-        $monthFull = $this->projService->currentMonthTotals($userId);
-        $month     = $todayMode ? $this->projService->currentMonthTotals($userId, $asOf) : $monthFull;
-
-        // Saldo acumulado projetado (fiat only, em AED). O acumulado cheio já
-        // equivale a "até o mês anterior" + saldo do mês cheio; no modo "hoje"
-        // trocamos a parcela do mês pela versão limitada a $asOf.
-        $accumulatedFull = $this->accumulatedService->calculateAed($userId);
-        $accumulatedAed  = $todayMode
-            ? round($accumulatedFull - $monthFull['saldo'] + $month['saldo'], 2)
-            : $accumulatedFull;
-
-        // Breakdown por moeda original (mês corrente + acumulado lifetime + reservas).
-        // Exibido em letras menores abaixo do total convertido nos cards do dashboard.
-        $monthByCurrency       = $this->projService->monthTotalsByCurrency($userId, null, null, $asOf);
-        $accumulatedByCurrency = $this->projService->accumulatedByCurrency($userId, $asOf);
-        $reservesByCurrency    = [];
-        foreach ($this->reserveModel->totalByCurrency($userId) as $row) {
-            $reservesByCurrency[(string)$row['currency']] = round((float)$row['total'], 2);
+        // ── Moeda de exibição (valores ficam em AED; só a exibição converte)
+        $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
+        if (!in_array($displayCurrency, self::CURRENCIES, true)) {
+            $displayCurrency = 'AED';
         }
+        $currencies = self::CURRENCIES;
+        $exchSvc    = new ExchangeRateService();
+        $cvt = fn(float $aed): float => $displayCurrency === 'AED'
+            ? round($aed, 2)
+            : round($exchSvc->fromAed($aed, $displayCurrency, $rate), 2);
+        $fmt = fn(float $aed): string => money($cvt($aed), $displayCurrency);
 
-        // Balance por moeda = income − expense por moeda (operação no espaço original).
-        $balanceByCurrency = $monthByCurrency['income'];
-        foreach ($monthByCurrency['expense'] as $cur => $val) {
-            $balanceByCurrency[$cur] = round(($balanceByCurrency[$cur] ?? 0.0) - $val, 2);
-        }
-
-        // Componentes do patrimônio total
-        $reservesAed = $this->projService->reservesAed($userId);
-        $cryptoAed   = $this->projService->cryptosAed($userId);
-        $cryptoUsd   = $this->projService->cryptosUsd($userId);
-        $assetsAed   = $this->projService->assetsAed($userId);
-
-        // Patrimônio consolidado (Net Worth): saldo acumulado + reservas + cryptos + ativos
-        // Mesma definição usada na geração de projeções (ProjectionService::generate).
-        $patrimonio = round($accumulatedAed + $reservesAed + $cryptoAed + $assetsAed, 2);
-
-        // Budget vs Real do mês atual (para o painel de orçamentos)
-        $budgets          = $this->budgetModel->allByUser($userId);
-        $actualByCategory = $this->projService->expenseByCategoryForMonth($userId);
-        $categories       = Expense::categories();
-
-        $budgetSummary = [];
-        foreach ($budgets as $b) {
-            $budgetAed = $this->projService->toAed((float)$b['amount'], $b['currency']);
-            $actualAed = $actualByCategory[$b['category']] ?? 0.0;
-            $pct       = $budgetAed > 0 ? min(100, (int)round(($actualAed / $budgetAed) * 100)) : 0;
-
-            $budgetSummary[] = [
-                'category'   => $b['category'],
-                'amount'     => $b['amount'],
-                'currency'   => $b['currency'],
-                'budget_aed' => round($budgetAed, 2),
-                'actual_aed' => round($actualAed, 2),
-                'pct'        => $pct,
-            ];
-        }
-
-        // Despesas por categoria do mês selecionado (default = mês corrente)
-        // Range: do primeiro mês com lançamento do usuário até o mês atual (sem futuro).
-        $catFirstDate       = $this->expenseModel->firstStartDate($userId);
-        $catAvailableMonths = $this->buildMonthOptions($catFirstDate);
-        [$catSelectedYear, $catSelectedMonth] = $this->resolveMonthFilter($catAvailableMonths, 'cat_y', 'cat_m');
-
-        $expensesByCategory = $this->projService->expenseByCategoryForMonth(
-            $userId, $catSelectedYear, $catSelectedMonth
-        );
-        arsort($expensesByCategory);
-
-        // Visão geral do mês — totais filtráveis por mês/ano (default = mês corrente).
-        // Range engloba o primeiro lançamento entre receitas e despesas.
-        $chartFirstCandidates = array_filter([
+        // ── Mês exibido (default = corrente; aceita ym, y/m e os antigos chart_y/chart_m)
+        $firstCandidates = array_filter([
             $this->incomeModel->firstStartDate($userId),
             $this->expenseModel->firstStartDate($userId),
         ]);
-        $chartFirstDate       = $chartFirstCandidates ? min($chartFirstCandidates) : null;
-        $chartAvailableMonths = $this->buildMonthOptions($chartFirstDate);
-        [$chartSelectedYear, $chartSelectedMonth] = $this->resolveMonthFilter($chartAvailableMonths, 'chart_y', 'chart_m');
-        $chartMonth = $this->projService->monthTotals($userId, $chartSelectedYear, $chartSelectedMonth);
+        $monthOptions = $this->buildMonthOptions($firstCandidates ? min($firstCandidates) : null);
+        [$selYear, $selMonth] = $this->resolveMonth($monthOptions);
+        $isCurrentMonth = ($selYear === (int)date('Y') && $selMonth === (int)date('n'));
 
-        // Receitas e despesas do mês corrente agrupadas por pessoa (AED)
-        $incomeByPerson  = $this->projService->incomeByPersonForMonth($userId);
-        $expenseByPerson = $this->projService->expenseByPersonForMonth($userId);
-        arsort($incomeByPerson);
-        arsort($expenseByPerson);
+        // "Mostrar valores de hoje" (?today=1): só no mês corrente; corta
+        // lançamentos com data futura dentro do mês.
+        $todayMode = $isCurrentMonth && (($_GET['today'] ?? '') === '1');
+        $asOf      = $todayMode ? date('Y-m-d') : null;
 
-        // Breakdowns para os gráficos contextuais (clicar nos KPIs)
-        $reservesByItem = [];
-        foreach ($this->reserveModel->active($userId) as $r) {
-            $reservesByItem[] = [
-                'label' => (string)$r['name'],
-                'aed'   => round($this->projService->toAed((float)$r['balance'], $r['currency']), 2),
-            ];
+        // ── Totais do mês exibido e do anterior (mesma fonte do extrato e do Orto)
+        $month     = $this->projService->monthTotals($userId, $selYear, $selMonth, $asOf);
+        $prevRef   = (new DateTime(sprintf('%04d-%02d-01', $selYear, $selMonth)))->modify('-1 month');
+        $prevYear  = (int)$prevRef->format('Y');
+        $prevMonth = (int)$prevRef->format('n');
+        $prev      = $this->projService->monthTotals($userId, $prevYear, $prevMonth);
+
+        // ── Últimos 12 meses terminando no mês exibido
+        $series = [];
+        $cursor = (new DateTime(sprintf('%04d-%02d-01', $selYear, $selMonth)))->modify('-11 months');
+        for ($i = 0; $i < 12; $i++) {
+            $y = (int)$cursor->format('Y');
+            $m = (int)$cursor->format('n');
+            $t = match ($i) {
+                11      => $month,
+                10      => $prev,
+                default => $this->projService->monthTotals($userId, $y, $m),
+            };
+            $series[] = ['year' => $y, 'month' => $m, 'income' => $t['income'], 'expense' => $t['expense'], 'saldo' => $t['saldo']];
+            $cursor->modify('+1 month');
         }
-        usort($reservesByItem, fn($a, $b) => $b['aed'] <=> $a['aed']);
-
-        $cryptosByCoin = [];
-        foreach ($this->projService->cryptoBreakdown($userId) as $symbol => $row) {
-            if ($row['aed'] <= 0) continue;
-            $cryptosByCoin[] = [
-                'label' => (string)$symbol,
-                'aed'   => round((float)$row['aed'], 2),
-            ];
+        $charts = [];
+        foreach (['income', 'expense', 'saldo'] as $key) {
+            $charts[$key] = $this->buildChart(array_map(fn($s) => $cvt($s[$key]), $series));
         }
-        usort($cryptosByCoin, fn($a, $b) => $b['aed'] <=> $a['aed']);
 
-        $assetsByItem = [];
-        foreach ($this->assetModel->active($userId) as $a) {
-            $assetsByItem[] = [
-                'label' => (string)$a['name'],
-                'aed'   => round($this->projService->toAed((float)$a['value'], $a['currency']), 2),
-            ];
+        // ── Patrimônio (agora): saldo acumulado + reservas + cripto + bens.
+        // Mesma definição do ProjectionService::generate. No modo "hoje" a
+        // parcela do mês corrente é trocada pela versão limitada a hoje.
+        $accumulatedAed = $this->accumulatedService->calculateAed($userId);
+        if ($todayMode) {
+            $monthFull      = $this->projService->currentMonthTotals($userId);
+            $accumulatedAed = round($accumulatedAed - $monthFull['saldo'] + $month['saldo'], 2);
         }
-        usort($assetsByItem, fn($a, $b) => $b['aed'] <=> $a['aed']);
+        $reservesAed  = $this->projService->reservesAed($userId);
+        $cryptoLocked = !can_use('crypto_module');
+        $cryptoAed    = $this->projService->cryptosAed($userId);
+        $assetsAed    = $this->projService->assetsAed($userId);
+        $patrimonyAed = round($accumulatedAed + $reservesAed + $cryptoAed + $assetsAed, 2);
 
-        // Display currency (session-based, default AED; values stay stored in AED)
-        $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
+        // ── As duas casas: gastos do mês pela moeda de cada despesa
+        $entries = $this->projService->expenseEntriesForMonth($userId, $selYear, $selMonth, $asOf);
+        $houses  = $this->buildHouses($entries, (float)$month['expense']);
 
-        if ($displayCurrency !== 'AED') {
-            $exchSvc = new ExchangeRateService();
-            $cvt = fn(float $v): float => round($exchSvc->fromAed($v, $displayCurrency, $rate), 2);
-            $month['income']  = $cvt($month['income']);
-            $month['expense'] = $cvt($month['expense']);
-            $month['saldo']   = $cvt($month['saldo']);
-            $accumulatedAed   = $cvt($accumulatedAed);
-            $reservesAed      = $cvt($reservesAed);
-            $cryptoAed        = $cvt($cryptoAed);
-            $cryptoUsd        = $cvt($cryptoUsd);
-            $assetsAed        = $cvt($assetsAed);
-            $patrimonio       = $cvt($patrimonio);
-            foreach ($budgetSummary as &$bs) {
-                $bs['actual_aed'] = $cvt($bs['actual_aed']);
-                $bs['budget_aed'] = $cvt($bs['budget_aed']);
+        // ── Vencimentos: despesas fixas com data entre hoje e +30 dias
+        $upcoming     = $this->buildUpcoming($userId);
+        $upcomingDays = self::UPCOMING_DAYS;
+
+        // ── Ponto de atenção do mês (frase do cabeçalho)
+        $attention = $this->buildAttention($userId, $isCurrentMonth, $upcoming, $month, $prev, $prevMonth, $fmt);
+
+        // ── Convite Premium de Projeção (preço vem da tabela plans)
+        $showProjInvite = !can_use('advanced_projections');
+        $premiumPrice   = null;
+        if ($showProjInvite) {
+            foreach ((new Plan())->active() as $plan) {
+                if ((float)$plan['price'] > 0) {
+                    $premiumPrice = money((float)$plan['price'], (string)$plan['currency']);
+                }
             }
-            unset($bs);
-            foreach ($expensesByCategory as $cat => $aed) {
-                $expensesByCategory[$cat] = $cvt($aed);
-            }
-            foreach ($incomeByPerson as $person => $aed) {
-                $incomeByPerson[$person] = $cvt($aed);
-            }
-            foreach ($expenseByPerson as $person => $aed) {
-                $expenseByPerson[$person] = $cvt($aed);
-            }
-            foreach ($reservesByItem as &$row) { $row['aed'] = $cvt($row['aed']); }
-            unset($row);
-            foreach ($cryptosByCoin as &$row)  { $row['aed'] = $cvt($row['aed']); }
-            unset($row);
-            foreach ($assetsByItem as &$row)   { $row['aed'] = $cvt($row['aed']); }
-            unset($row);
-            $chartMonth['income']  = $cvt($chartMonth['income']);
-            $chartMonth['expense'] = $cvt($chartMonth['expense']);
-            $chartMonth['saldo']   = $cvt($chartMonth['saldo']);
         }
 
-        // Onboarding tour — auto-start on first visit; graceful if migration not run
-        try {
-            $showOnboarding = (new User())->isOnboardingPending($userId);
-        } catch (Throwable $e) {
-            $showOnboarding = false;
-        }
+        $canOrto = can_use('ai_consultor');
+
+        // ── Nota de cotação (rodapé)
+        $rateDate = $rate['rate_date'] ?? null;
+        $rateBrl  = $exchSvc->fromAed(1.0, 'BRL', $rate);
+        $rateDisp = !in_array($displayCurrency, ['AED', 'BRL'], true)
+            ? $exchSvc->fromAed(1.0, $displayCurrency, $rate) : null;
 
         $activePage = 'dashboard';
-        $pageTitle  = __t('dashboard.title');
+        $pageTitle  = __t('nav.dashboard');
+        $pageCss    = ['dashboard'];
         require ROOT_PATH . '/views/dashboard/index.php';
     }
 
     /**
-     * Lista de meses disponíveis num seletor mês/ano do dashboard.
-     * Vai do mês mais antigo com lançamento até o mês corrente (sem futuro).
-     * Quando o usuário não tem nada, retorna apenas o mês corrente.
-     *
-     * Cada entrada: ['year' => 2026, 'month' => 4, 'key' => '2026-04']
+     * Agrupa as despesas do mês por país, deduzido da moeda:
+     * BRL → Brasil, AED → Emirados, demais → Outras moedas.
      */
+    private function buildHouses(array $entries, float $monthExpenseAed): array
+    {
+        $defs = [
+            'ae'    => ['label' => __t('dash.house_ae'),    'tz' => 'Asia/Dubai'],
+            'br'    => ['label' => __t('dash.house_br'),    'tz' => 'America/Sao_Paulo'],
+            'other' => ['label' => __t('dash.house_other'), 'tz' => null],
+        ];
+        $groups = [];
+        foreach ($entries as $e) {
+            $key = match ((string)$e['currency']) { 'AED' => 'ae', 'BRL' => 'br', default => 'other' };
+            $groups[$key][] = $e;
+        }
+
+        $houses = [];
+        foreach ($defs as $key => $def) {
+            $items = $groups[$key] ?? [];
+            if (!$items && $key === 'other') {
+                continue;
+            }
+            usort($items, fn($a, $b) => $b['aed'] <=> $a['aed']);
+            $total = round(array_sum(array_column($items, 'aed')), 2);
+            $houses[] = [
+                'key'   => $key,
+                'label' => $def['label'],
+                'time'  => $def['tz'] ? (new DateTime('now', new DateTimeZone($def['tz'])))->format('H:i') : null,
+                'aed'   => $total,
+                'share' => $monthExpenseAed > 0 ? (int)round($total / $monthExpenseAed * 100) : 0,
+                'items' => array_map(fn($e) => [
+                    'description' => (string)$e['description'],
+                    'amount'      => (float)$e['amount_month'],
+                    'currency'    => (string)$e['currency'],
+                ], array_slice($items, 0, 4)),
+                'more'  => max(0, count($items) - 4),
+            ];
+        }
+        return $houses;
+    }
+
+    /** Despesas fixas (não automáticas) com vencimento de hoje até +30 dias. */
+    private function buildUpcoming(int $userId): array
+    {
+        $today    = new DateTime('today');
+        $todayStr = $today->format('Y-m-d');
+        $limitStr = (clone $today)->modify('+' . self::UPCOMING_DAYS . ' days')->format('Y-m-d');
+
+        $rows   = [];
+        $cursor = new DateTime('first day of this month');
+        for ($i = 0; $i < 2; $i++) {
+            $entries = $this->projService->expenseEntriesForMonth($userId, (int)$cursor->format('Y'), (int)$cursor->format('n'));
+            foreach ($entries as $e) {
+                if (($e['expense_nature'] ?? 'variable') !== 'fixed' || !empty($e['auto_generated']) || !$e['due_date']) {
+                    continue;
+                }
+                if ($e['due_date'] < $todayStr || $e['due_date'] > $limitStr) {
+                    continue;
+                }
+                $rows[] = [
+                    'date'        => $e['due_date'],
+                    'days'        => (int)$today->diff(new DateTime($e['due_date']))->days,
+                    'description' => (string)$e['description'],
+                    'person'      => (string)($e['person_name'] ?? ''),
+                    'amount'      => (float)$e['amount'],
+                    'currency'    => (string)$e['currency'],
+                    'aed'         => (float)$e['aed'],
+                    'this_month'  => $i === 0,
+                ];
+            }
+            $cursor->modify('+1 month');
+        }
+        usort($rows, fn($a, $b) => [$a['date'], $b['aed']] <=> [$b['date'], $a['aed']]);
+        return $rows;
+    }
+
+    /**
+     * Frase do ponto de atenção: orçamento estourado > contas fixas que ainda
+     * vencem no mês > variação de gastos contra o mês anterior.
+     * Retorna ['key' => chave __t, 'params' => [...texto puro...]] ou null.
+     */
+    private function buildAttention(int $userId, bool $isCurrentMonth, array $upcoming, array $month, array $prev, int $prevMonth, callable $fmt): ?array
+    {
+        if ($isCurrentMonth) {
+            $actual = $this->projService->expenseByCategoryForMonth($userId);
+            $cats   = Expense::categories();
+            $over   = [];
+            foreach ($this->budgetModel->allByUser($userId) as $b) {
+                $budgetAed = $this->projService->toAed((float)$b['amount'], $b['currency']);
+                $diff      = ($actual[$b['category']] ?? 0.0) - $budgetAed;
+                if ($budgetAed > 0 && $diff > 0.005) {
+                    $over[] = ['cat' => __t($cats[$b['category']] ?? 'expense.cat.uncategorized'), 'diff' => $diff];
+                }
+            }
+            if ($over) {
+                usort($over, fn($a, $b) => $b['diff'] <=> $a['diff']);
+                return count($over) === 1
+                    ? ['key' => 'dash.att_budget_one',  'params' => ['cat' => $over[0]['cat'], 'amount' => $fmt($over[0]['diff'])]]
+                    : ['key' => 'dash.att_budget_many', 'params' => ['n' => (string)count($over), 'cat' => $over[0]['cat'], 'amount' => $fmt($over[0]['diff'])]];
+            }
+
+            $thisMonth = array_values(array_filter($upcoming, fn($u) => $u['this_month']));
+            if ($thisMonth) {
+                $sum = array_sum(array_column($thisMonth, 'aed'));
+                return count($thisMonth) === 1
+                    ? ['key' => 'dash.att_due_one',  'params' => ['name' => $thisMonth[0]['description'], 'amount' => $fmt($sum)]]
+                    : ['key' => 'dash.att_due_many', 'params' => ['n' => (string)count($thisMonth), 'amount' => $fmt($sum)]];
+            }
+        }
+
+        $delta = round($month['expense'] - $prev['expense'], 2);
+        if ($prev['expense'] > 0 && abs($delta) >= 0.01) {
+            return [
+                'key'    => $delta > 0 ? 'dash.att_spent_more' : 'dash.att_spent_less',
+                'params' => ['amount' => $fmt(abs($delta)), 'month' => __t('month.long.' . $prevMonth)],
+            ];
+        }
+        return null;
+    }
+
+    /**
+     * Geometria do gráfico de linha: x/y em 0..1000 × 0..200 (SVG sem
+     * proporção fixa) e linhas de grade com rótulo. Inclui o zero.
+     */
+    private function buildChart(array $values): array
+    {
+        $max  = max(0.0, ...$values);
+        $min  = min(0.0, ...$values);
+        $span = $max - $min;
+        if ($span <= 0) {
+            $span = 4.0;
+        }
+        $rawStep = $span / 4;
+        $pow     = 10 ** floor(log10($rawStep));
+        $step    = 10 * $pow;
+        foreach ([1, 2, 2.5, 5, 10] as $mult) {
+            if ($mult * $pow >= $rawStep) {
+                $step = $mult * $pow;
+                break;
+            }
+        }
+        $bottom = floor($min / $step) * $step;
+        $top    = ceil($max / $step) * $step;
+        if ($top - $bottom <= 0) {
+            $top = $bottom + $step;
+        }
+        $y = fn(float $v): float => round(194 - ($v - $bottom) / ($top - $bottom) * 186, 2);
+        $n = count($values);
+
+        $pts = [];
+        foreach ($values as $i => $v) {
+            $pts[] = ['x' => round(($i + 0.5) / $n * 1000, 2), 'y' => $y($v), 'v' => $v];
+        }
+        $grid = [];
+        $lines = (int)round(($top - $bottom) / $step);
+        for ($k = 0; $k <= $lines; $k++) {
+            $g   = $bottom + $k * $step;
+            $abs = abs($g);
+            $label = $abs >= 1000
+                ? __t('dash.thousand', ['n' => num_fmt($abs / 1000, fmod($abs, 1000) == 0.0 ? 0 : 1)])
+                : num_fmt($abs, 0);
+            $grid[] = ['y' => $y($g), 'label' => ($g < 0 ? '-' : '') . $label];
+        }
+        $path = '';
+        foreach ($pts as $i => $p) {
+            $path .= ($i ? 'L' : 'M') . $p['x'] . ' ' . $p['y'] . ' ';
+        }
+        return ['pts' => $pts, 'grid' => $grid, 'path' => trim($path)];
+    }
+
+    /** Meses do primeiro lançamento até o corrente (mais recente primeiro). */
     private function buildMonthOptions(?string $firstDate): array
     {
         $end   = new DateTime('first day of this month');
@@ -227,38 +320,29 @@ class DashboardController
         if ($start > $end) {
             $start = clone $end;
         }
-
         $options = [];
         $cursor  = clone $end;
         while ($cursor >= $start) {
-            $options[] = [
-                'year'  => (int)$cursor->format('Y'),
-                'month' => (int)$cursor->format('n'),
-                'key'   => $cursor->format('Y-m'),
-            ];
+            $options[] = ['year' => (int)$cursor->format('Y'), 'month' => (int)$cursor->format('n'), 'key' => $cursor->format('Y-m')];
             $cursor->modify('-1 month');
         }
         return $options;
     }
 
-    /**
-     * Lê os parâmetros de ano/mês do request (via $yearKey/$monthKey),
-     * validando contra a lista de opções. Default = mês corrente.
-     */
-    private function resolveMonthFilter(array $options, string $yearKey, string $monthKey): array
+    /** Lê ?ym=AAAA-MM (ou y/m, chart_y/chart_m) validando contra as opções. */
+    private function resolveMonth(array $options): array
     {
-        $defaultYear  = (int)date('Y');
-        $defaultMonth = (int)date('n');
-
-        $year  = isset($_GET[$yearKey])  ? (int)$_GET[$yearKey]  : $defaultYear;
-        $month = isset($_GET[$monthKey]) ? (int)$_GET[$monthKey] : $defaultMonth;
-
-        $key = sprintf('%04d-%02d', $year, $month);
+        $key = (string)($_GET['ym'] ?? '');
+        if ($key === '' && isset($_GET['y'], $_GET['m'])) {
+            $key = sprintf('%04d-%02d', (int)$_GET['y'], (int)$_GET['m']);
+        } elseif ($key === '' && isset($_GET['chart_y'], $_GET['chart_m'])) {
+            $key = sprintf('%04d-%02d', (int)$_GET['chart_y'], (int)$_GET['chart_m']);
+        }
         foreach ($options as $opt) {
             if ($opt['key'] === $key) {
-                return [$year, $month];
+                return [$opt['year'], $opt['month']];
             }
         }
-        return [$defaultYear, $defaultMonth];
+        return [(int)date('Y'), (int)date('n')];
     }
 }

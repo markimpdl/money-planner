@@ -1,0 +1,16 @@
+/* OrtoFin — Pessoas */
+.ppl-card{padding:20px 24px;display:flex;gap:16px;align-items:flex-start}
+.ppl-av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.ppl-body{flex:1;min-width:0}
+.ppl-head{gap:8px;flex-wrap:nowrap;align-items:center}
+.ppl-head h2{margin:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.ppl-acts{flex-wrap:nowrap;gap:4px}
+.ppl-acts form{display:inline}
+.ppl-sub{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.ppl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.ppl-stats dt{font-size:13px;color:var(--muted)}
+.ppl-stats dd{margin:2px 0 0;font-weight:600}
+.ppl-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0 4px;border-top:1px solid var(--line)}
+.ppl-row:first-of-type{border-top:0}
+.ppl-row form{display:inline}
+@media (max-width:640px){.ppl-card{padding:16px;gap:12px}.ppl-head{flex-wrap:wrap}}

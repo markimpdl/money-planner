@@ -1,147 +1,109 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Imóveis e bens
+// Variáveis: $assets (filtrados), $hasAny, $types, $aedById (id => AED),
+// $totalAed, $showInactive, $inactiveCount.
+// =============================================================
+$pageCss = ['assets'];
+require ROOT_PATH . '/views/layouts/header.php';
 
-<div class="page-header d-flex justify-content-between align-items-center">
+$urlToggle = APP_URL . '/assets.php' . ($showInactive ? '' : '?inactive=1');
+?>
+
+<header class="ph">
   <div>
-    <h4 class="mb-0 fw-bold"><i class="bi bi-building me-2 text-primary"></i><?= __t('asset.title') ?></h4>
-    <p class="text-muted mb-0 small"><?= __t('asset.subtitle') ?></p>
+    <h1><?= e(__t('bens.title')) ?></h1>
+    <p class="lead"><?= __t('bens.lead', ['amount' => '<strong class="num">' . e(money($totalAed, 'AED')) . '</strong>']) ?></p>
   </div>
-  <a href="<?= APP_URL ?>/assets.php?action=form" class="btn btn-primary">
-    <i class="bi bi-plus-lg me-1"></i> <?= __t('asset.new') ?>
-  </a>
-</div>
+  <div class="acts">
+    <?= theme_toggle() ?>
+    <a class="bp" href="<?= APP_URL ?>/assets.php?action=form"><?= e(__t('bens.new')) ?></a>
+  </div>
+</header>
 
-<!-- Cards de resumo -->
-<div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <div class="card border-primary">
-      <div class="card-body d-flex align-items-center gap-3">
-        <div class="rounded-circle bg-primary bg-opacity-10 p-3 flex-shrink-0">
-          <i class="bi bi-building text-primary fs-4"></i>
-        </div>
-        <div>
-          <div class="text-muted small"><?= __t('lbl.total_aed') ?></div>
-          <div class="fw-bold fs-5"><?= number_format($totalAed, 2, ',', '.') ?> AED</div>
-        </div>
+<section class="card list" aria-label="<?= e(__t('bens.list_label')) ?>">
+  <?php if (!$hasAny): ?>
+    <p class="empty"><?= e(__t('bens.empty')) ?>
+      <a href="<?= APP_URL ?>/assets.php?action=form"><?= e(__t('bens.empty_cta')) ?></a></p>
+  <?php else: ?>
+    <?php if ($inactiveCount > 0): ?>
+      <div class="row" style="justify-content:flex-end;margin-bottom:8px">
+        <a class="chk" href="<?= $urlToggle ?>" role="switch" aria-checked="<?= $showInactive ? 'true' : 'false' ?>" style="color:var(--ink);text-decoration:none">
+          <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showInactive ? 'checked' : '' ?> onclick="return false"><span></span></span>
+          <?= e(__t('bens.show_inactive', ['n' => $inactiveCount])) ?>
+        </a>
       </div>
-    </div>
-  </div>
-  <?php if ($rate): ?>
-  <div class="col-md-4">
-    <div class="card bg-light">
-      <div class="card-body py-2 px-3">
-        <div class="small text-muted"><?= __t('lbl.rate_used') ?></div>
-        <div class="small">
-          USD: <strong><?= number_format((float)$rate['usd_to_aed'], 4) ?></strong>
-          &nbsp;|&nbsp;
-          BRL: <strong><?= number_format((float)$rate['brl_to_aed'], 4) ?></strong>
-          &nbsp;|&nbsp;
-          INR: <strong><?= number_format((float)($rate['inr_to_aed'] ?? 0), 4) ?></strong>
-          &nbsp;|&nbsp;
-          EUR: <strong><?= number_format((float)($rate['eur_to_aed'] ?? 0), 4) ?></strong>
-          &nbsp;|&nbsp;
-          GBP: <strong><?= number_format((float)($rate['gbp_to_aed'] ?? 0), 4) ?></strong>
-        </div>
-        <div class="small text-muted"><?= date('d/m/Y', strtotime($rate['rate_date'])) ?></div>
-      </div>
-    </div>
-  </div>
-  <?php endif; ?>
-</div>
+    <?php endif; ?>
 
-<?php if (empty($assets)): ?>
-  <div class="alert alert-info d-flex align-items-center gap-2">
-    <i class="bi bi-info-circle-fill"></i>
-    <span><?= __t('asset.empty') ?>
-      <a href="<?= APP_URL ?>/assets.php?action=form"><?= __t('empty.first') ?></a>
-    </span>
-  </div>
-<?php else: ?>
-  <div class="card overflow-hidden">
-    <table class="table table-hover align-middle mb-0 datatable">
-          <thead class="table-light">
+    <?php if (empty($assets)): ?>
+      <p class="empty"><?= e(__t('bens.empty_active')) ?></p>
+    <?php else: ?>
+      <div class="scroll">
+        <table class="tbl num">
+          <thead>
             <tr>
-              <th><?= __t('lbl.id') ?></th>
-              <th><?= __t('lbl.name') ?></th>
-              <th><?= __t('lbl.type') ?></th>
-              <th><?= __t('asset.col_value') ?></th>
-              <th><?= __t('lbl.equiv_aed') ?></th>
-              <th><?= __t('asset.col_description') ?></th>
-              <th><?= __t('lbl.status') ?></th>
-              <th class="text-end"><?= __t('lbl.actions') ?></th>
+              <th scope="col"><?= e(__t('lbl.type')) ?></th>
+              <th scope="col"><?= e(__t('lbl.description')) ?></th>
+              <th scope="col" class="r"><?= e(__t('lbl.amount')) ?></th>
+              <th scope="col" class="r"><?= e(__t('lbl.in_aed')) ?></th>
+              <th scope="col"><?= e(__t('bens.col_situation')) ?></th>
+              <th scope="col"><span class="sr-only"><?= e(__t('lbl.actions')) ?></span></th>
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($assets as $ast): ?>
-              <?php
-                $equivAed = $rateService->toAed((float)$ast['value'], $ast['currency'], $rate ?? []);
-              ?>
-              <tr class="<?= !$ast['active'] ? 'text-muted' : '' ?>">
-                <td class="text-muted small"><?= $ast['id'] ?></td>
-                <td class="fw-semibold"><?= e($ast['name']) ?></td>
-                <td>
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                    <?= __t($types[$ast['asset_type']] ?? $ast['asset_type']) ?>
-                  </span>
-                </td>
-                <td class="fw-semibold">
-                  <?= number_format((float)$ast['value'], 2, ',', '.') ?>
-                  <span class="text-muted small"><?= $ast['currency'] ?></span>
-                </td>
-                <td class="small text-muted">
-                  <?= ($ast['currency'] !== 'AED' && $rate)
-                      ? number_format($equivAed, 2, ',', '.') . ' AED'
-                      : '—' ?>
-                </td>
-                <td class="small text-muted">
-                  <?= $ast['description'] ? e(mb_strimwidth($ast['description'], 0, 60, '...')) : '—' ?>
-                </td>
-                <td>
-                  <?php if ($ast['active']): ?>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle"><?= __t('status.active') ?></span>
-                  <?php else: ?>
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><?= __t('status.inactive') ?></span>
-                  <?php endif; ?>
-                </td>
-                <td class="text-end">
-                  <a href="<?= APP_URL ?>/assets.php?action=form&id=<?= $ast['id'] ?>"
-                     class="btn btn-sm btn-outline-secondary me-1">
-                    <i class="bi bi-pencil"></i>
-                  </a>
-                  <?php if ($ast['active']): ?>
-                    <form method="POST" action="<?= APP_URL ?>/assets.php" class="d-inline"
-                          onsubmit="return confirm('<?= addslashes(__t('confirm.deactivate', ['name' => $ast['name']])) ?>')">
+            <?php foreach ($assets as $ast):
+                $aid    = (int)$ast['id'];
+                $active = (bool)$ast['active'];
+                $viaOrto = ($ast['source'] ?? 'manual') === 'consultant';
+            ?>
+              <tr<?= $active ? '' : ' class="muted"' ?>>
+                <td class="c-meta"><?= e(__t($types[$ast['asset_type']] ?? 'asset.type.outro')) ?></td>
+                <td class="c-main"><?= e($ast['name']) ?>
+                  <?php if (!empty($ast['description']) || $viaOrto): ?>
+                    <span class="sub"><?= e(trim(($ast['description'] ?? '') . ($viaOrto ? (!empty($ast['description']) ? ' · ' : '') . __t('bens.via_orto') : ''))) ?></span>
+                  <?php endif; ?></td>
+                <td class="r c-meta"><?= e(money((float)$ast['value'], $ast['currency'])) ?></td>
+                <td class="r c-amt"><?= e(money($aedById[$aid] ?? 0.0, 'AED')) ?></td>
+                <td class="c-meta"><?= e($active ? __t('status.active') : __t('status.inactive')) ?></td>
+                <td class="acts">
+                  <a class="ib sq" href="<?= APP_URL ?>/assets.php?action=form&id=<?= $aid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $ast['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                  <?php if ($active): ?>
+                    <form method="post" action="<?= APP_URL ?>/assets.php" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $ast['name']])) ?>">
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="deactivate">
-                      <input type="hidden" name="id" value="<?= $ast['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="<?= __t('btn.deactivate') ?>">
-                        <i class="bi bi-slash-circle"></i>
-                      </button>
+                      <input type="hidden" name="id" value="<?= $aid ?>">
+                      <button type="submit" class="bs bsm"><?= e(__t('btn.deactivate')) ?></button>
                     </form>
                   <?php else: ?>
-                    <form method="POST" action="<?= APP_URL ?>/assets.php" class="d-inline">
+                    <form method="post" action="<?= APP_URL ?>/assets.php">
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="reactivate">
-                      <input type="hidden" name="id" value="<?= $ast['id'] ?>">
-                      <button type="submit" class="btn btn-sm btn-outline-success me-1" title="<?= __t('btn.reactivate') ?>">
-                        <i class="bi bi-check-circle"></i>
-                      </button>
+                      <input type="hidden" name="id" value="<?= $aid ?>">
+                      <button type="submit" class="bs bsm"><?= e(__t('btn.reactivate')) ?></button>
                     </form>
                   <?php endif; ?>
-                  <form method="POST" action="<?= APP_URL ?>/assets.php" class="d-inline"
-                        onsubmit="return confirm('<?= addslashes(__t('confirm.delete_asset', ['name' => $ast['name']])) ?>')">
+                  <form method="post" action="<?= APP_URL ?>/assets.php" data-confirm="<?= e(__t('confirm.delete_asset', ['name' => $ast['name']])) ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= $ast['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= __t('btn.delete') ?>">
-                      <i class="bi bi-trash"></i>
-                    </button>
+                    <input type="hidden" name="id" value="<?= $aid ?>">
+                    <button type="submit" class="ib sq bdanger" aria-label="<?= e(__t('btn.delete') . ': ' . $ast['name']) ?>" title="<?= e(__t('btn.delete')) ?>"><?= icon('trash', 16) ?></button>
                   </form>
                 </td>
               </tr>
             <?php endforeach; ?>
           </tbody>
-    </table>
-  </div>
-<?php endif; ?>
+          <tfoot>
+            <tr class="bens-total">
+              <td class="c-main" colspan="3"><?= e(__t('bens.total')) ?></td>
+              <td class="r c-amt"><?= e(money($totalAed, 'AED')) ?></td>
+              <td class="c-hide" colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    <?php endif; ?>
+    <p class="muted small mt8"><?= e(__t('bens.note')) ?></p>
+  <?php endif; ?>
+</section>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

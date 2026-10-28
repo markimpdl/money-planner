@@ -211,10 +211,10 @@ class ConsultantDataService
             $lines[] = '  (nenhum cadastrado)';
         } else {
             foreach ($btcHoldings as $h) {
-                $lines[] = '  - ' . number_format((float)$h['amount_btc'], 8) . ' BTC'
-                         . ' | Comprado a $' . $this->fmt((float)$h['buy_price_usd'])
-                         . ' | Data: ' . $h['purchase_date']
-                         . ($h['notes'] ? ' | ' . $h['notes'] : '');
+                $lines[] = '  - ' . number_format((float)($h['amount_btc'] ?? 0), 8) . ' BTC'
+                         . ' | Comprado a $' . $this->fmt((float)($h['buy_price_usd'] ?? 0))
+                         . ' | Data: ' . ($h['purchase_date'] ?? '')
+                         . (!empty($h['notes']) ? ' | ' . $h['notes'] : '');
             }
             $lines[] = '  Total: ' . number_format($btcQty, 8) . ' BTC'
                      . ' = $' . $this->fmt($btcUsd)

@@ -1,6 +1,7 @@
 <?php
 // =============================================================
-// Money Planner v2 — BudgetController
+// OrtoFin — BudgetController (Orçamentos)
+// Regra: só despesas VARIÁVEIS contam contra o teto da categoria.
 // =============================================================
 
 require_once ROOT_PATH . '/models/Budget.php';
@@ -25,31 +26,60 @@ class BudgetController
         $userId     = auth_id();
         $budgets    = $this->model->allByUser($userId);
         $categories = Expense::categories();
-        $rate       = $this->projService->getRate();
+        $year       = (int)date('Y');
+        $month      = (int)date('n');
 
-        // Gasto real do mês atual por categoria (em AED)
-        $actualByCategory = $this->projService->expenseByCategoryForMonth($userId);
+        // Gasto variável do mês atual por categoria (AED) e nº de lançamentos.
+        $variableByCat = [];
+        $variableTotal = 0.0;
+        foreach ($this->projService->expenseOccurrencesForMonth($userId, $year, $month) as $o) {
+            if (($o['row']['expense_nature'] ?? 'variable') === 'fixed') {
+                continue;
+            }
+            $cat = (string)($o['row']['category'] ?? '');
+            $variableByCat[$cat]['aed']   = ($variableByCat[$cat]['aed'] ?? 0.0) + $o['aed'];
+            $variableByCat[$cat]['count'] = ($variableByCat[$cat]['count'] ?? 0) + $o['occ'];
+            $variableTotal += $o['aed'];
+        }
 
-        // Monta sumário para a view: budget_aed, actual_aed, %
-        $summary = [];
+        $summary   = [];
+        $budgetSum = 0.0;
+        $overList  = [];
         foreach ($budgets as $b) {
-            $budgetAed = $this->projService->toAed((float)$b['amount'], $b['currency']);
-            $actualAed = $actualByCategory[$b['category']] ?? 0.0;
-            $pct       = $budgetAed > 0 ? min(100, (int)round(($actualAed / $budgetAed) * 100)) : 0;
+            $budgetAed = round($this->projService->toAed((float)$b['amount'], $b['currency']), 2);
+            $actualAed = round($variableByCat[$b['category']]['aed'] ?? 0.0, 2);
+            $pct       = $budgetAed > 0 ? (int)round(($actualAed / $budgetAed) * 100) : 0;
+            $diff      = round($budgetAed - $actualAed, 2);
+            $budgetSum += $budgetAed;
 
-            $summary[] = [
+            $row = [
                 'id'         => $b['id'],
                 'category'   => $b['category'],
+                'label'      => __t($categories[$b['category']] ?? 'expense.cat.uncategorized'),
                 'amount'     => $b['amount'],
                 'currency'   => $b['currency'],
-                'budget_aed' => round($budgetAed, 2),
-                'actual_aed' => round($actualAed, 2),
+                'budget_aed' => $budgetAed,
+                'actual_aed' => $actualAed,
+                'count'      => (int)($variableByCat[$b['category']]['count'] ?? 0),
                 'pct'        => $pct,
+                'bar'        => min(100, $pct),
+                'over'       => $diff < 0,
+                'diff'       => abs($diff),
             ];
+            if ($row['over']) {
+                $overList[] = $row;
+            }
+            $summary[] = $row;
         }
+
+        $variableTotal    = round($variableTotal, 2);
+        $budgetSum        = round($budgetSum, 2);
+        $unusedCategories = $this->model->unusedCategories($userId);
+        $budget           = null;
 
         $activePage = 'budgets';
         $pageTitle  = __t('budget.title');
+        $pageCss    = ['budgets'];
         require ROOT_PATH . '/views/budgets/index.php';
     }
 

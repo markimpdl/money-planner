@@ -9,9 +9,10 @@ $controller = new ProfileController();
 $action     = $_POST['action'] ?? $_GET['action'] ?? 'index';
 
 switch ($action) {
-    case 'update_profile':   $controller->updateProfile();   break;
-    case 'change_password':  $controller->changePassword();  break;
-    case 'update_photo':     $controller->updatePhoto();     break;
-    case 'update_privacy':   $controller->updatePrivacy();   break;
-    default:                 $controller->index();
+    case 'update_profile':     $controller->updateProfile();     break;
+    case 'update_preferences': $controller->updatePreferences(); break;
+    case 'change_password':    $controller->changePassword();    break;
+    case 'update_photo':       $controller->updatePhoto();       break;
+    case 'update_privacy':     $controller->updatePrivacy();     break;
+    default:                   $controller->index();
 }

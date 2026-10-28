@@ -1,0 +1,12 @@
+/* OrtoFin — Orçamentos */
+.bdg{padding:0 24px}
+.bdg .empty{padding:24px 0}
+.brow{display:grid;grid-template-columns:180px minmax(0,1fr) 260px;gap:24px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.brow:first-child{border-top:0}
+.brow .bend{display:flex;align-items:center;justify-content:flex-end;gap:12px;text-align:right}
+.brow .bacts{display:inline-flex;gap:2px}
+.brow .bacts form{display:inline}
+@media (max-width:640px){
+  .bdg{padding:0 16px}
+  .brow .bend{flex-direction:column;align-items:flex-end;gap:4px}
+}

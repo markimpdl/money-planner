@@ -99,4 +99,23 @@ class Person
         );
         return $stmt->execute([$id, $userId]);
     }
+
+    /** Total de receitas + despesas vinculadas a cada pessoa: [person_id => n]. */
+    public function entryCounts(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT person_id, COUNT(*) AS n FROM (
+                 SELECT person_id FROM incomes  WHERE user_id = ? AND person_id IS NOT NULL
+                 UNION ALL
+                 SELECT person_id FROM expenses WHERE user_id = ? AND person_id IS NOT NULL
+             ) t
+             GROUP BY person_id'
+        );
+        $stmt->execute([$userId, $userId]);
+        $out = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $out[(int)$row['person_id']] = (int)$row['n'];
+        }
+        return $out;
+    }
 }

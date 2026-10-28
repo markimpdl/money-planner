@@ -1,0 +1,81 @@
+/* OrtoFin — Visão geral */
+
+/* Troca de moeda (segmentado) */
+.curseg{display:flex;background:var(--soft);border-radius:6px;padding:3px;flex-wrap:wrap}
+.curseg a{font-size:13px;border-radius:4px;padding:6px 12px;color:var(--ink);text-decoration:none;line-height:1.2}
+.curseg a:hover{background:var(--hover)}
+.curseg a.on,.curseg a.on:hover{background:var(--inv-bg);color:var(--inv-ink);font-weight:500}
+
+/* Faixa de patrimônio: 5 colunas */
+.dash-bal{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dash-bal .k a{color:inherit;text-decoration:none}
+.dash-bal .k a:hover{text-decoration:underline}
+.dash-bal .v{font-size:20px;font-weight:500}
+
+/* Abas com valor */
+.dtabs{display:flex;gap:40px;flex-wrap:wrap}
+.dtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 0 8px;text-align:left;font-family:inherit;cursor:pointer;color:var(--ink)}
+.dtabs button .t{display:block;font-size:13px;color:var(--muted)}
+.dtabs button .v{display:block;font-size:24px;font-weight:400;letter-spacing:-.01em}
+.dtabs button[aria-selected=true]{border-bottom-color:var(--ink)}
+.dtabs button[aria-selected=true] .t{color:var(--ink)}
+.dtabs button[aria-selected=true] .v{font-weight:600}
+
+/* Gráfico de linha */
+.dchart{margin-top:20px}
+.dchart .plot{position:relative;height:220px;margin-left:56px}
+.dchart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dchart .grid{stroke:var(--line);stroke-width:1}
+.dchart .line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.dchart .gl{position:absolute;left:-56px;width:50px;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dchart .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent)}
+.dchart .xl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:8px 0 0 56px;font-size:12px;color:var(--muted);text-align:center}
+.dash-cmp{margin-top:16px}
+
+/* As duas casas */
+.hbar{display:flex;height:10px;margin:4px 0 16px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.hbar i{display:block;height:100%}
+.houses{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}
+.houses .hn{font-weight:500;display:flex;align-items:center;gap:6px}
+.houses .hn .muted{font-weight:400}
+.houses .sw-c{width:10px;height:10px;border-radius:2px;flex:none}
+.houses .ht{margin:2px 0 0;font-size:20px;font-weight:500}
+.houses .small.muted{margin-bottom:10px}
+.houses .kv>span:first-child{color:var(--ink)}
+.houses .kv:first-of-type{border-top:1px solid var(--line)}
+.houses .hi-more{margin:8px 0 0}
+
+/* Orto */
+.orto-box{margin-top:20px;background:var(--ground);border-radius:6px;padding:14px 16px}
+.orto-box .inp{height:36px}
+
+.dash-price{font-size:20px;font-weight:600}
+
+@media (max-width:1100px){
+  .dash-bal{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dash-bal>div:nth-child(4){border-left:0}
+  .dash-bal>div:nth-child(n+4){border-top:1px solid var(--line)}
+}
+@media (max-width:860px){
+  .dash-bal>div:nth-child(4){border-left:1px solid var(--line)}
+  .dash-bal>div:nth-child(5){border-left:0;grid-column:1 / -1}
+}
+@media (max-width:640px){
+  .dtabs{flex-direction:column;gap:12px}
+  .dtabs button{align-self:flex-start}
+  .dchart .plot{height:180px;margin-left:44px}
+  .dchart .gl{left:-44px;width:40px}
+  .dchart .xl{margin-left:44px;font-size:11px}
+  .dchart .xl span:nth-child(even){visibility:hidden}
+}
+
+.dash-up td.c-amt,.dash-up td.c-meta,.dash-cmp td,.houses .kv>span:last-child{white-space:nowrap}
+.dash-up .dd{display:none}
+@media (max-width:640px){
+  .dash-up .dd{display:inline}
+  .dash-cmp td{white-space:normal}
+}
+@media (max-width:640px){
+  .dash-bal>div{padding:14px 16px}
+  .dash-bal .v{font-size:16px;white-space:nowrap}
+}

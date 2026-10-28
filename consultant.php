@@ -18,6 +18,9 @@ switch ($action) {
     case 'cancel':
         $controller->cancel();
         break;
+    case 'token':
+        $controller->token();
+        break;
     case 'clear':
         $controller->clear();
         break;

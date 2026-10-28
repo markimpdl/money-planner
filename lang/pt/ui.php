@@ -1,0 +1,81 @@
+<?php
+// =============================================================
+// OrtoFin — textos da estrutura (menu, tema, PWA, componentes)
+// =============================================================
+return [
+    'nav.main'           => 'Principal',
+    'nav.skip'           => 'Pular para o conteúdo',
+    'nav.quick_orto'     => 'Registrar com o Orto',
+    'nav.group_wealth'   => 'Patrimônio',
+    'nav.group_account'  => 'Família e conta',
+    'nav.group_admin'    => 'Administração',
+    'nav.admin'          => 'Painel administrativo',
+
+    'plan.free_name'     => 'Grátis',
+    'plan.premium_name'  => 'Premium',
+
+    'theme.toggle'       => 'Alternar tema claro e escuro',
+    'theme.light'        => 'Claro',
+    'theme.dark'         => 'Escuro',
+    'theme.system'       => 'Igual ao aparelho',
+
+    'btn.close'          => 'Fechar',
+    'btn.show'           => 'Mostrar',
+    'btn.hide'           => 'Ocultar',
+    'btn.copy'           => 'Copiar',
+    'btn.copied'         => 'Copiado',
+    'btn.back'           => 'Voltar',
+
+    'pub.home_link'      => 'OrtoFin, voltar ao início',
+
+    'pwa.title'          => 'Instalar o OrtoFin',
+    'pwa.subtitle'       => 'Abre direto da tela inicial, como um app.',
+    'pwa.android_text'   => 'Registre gastos com o Orto em segundos, mesmo com sinal fraco.',
+    'pwa.install'        => 'Instalar',
+    'pwa.later'          => 'Agora não',
+    'pwa.ok'             => 'Entendi',
+    'pwa.install_app'    => 'Instalar app',
+    'pwa.ios_step1'      => 'Toque em Compartilhar, na barra do Safari.',
+    'pwa.ios_step2'      => 'Escolha Adicionar à Tela de Início.',
+    'pwa.ios_step3'      => 'Toque em Adicionar.',
+
+    'btn.filter'         => 'Filtrar',
+    'lbl.in_aed'         => 'Em AED',
+    'lbl.origin'         => 'Origem',
+    'lbl.until'          => 'até :date',
+    'lbl.family'         => 'Família',
+    'lbl.since'          => 'desde :date',
+    'origin.manual'      => 'Manual',
+    'origin.orto'        => 'Orto',
+    'origin.reserve'     => 'Reserva',
+    'origin.auto'        => 'Automático',
+    'origin.via_orto'    => 'via Orto',
+
+    'currency.name.AED'  => 'Dirham',
+    'currency.name.BRL'  => 'Real',
+    'currency.name.USD'  => 'Dólar',
+    'currency.name.EUR'  => 'Euro',
+    'currency.name.GBP'  => 'Libra',
+    'currency.name.INR'  => 'Rupia',
+
+    'month.long.1' => 'janeiro',
+    'month.long.2' => 'fevereiro',
+    'month.long.3' => 'março',
+    'month.long.4' => 'abril',
+    'month.long.5' => 'maio',
+    'month.long.6' => 'junho',
+    'month.long.7' => 'julho',
+    'month.long.8' => 'agosto',
+    'month.long.9' => 'setembro',
+    'month.long.10' => 'outubro',
+    'month.long.11' => 'novembro',
+    'month.long.12' => 'dezembro',
+
+    'income.lead'               => 'Em :month entraram :amount.',
+    'income.list_label'         => 'Lista de receitas',
+    'income.show_from_reserves' => 'Mostrar receitas geradas por reservas',
+    'income.count'              => ':n receita(s)',
+    'income.col_period'         => 'Data ou período',
+    'income.period_recurring'   => 'todo dia :day, desde :since',
+    'income.locked_hint'        => 'criada pela reserva, não editável',
+];

@@ -7,6 +7,7 @@ require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Person.php';
 require_once ROOT_PATH . '/services/AuditService.php';
 require_once ROOT_PATH . '/services/EntryValidator.php';
+require_once ROOT_PATH . '/services/ProjectionService.php';
 
 class IncomeController
 {
@@ -47,6 +48,15 @@ class IncomeController
         $firstYear     = $firstDate ? (int)substr($firstDate, 0, 4) : (int)date('Y');
         $availableYears = range(min($firstYear, (int)date('Y')), (int)date('Y') + 2);
         rsort($availableYears);
+
+        // Frase do cabeçalho: total do mês selecionado (ou do mês atual em "ver tudo").
+        $projection      = new ProjectionService();
+        $rate            = $projection->getRate();
+        $headerYear      = $selectedYear  ?? (int)date('Y');
+        $headerMonth     = $selectedMonth ?? (int)date('n');
+        $monthIncomeAed  = $projection->monthTotals($userId, $headerYear, $headerMonth)['income'];
+        $toAed           = fn(float $amount, string $currency): float => $projection->toAed($amount, $currency);
+        $people          = $this->personModel->active($userId);
 
         $activePage = 'incomes';
         $pageTitle  = __t('income.title');

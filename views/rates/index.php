@@ -1,228 +1,130 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Cotações
+// Variáveis: $rate, $fiatRows, $cryptoRows, $history, $indexes,
+// $hasIndexes, $rateDate, $rateIsToday.
+// =============================================================
+require ROOT_PATH . '/views/layouts/header.php';
 
-<div class="page-header d-flex justify-content-between align-items-center">
-    <div>
-        <h2 class="mb-0 fw-bold"><?= __t('rates.title') ?></h2>
-        <p class="text-muted mb-0 small"><?= __t('rates.subtitle') ?></p>
-    </div>
-    <a href="<?= APP_URL ?>/rates.php?action=refresh" class="btn btn-outline-primary">
-        <i class="bi bi-arrow-clockwise me-1"></i> <?= __t('rates.update') ?>
-    </a>
-</div>
+$refreshForm = static function (string $class, string $label): string {
+    return '<form method="post" action="' . APP_URL . '/rates.php" style="margin:0">'
+         . csrf_field()
+         . '<input type="hidden" name="action" value="refresh">'
+         . '<button type="submit" class="' . $class . '">' . icon('refresh', 16) . e($label) . '</button>'
+         . '</form>';
+};
+?>
 
-<?php if ($message): ?>
-    <div class="alert alert-<?= $messageType ?> d-flex align-items-center gap-2">
-        <i class="bi bi-<?= $messageType === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill' ?>"></i>
-        <span><?= e($message) ?></span>
-    </div>
-<?php endif; ?>
+<header class="ph">
+  <div>
+    <h1><?= e(__t('fx.title')) ?></h1>
+    <p class="lead">
+      <?= e(__t('fx.lead')) ?>
+      <?php if ($rateDate): ?>
+        <?= __t($rateIsToday ? 'fx.lead_today' : 'fx.lead_date', ['date' => '<strong class="num">' . e(date_fmt($rateDate)) . '</strong>']) ?>
+      <?php endif; ?>
+    </p>
+  </div>
+  <div class="acts">
+    <?= theme_toggle() ?>
+    <?= $refreshForm('bs', __t('fx.refresh')) ?>
+  </div>
+</header>
 
 <?php if (!$rate): ?>
-    <div class="alert alert-warning d-flex align-items-center gap-2">
-        <i class="bi bi-exclamation-triangle-fill"></i>
-        <span>
-            <?= __t('rates.no_rates') ?>
-            <a href="<?= APP_URL ?>/rates.php?action=refresh"><?= __t('rates.fetch_now') ?></a>
-        </span>
-    </div>
+  <section class="card pad">
+    <p><?= e(__t('rates.no_rates')) ?></p>
+    <div class="mt16"><?= $refreshForm('bp', __t('fx.refresh')) ?></div>
+  </section>
 <?php else: ?>
 
-<!-- Cards de cotação -->
-<div class="row g-3 mb-4">
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <div class="fs-1 mb-2">🇺🇸 → 🇦🇪</div>
-                <div class="text-muted small mb-1">USD → AED</div>
-                <div class="fw-bold fs-4">
-                    <?= number_format((float)$rate['usd_to_aed'], 4) ?>
-                </div>
-                <div class="text-muted small">1 USD = <?= number_format((float)$rate['usd_to_aed'], 4) ?> AED</div>
-            </div>
-        </div>
+  <section class="card list" aria-label="<?= e(__t('fx.title')) ?>">
+    <div class="scroll">
+      <table class="tbl num">
+        <thead>
+          <tr>
+            <th scope="col"><?= e(__t('fx.col_currency')) ?></th>
+            <th scope="col" class="r"><?= e(__t('fx.col_per_aed')) ?></th>
+            <th scope="col" class="r"><?= e(__t('fx.col_unit')) ?></th>
+            <th scope="col"><?= e(__t('fx.col_source')) ?></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($fiatRows as $r): ?>
+            <tr>
+              <td class="c-main"><strong><?= e($r['code']) ?></strong> <span class="muted"><?= e($r['name']) ?></span></td>
+              <td class="r c-amt"><?= e($r['per_aed']) ?></td>
+              <td class="r c-meta" data-k="<?= e(__t('fx.col_unit')) ?>"><?= e($r['in_aed']) ?></td>
+              <td class="c-meta muted"><?= e($r['source']) ?></td>
+            </tr>
+          <?php endforeach; ?>
+          <?php foreach ($cryptoRows as $r): ?>
+            <tr>
+              <td class="c-main"><strong><?= e($r['code']) ?></strong> <span class="muted"><?= e($r['name']) ?></span></td>
+              <td class="r c-amt"><?= e($r['per_aed']) ?></td>
+              <td class="r c-meta" data-k="<?= e(__t('fx.col_unit')) ?>"><?= e($r['in_aed']) ?>
+                <span class="sub"><?= e($r['in_usd']) ?></span></td>
+              <td class="c-meta muted"><?= e($r['source']) ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
     </div>
+    <p class="hint"><?= e(__t('fx.peg_note')) ?></p>
+  </section>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <div class="fs-1 mb-2">🇧🇷 → 🇦🇪</div>
-                <div class="text-muted small mb-1">BRL → AED</div>
-                <div class="fw-bold fs-4">
-                    <?= number_format((float)$rate['brl_to_aed'], 4) ?>
-                </div>
-                <div class="text-muted small">1 BRL = <?= number_format((float)$rate['brl_to_aed'], 4) ?> AED</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <div class="fs-1 mb-2">🇮🇳 → 🇦🇪</div>
-                <div class="text-muted small mb-1">INR → AED</div>
-                <div class="fw-bold fs-4">
-                    <?= number_format((float)$rate['inr_to_aed'], 4) ?>
-                </div>
-                <div class="text-muted small">1 INR = <?= number_format((float)$rate['inr_to_aed'], 4) ?> AED</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <div class="fs-1 mb-2">🇪🇺 → 🇦🇪</div>
-                <div class="text-muted small mb-1">EUR → AED</div>
-                <div class="fw-bold fs-4">
-                    <?= number_format((float)$rate['eur_to_aed'], 4) ?>
-                </div>
-                <div class="text-muted small">1 EUR = <?= number_format((float)$rate['eur_to_aed'], 4) ?> AED</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <div class="fs-1 mb-2">🇬🇧 → 🇦🇪</div>
-                <div class="text-muted small mb-1">GBP → AED</div>
-                <div class="fw-bold fs-4">
-                    <?= number_format((float)$rate['gbp_to_aed'], 4) ?>
-                </div>
-                <div class="text-muted small">1 GBP = <?= number_format((float)$rate['gbp_to_aed'], 4) ?> AED</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <div class="fs-1 mb-2">₿ → 🇺🇸</div>
-                <div class="text-muted small mb-1">BTC → USD</div>
-                <div class="fw-bold fs-4">
-                    $ <?= number_format((float)$rate['btc_to_usd'], 2, ',', '.') ?>
-                </div>
-                <div class="text-muted small">1 BTC = $ <?= number_format((float)$rate['btc_to_usd'], 2, ',', '.') ?></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <div class="fs-1 mb-2">₿ → 🇦🇪</div>
-                <div class="text-muted small mb-1">BTC → AED</div>
-                <div class="fw-bold fs-4">
-                    <?= number_format((float)$rate['btc_to_aed'], 2, ',', '.') ?>
-                </div>
-                <div class="text-muted small">1 BTC = <?= number_format((float)$rate['btc_to_aed'], 2, ',', '.') ?> AED</div>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<div class="d-flex align-items-center gap-2 text-muted small mb-4">
-    <i class="bi bi-clock"></i>
-    <?= __t('rates.date') ?> <strong><?= date('d/m/Y', strtotime($rate['rate_date'])) ?></strong>
-    &nbsp;|&nbsp; <?= __t('rates.saved') ?> <strong><?= date('d/m/Y H:i', strtotime($rate['created_at'])) ?></strong>
-</div>
-
-<!-- Brazilian Financial Indexes -->
-<?php if (!empty($indexes) && ($indexes['CDI'] ?? 0) > 0): ?>
-<div class="card mb-4">
-  <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
-    <span>
-      <span class="fi fi-br me-1"></span>
-      <i class="bi bi-bank me-2 text-success"></i><?= __t('rates.indexes_title') ?>
-    </span>
-    <?php if ($indexes['reference_date']): ?>
-      <span class="text-muted small">
-        <?= __t('rates.index_updated', ['date' => date('d/m/Y', strtotime($indexes['reference_date']))]) ?>
-      </span>
-    <?php endif; ?>
-  </div>
-  <div class="card-body">
-    <div class="row g-3 mb-3">
-      <div class="col-sm-4">
-        <div class="card h-100 border-success-subtle bg-success-subtle">
-          <div class="card-body text-center py-3">
-            <div class="fs-4 mb-1">🇧🇷</div>
-            <div class="text-muted small mb-1"><?= __t('rates.index_cdi') ?></div>
-            <div class="fw-bold fs-4 text-success"><?= number_format((float)($indexes['CDI'] ?? 0), 2) ?>%</div>
-            <div class="text-muted small"><?= __t('rates.index_period_annual') ?></div>
-          </div>
-        </div>
+  <?php if ($hasIndexes): ?>
+    <section class="card" aria-labelledby="fx-idx">
+      <div class="card-head fx-head">
+        <h2 id="fx-idx"><?= e(__t('rates.indexes_title')) ?></h2>
+        <p class="muted small"><?= e(__t('fx.indexes_source', ['date' => date_fmt($indexes['reference_date'])])) ?></p>
       </div>
-      <div class="col-sm-4">
-        <div class="card h-100 border-primary-subtle bg-primary-subtle">
-          <div class="card-body text-center py-3">
-            <div class="fs-4 mb-1">🇧🇷</div>
-            <div class="text-muted small mb-1"><?= __t('rates.index_selic') ?></div>
-            <div class="fw-bold fs-4 text-primary"><?= number_format((float)($indexes['SELIC'] ?? 0), 2) ?>%</div>
-            <div class="text-muted small"><?= __t('rates.index_period_annual') ?></div>
+      <div class="kpis fx-kpis">
+        <?php foreach (['CDI' => 'rates.index_cdi', 'SELIC' => 'rates.index_selic', 'IPCA' => 'rates.index_ipca'] as $k => $labelKey): ?>
+          <div>
+            <p class="k"><?= e(__t($labelKey)) ?></p>
+            <p class="v"><?= e(num_fmt((float)($indexes[$k] ?? 0))) ?>%</p>
+            <p class="d"><?= e(__t('rates.index_period_annual')) ?></p>
           </div>
-        </div>
+        <?php endforeach; ?>
       </div>
-      <div class="col-sm-4">
-        <div class="card h-100 border-warning-subtle bg-warning-subtle">
-          <div class="card-body text-center py-3">
-            <div class="fs-4 mb-1">🇧🇷</div>
-            <div class="text-muted small mb-1"><?= __t('rates.index_ipca') ?></div>
-            <div class="fw-bold fs-4 text-warning"><?= number_format((float)($indexes['IPCA'] ?? 0), 2) ?>%</div>
-            <div class="text-muted small"><?= __t('rates.index_period_annual') ?></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="text-muted small">
-      <i class="bi bi-info-circle me-1"></i><?= __t('rates.indexes_note') ?>
-    </div>
-  </div>
-</div>
-<?php endif; ?>
+      <p class="hint fx-foot"><?= e(__t('rates.indexes_note')) ?></p>
+    </section>
+  <?php endif; ?>
 
-<!-- Histórico -->
-<?php if (!empty($history)): ?>
-    <h5 class="fw-bold mb-3"><?= __t('rates.history') ?></h5>
-    <div class="card">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th><?= __t('rates.col_date') ?></th>
-                            <th>USD → AED</th>
-                            <th>BRL → AED</th>
-                            <th>INR → AED</th>
-                            <th>EUR → AED</th>
-                            <th>GBP → AED</th>
-                            <th>BTC → USD</th>
-                            <th>BTC → AED</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($history as $h): ?>
-                            <tr>
-                                <td class="fw-semibold small">
-                                    <?= date('d/m/Y', strtotime($h['rate_date'])) ?>
-                                </td>
-                                <td class="small"><?= number_format((float)$h['usd_to_aed'], 4) ?></td>
-                                <td class="small"><?= number_format((float)$h['brl_to_aed'], 4) ?></td>
-                                <td class="small"><?= number_format((float)($h['inr_to_aed'] ?? 0), 4) ?></td>
-                                <td class="small"><?= number_format((float)($h['eur_to_aed'] ?? 0), 4) ?></td>
-                                <td class="small"><?= number_format((float)($h['gbp_to_aed'] ?? 0), 4) ?></td>
-                                <td class="small">$ <?= number_format((float)$h['btc_to_usd'], 2, ',', '.') ?></td>
-                                <td class="small"><?= number_format((float)$h['btc_to_aed'], 2, ',', '.') ?> AED</td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-<?php endif; ?>
+  <?php if (!empty($history)): ?>
+    <details class="card list fx-hist">
+      <summary><?= e(__t('fx.history', ['n' => count($history)])) ?></summary>
+      <div class="scroll mt8">
+        <table class="tbl num">
+          <thead>
+            <tr>
+              <th scope="col"><?= e(__t('rates.col_date')) ?></th>
+              <th scope="col" class="r">USD</th>
+              <th scope="col" class="r">BRL</th>
+              <th scope="col" class="r">EUR</th>
+              <th scope="col" class="r">GBP</th>
+              <th scope="col" class="r">INR</th>
+              <th scope="col" class="r">BTC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($history as $h): ?>
+              <tr>
+                <td class="c-main"><?= e(date_fmt($h['rate_date'])) ?></td>
+                <td class="r c-meta" data-k="USD">AED <?= e(num_fmt((float)$h['usd_to_aed'], 4)) ?></td>
+                <td class="r c-meta" data-k="BRL">AED <?= e(num_fmt((float)$h['brl_to_aed'], 4)) ?></td>
+                <td class="r c-meta" data-k="EUR">AED <?= e(num_fmt((float)($h['eur_to_aed'] ?? 0), 4)) ?></td>
+                <td class="r c-meta" data-k="GBP">AED <?= e(num_fmt((float)($h['gbp_to_aed'] ?? 0), 4)) ?></td>
+                <td class="r c-meta" data-k="INR">AED <?= e(num_fmt((float)($h['inr_to_aed'] ?? 0), 4)) ?></td>
+                <td class="r c-meta" data-k="BTC">AED <?= e(num_fmt((float)$h['btc_to_aed'])) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  <?php endif; ?>
 
 <?php endif; ?>
 

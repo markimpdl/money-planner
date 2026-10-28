@@ -8,22 +8,22 @@ return [
     // =========================================================
     // Navigation
     // =========================================================
-    'nav.dashboard'   => 'Dashboard',
+    'nav.dashboard'   => 'Overview',
     'nav.people'      => 'People',
     'nav.incomes'     => 'Incomes',
     'nav.expenses'    => 'Expenses',
     'nav.budgets'     => 'Budgets',
     'nav.reserves'    => 'Reserves',
     'nav.btc'         => 'BTC',
-    'nav.assets'      => 'Assets',
+    'nav.assets'      => 'Property and assets',
     'nav.rates'       => 'Exchange Rates',
     'nav.projections' => 'Projections',
     'nav.statement'   => 'Statement',
     'nav.logout'      => 'Logout',
     'nav.toggle_lang' => 'Português',
     'nav.tools'       => 'Tools',
-    'nav.consultant'  => 'Consultant',
-    'nav.audit'       => 'Audit log',
+    'nav.consultant'  => 'Orto',
+    'nav.audit'       => 'History',
 
     // =========================================================
     // Financial Consultant

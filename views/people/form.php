@@ -1,60 +1,40 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Pessoa: nova / editar
+// Variáveis: $person (array|null), $errors.
+// =============================================================
+require ROOT_PATH . '/views/layouts/header.php';
 
-<div class="page-header">
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb mb-1">
-      <li class="breadcrumb-item">
-        <a href="<?= APP_URL ?>/people.php" class="text-decoration-none"><?= __t('people.title') ?></a>
-      </li>
-      <li class="breadcrumb-item active"><?= $person ? __t('people.edit') : __t('people.new') ?></li>
-    </ol>
-  </nav>
-  <h4 class="mb-0 fw-bold"><?= $person ? __t('people.edit') : __t('people.new') ?></h4>
-</div>
+$isEdit = !empty($person['id']);
+$action = APP_URL . '/people.php?action=form' . ($isEdit ? '&id=' . (int)$person['id'] : '');
+?>
 
-<div class="row justify-content-center">
-  <div class="col-lg-5">
-    <div class="card">
-      <div class="card-body p-4">
-
-        <?php if (!empty($errors)): ?>
-          <div class="alert alert-danger">
-            <ul class="mb-0 ps-3">
-              <?php foreach ($errors as $err): ?>
-                <li><?= e($err) ?></li>
-              <?php endforeach; ?>
-            </ul>
-          </div>
-        <?php endif; ?>
-
-        <form method="POST"
-              action="<?= APP_URL ?>/people.php?action=form<?= $person ? '&id=' . $person['id'] : '' ?>">
-          <?= csrf_field() ?>
-
-          <div class="mb-4">
-            <label for="name" class="form-label fw-semibold">
-              <?= __t('lbl.name') ?> <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="name" name="name" class="form-control form-control-lg"
-                   value="<?= e($person['name'] ?? '') ?>"
-                   placeholder="<?= __t('people.name_placeholder') ?>" maxlength="100" required autofocus>
-            <div class="form-text"><?= __t('people.name_hint') ?></div>
-          </div>
-
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">
-              <i class="bi bi-check-lg me-1"></i>
-              <?= $person ? __t('btn.save') : __t('btn.create') ?>
-            </button>
-            <a href="<?= APP_URL ?>/people.php" class="btn btn-outline-secondary">
-              <i class="bi bi-x-lg me-1"></i> <?= __t('btn.cancel') ?>
-            </a>
-          </div>
-
-        </form>
-      </div>
-    </div>
+<header class="ph">
+  <div>
+    <p class="small"><a href="<?= APP_URL ?>/people.php"><?= e(__t('ppl.title')) ?></a></p>
+    <h1><?= e($isEdit ? __t('ppl.edit') : __t('ppl.new')) ?></h1>
   </div>
-</div>
+  <div class="acts"><?= theme_toggle() ?></div>
+</header>
+
+<?php if (!empty($errors)): ?>
+  <div class="errors" role="alert"><ul><?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?></ul></div>
+<?php endif; ?>
+
+<section class="card pad">
+  <form method="post" action="<?= $action ?>" class="form-grid" style="align-items:start">
+    <?= csrf_field() ?>
+    <div class="fld span2">
+      <label for="name"><?= e(__t('lbl.name')) ?></label>
+      <input type="text" id="name" name="name" maxlength="100" required autofocus
+             value="<?= e($person['name'] ?? '') ?>" placeholder="<?= e(__t('ppl.name_ph')) ?>">
+      <p class="hint"><?= e(__t('ppl.name_hint')) ?></p>
+    </div>
+    <div class="form-acts full">
+      <button type="submit" class="bp"><?= e($isEdit ? __t('btn.save') : __t('btn.create')) ?></button>
+      <a class="bs" href="<?= APP_URL ?>/people.php"><?= e(__t('btn.cancel')) ?></a>
+    </div>
+  </form>
+</section>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

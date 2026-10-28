@@ -1,340 +1,159 @@
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// =============================================================
+// OrtoFin — Reserva: nova / editar
+// Variáveis: $reserve (array|null), $types, $errors, $isEdit, $indexes.
+// =============================================================
+$pageCss = ['reserves'];
+require ROOT_PATH . '/views/layouts/header.php';
+if (!$reserve) ga_emit_event('add_reserve_started');
 
-<?php if (!$reserve) ga_emit_event('add_reserve_started'); ?>
+$yieldOn   = !empty($reserve['yield_enabled']);
+$yieldType = $reserve['yield_type'] ?? 'fixed';
+if (!in_array($yieldType, ['fixed', 'cdi', 'selic', 'ipca_plus'], true)) {
+    $yieldType = 'fixed';
+}
+$rateLabels = [
+    'fixed'     => __t('rsv.rate_fixed'),
+    'cdi'       => __t('rsv.rate_cdi'),
+    'selic'     => __t('rsv.rate_selic'),
+    'ipca_plus' => __t('rsv.rate_ipca'),
+];
+$rateHints = [
+    'fixed'     => __t('yield.example.fixed_monthly') . ' · ' . __t('yield.example.fixed_annual'),
+    'cdi'       => __t('yield.example.cdi') . ' · ' . __t('yield.index_current', ['name' => 'CDI', 'value' => num_fmt((float)($indexes['CDI'] ?? 10.40), 2)]),
+    'selic'     => __t('yield.example.selic') . ' · ' . __t('yield.index_current', ['name' => 'SELIC', 'value' => num_fmt((float)($indexes['SELIC'] ?? 10.50), 2)]),
+    'ipca_plus' => __t('yield.example.ipca') . ' · ' . __t('yield.index_current', ['name' => 'IPCA', 'value' => num_fmt((float)($indexes['IPCA'] ?? 4.83), 2)]),
+];
+$action = APP_URL . '/reserves.php?action=form' . ($isEdit ? '&id=' . (int)$reserve['id'] : '');
+?>
 
-<div class="page-header">
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb mb-1">
-      <li class="breadcrumb-item">
-        <a href="<?= APP_URL ?>/reserves.php" class="text-decoration-none"><?= __t('reserve.title') ?></a>
-      </li>
-      <li class="breadcrumb-item active"><?= $reserve ? __t('reserve.edit') : __t('reserve.new') ?></li>
-    </ol>
-  </nav>
-  <h4 class="mb-0 fw-bold"><?= $reserve ? __t('reserve.edit') : __t('reserve.new') ?></h4>
-</div>
+<header class="ph">
+  <div>
+    <p class="small"><a href="<?= APP_URL ?>/reserves.php<?= $isEdit ? '?action=movements&id=' . (int)$reserve['id'] : '' ?>"><?= e(__t('reserve.title')) ?></a></p>
+    <h1><?= e($isEdit ? __t('rsv.edit') : __t('rsv.new')) ?></h1>
+  </div>
+  <div class="acts"><?= theme_toggle() ?></div>
+</header>
 
-<div class="row justify-content-center">
-  <div class="col-lg-6">
-    <div class="card">
-      <div class="card-body p-4">
+<?php if (!empty($errors)): ?>
+  <div class="errors" role="alert"><ul><?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?></ul></div>
+<?php endif; ?>
 
-        <?php if (!empty($errors)): ?>
-          <div class="alert alert-danger">
-            <ul class="mb-0 ps-3">
-              <?php foreach ($errors as $err): ?>
-                <li><?= e($err) ?></li>
-              <?php endforeach; ?>
-            </ul>
-          </div>
-        <?php endif; ?>
+<section class="card pad">
+  <form method="post" action="<?= $action ?>" id="reserveForm">
+    <?= csrf_field() ?>
+    <div class="form-grid">
+      <div class="fld span2">
+        <label for="name"><?= e(__t('lbl.name')) ?></label>
+        <input type="text" id="name" name="name" maxlength="100" required
+               value="<?= e($reserve['name'] ?? '') ?>" placeholder="<?= e(__t('rsv.name_ph')) ?>">
+      </div>
+      <div class="fld">
+        <label for="reserve_type"><?= e(__t('lbl.type')) ?></label>
+        <select id="reserve_type" name="reserve_type" required>
+          <?php foreach ($types as $key => $i18nKey): ?>
+            <option value="<?= e($key) ?>" <?= ($reserve['reserve_type'] ?? 'other') === $key ? 'selected' : '' ?>><?= e(__t($i18nKey)) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="fld">
+        <label for="currency"><?= e(__t('lbl.currency')) ?></label>
+        <select id="currency" name="currency" required>
+          <?php foreach (['AED', 'BRL', 'USD', 'EUR', 'GBP', 'INR'] as $cur): ?>
+            <option value="<?= $cur ?>" <?= ($reserve['currency'] ?? 'AED') === $cur ? 'selected' : '' ?>><?= e(__t('currency.name.' . $cur)) ?> (<?= $cur ?>)</option>
+          <?php endforeach; ?>
+        </select>
+      </div>
 
-        <form method="POST"
-              action="<?= APP_URL ?>/reserves.php?action=form<?= $reserve ? '&id=' . $reserve['id'] : '' ?>">
-          <?= csrf_field() ?>
+      <?php if (!$isEdit): ?>
+        <div class="fld">
+          <label for="balance"><?= e(__t('reserve.balance_label')) ?></label>
+          <input type="number" id="balance" name="balance" min="0" step="0.01" inputmode="decimal" required
+                 value="<?= e((string)($reserve['balance'] ?? '0.00')) ?>">
+          <p class="hint"><?= e(__t('reserve.balance_hint')) ?></p>
+        </div>
+        <fieldset class="fld span3 rsv-src" style="margin:0">
+          <legend class="lbl"><?= e(__t('reserve.from_balance_title')) ?></legend>
+          <label class="chk"><input type="radio" name="from_balance" value="0" <?= empty($reserve['from_balance']) ? 'checked' : '' ?>>
+            <?= e(__t('reserve.from_balance_no')) ?> <span class="muted"><?= e(__t('reserve.from_balance_no_hint')) ?></span></label>
+          <label class="chk"><input type="radio" name="from_balance" value="1" <?= !empty($reserve['from_balance']) ? 'checked' : '' ?>>
+            <?= e(__t('reserve.from_balance_yes')) ?> <span class="muted"><?= e(__t('reserve.from_balance_yes_hint')) ?></span></label>
+          <p class="hint"><?= e(__t('reserve.from_balance_hint')) ?></p>
+        </fieldset>
+      <?php else: ?>
+        <p class="notice full"><?= e(__t('rsv.form_balance_note')) ?>
+          <a href="<?= APP_URL ?>/reserves.php?action=movements&id=<?= (int)$reserve['id'] ?>"><?= e(__t('reserve.movements_btn')) ?></a></p>
+      <?php endif; ?>
+    </div>
 
-          <!-- Nome -->
-          <div class="mb-3">
-            <label for="name" class="form-label fw-semibold">
-              <?= __t('lbl.name') ?> <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="name" name="name" class="form-control"
-                   value="<?= e($reserve['name'] ?? '') ?>"
-                   placeholder="Ex: Fundo de emergência, Poupança viagem..."
-                   maxlength="100" required autofocus>
-          </div>
+    <div class="rsv-form-sec">
+      <h2><?= e(__t('rsv.yield_section')) ?></h2>
+      <label class="chk">
+        <span class="sw"><input type="checkbox" id="yield_enabled" name="yield_enabled" value="1" <?= $yieldOn ? 'checked' : '' ?>><span></span></span>
+        <?= e(__t('yield.enabled_label')) ?>
+      </label>
+      <p class="hint"><?= e(__t('yield.enabled_hint')) ?></p>
 
-          <!-- Tipo -->
-          <div class="mb-3">
-            <label for="reserve_type" class="form-label fw-semibold">
-              <?= __t('lbl.type') ?> <span class="text-danger">*</span>
-            </label>
-            <select id="reserve_type" name="reserve_type" class="form-select" required>
-              <?php foreach ($types as $key => $i18nKey): ?>
-                <option value="<?= $key ?>"
-                  <?= ($reserve['reserve_type'] ?? 'other') === $key ? 'selected' : '' ?>>
-                  <?= __t($i18nKey) ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-
-          <!-- Saldo inicial e Moeda (apenas na criação) -->
-          <?php if (!$reserve): ?>
-          <div class="row g-3 mb-3">
-            <div class="col-sm-7">
-              <label for="balance" class="form-label fw-semibold">
-                <?= __t('reserve.balance_label') ?> <span class="text-danger">*</span>
-              </label>
-              <input type="number" id="balance" name="balance" class="form-control"
-                     value="<?= e($reserve['balance'] ?? '0.00') ?>"
-                     placeholder="0.00" min="0" step="0.01" required>
-              <div class="form-text"><?= __t('reserve.balance_hint') ?></div>
-            </div>
-            <div class="col-sm-5">
-              <label for="currency" class="form-label fw-semibold">
-                <?= __t('lbl.currency') ?> <span class="text-danger">*</span>
-              </label>
-              <select id="currency" name="currency" class="form-select" required>
-                <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
-                  <option value="<?= $cur ?>"
-                    <?= ($reserve['currency'] ?? 'AED') === $cur ? 'selected' : '' ?>>
-                    <?= $cur ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-            </div>
-          </div>
-
-          <!-- Origem do saldo inicial -->
-          <div class="mb-4">
-            <label class="form-label fw-semibold"><?= __t('reserve.from_balance_title') ?></label>
-            <div class="d-flex gap-4">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="from_balance"
-                       id="from_balance_no" value="0"
-                       <?= !($reserve['from_balance'] ?? false) ? 'checked' : '' ?>>
-                <label class="form-check-label" for="from_balance_no">
-                  <?= __t('reserve.from_balance_no') ?> <span class="text-muted small"><?= __t('reserve.from_balance_no_hint') ?></span>
-                </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="from_balance"
-                       id="from_balance_yes" value="1"
-                       <?= ($reserve['from_balance'] ?? false) ? 'checked' : '' ?>>
-                <label class="form-check-label" for="from_balance_yes">
-                  <?= __t('reserve.from_balance_yes') ?> <span class="text-muted small"><?= __t('reserve.from_balance_yes_hint') ?></span>
-                </label>
-              </div>
-            </div>
-            <div class="form-text"><?= __t('reserve.from_balance_hint') ?></div>
-          </div>
-          <?php else: ?>
-          <!-- Edição: moeda editável, saldo via movimentações -->
-          <div class="mb-3">
-            <label for="currency" class="form-label fw-semibold">
-              <?= __t('lbl.currency') ?> <span class="text-danger">*</span>
-            </label>
-            <select id="currency" name="currency" class="form-select" required>
-              <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $cur): ?>
-                <option value="<?= $cur ?>"
-                  <?= ($reserve['currency'] ?? 'AED') === $cur ? 'selected' : '' ?>>
-                  <?= $cur ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="alert alert-info py-2 small mb-4">
-            <i class="bi bi-info-circle me-1"></i>
-            <?= str_replace(
-                ':link',
-                '<a href="' . APP_URL . '/reserves.php?action=movements&id=' . $reserve['id'] . '">' . __t('reserve.edit_balance_link') . '</a>',
-                __t('reserve.edit_balance_info')
-            ) ?>
-          </div>
-          <?php endif; ?>
-
-          <!-- ===================================================
-               YIELD PROJECTION
-               =================================================== -->
-          <hr class="my-4">
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" role="switch"
-                     id="yield_enabled" name="yield_enabled" value="1"
-                     <?= !empty($reserve['yield_enabled']) ? 'checked' : '' ?>>
-              <label class="form-check-label fw-semibold" for="yield_enabled">
-                <?= __t('yield.enabled_label') ?>
-              </label>
-            </div>
-            <div class="form-text"><?= __t('yield.enabled_hint') ?></div>
-          </div>
-
-          <!-- Yield fields (shown only when enabled) -->
-          <div id="yieldFields" class="<?= empty($reserve['yield_enabled']) ? 'd-none' : '' ?>">
-
-            <!-- Yield Type -->
-            <div class="mb-3">
-              <label for="yield_type" class="form-label fw-semibold">
-                <?= __t('yield.type_label') ?> <span class="text-danger">*</span>
-              </label>
-              <select id="yield_type" name="yield_type" class="form-select">
-                <option value="fixed"     <?= ($reserve['yield_type'] ?? '') === 'fixed'     ? 'selected' : '' ?>><?= __t('yield.type.fixed') ?></option>
-                <option value="cdi"       <?= ($reserve['yield_type'] ?? '') === 'cdi'       ? 'selected' : '' ?>><?= __t('yield.type.cdi') ?></option>
-                <option value="selic"     <?= ($reserve['yield_type'] ?? '') === 'selic'     ? 'selected' : '' ?>><?= __t('yield.type.selic') ?></option>
-                <option value="ipca_plus" <?= ($reserve['yield_type'] ?? '') === 'ipca_plus' ? 'selected' : '' ?>><?= __t('yield.type.ipca_plus') ?></option>
-              </select>
-            </div>
-
-            <!-- Fixed Rate fields -->
-            <div id="yieldFixed">
-              <div class="row g-3 mb-3">
-                <div class="col-sm-7">
-                  <label for="yield_rate_value" class="form-label fw-semibold">
-                    <?= __t('yield.rate_value_label') ?> (%) <span class="text-danger">*</span>
-                  </label>
-                  <input type="number" id="yield_rate_value" name="yield_rate_value"
-                         class="form-control"
-                         value="<?= e($reserve['yield_rate_value'] ?? '') ?>"
-                         placeholder="0.00" min="0.0001" step="0.0001">
-                </div>
-                <div class="col-sm-5">
-                  <label for="yield_frequency" class="form-label fw-semibold">
-                    <?= __t('yield.frequency_label') ?>
-                  </label>
-                  <select id="yield_frequency" name="yield_frequency" class="form-select">
-                    <option value="monthly" <?= ($reserve['yield_frequency'] ?? 'monthly') === 'monthly' ? 'selected' : '' ?>><?= __t('yield.frequency.monthly') ?></option>
-                    <option value="annual"  <?= ($reserve['yield_frequency'] ?? '') === 'annual'  ? 'selected' : '' ?>><?= __t('yield.frequency.annual') ?></option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- CDI fields -->
-            <div id="yieldCdi" class="d-none">
-              <div class="mb-3">
-                <label for="yield_rate_value_cdi" class="form-label fw-semibold">
-                  <?= __t('yield.cdi_pct_label') ?> (%) <span class="text-danger">*</span>
-                </label>
-                <input type="number" id="yield_rate_value_cdi" class="form-control"
-                       placeholder="110" min="0.01" step="0.01">
-                <div class="form-text">
-                  <?= __t('yield.example.cdi') ?>
-                  &nbsp;·&nbsp;
-                  <?= __t('yield.index_current', ['name' => 'CDI', 'value' => number_format((float)($indexes['CDI'] ?? 10.40), 2)]) ?>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle ms-1 small">
-                    <i class="bi bi-flag-fill me-1"></i><?= __t('yield.brazil_only_badge') ?>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- SELIC fields -->
-            <div id="yieldSelic" class="d-none">
-              <div class="mb-3">
-                <label for="yield_rate_value_selic" class="form-label fw-semibold">
-                  <?= __t('yield.selic_pct_label') ?> (%) <span class="text-danger">*</span>
-                </label>
-                <input type="number" id="yield_rate_value_selic" class="form-control"
-                       placeholder="100" min="0.01" step="0.01">
-                <div class="form-text">
-                  <?= __t('yield.example.selic') ?>
-                  &nbsp;·&nbsp;
-                  <?= __t('yield.index_current', ['name' => 'SELIC', 'value' => number_format((float)($indexes['SELIC'] ?? 10.50), 2)]) ?>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle ms-1 small">
-                    <i class="bi bi-flag-fill me-1"></i><?= __t('yield.brazil_only_badge') ?>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- IPCA + Rate fields -->
-            <div id="yieldIpca" class="d-none">
-              <div class="mb-3">
-                <label for="yield_rate_value_ipca" class="form-label fw-semibold">
-                  <?= __t('yield.ipca_rate_label') ?> (%) <span class="text-danger">*</span>
-                </label>
-                <input type="number" id="yield_rate_value_ipca" class="form-control"
-                       placeholder="6" min="0" step="0.01">
-                <div class="form-text">
-                  <?= __t('yield.example.ipca') ?>
-                  &nbsp;·&nbsp;
-                  <?= __t('yield.index_current', ['name' => 'IPCA', 'value' => number_format((float)($indexes['IPCA'] ?? 4.83), 2)]) ?>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle ms-1 small">
-                    <i class="bi bi-flag-fill me-1"></i><?= __t('yield.brazil_only_badge') ?>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Start Date -->
-            <div class="mb-3">
-              <label for="yield_start_date" class="form-label fw-semibold">
-                <?= __t('yield.start_date_label') ?>
-                <span class="text-muted fw-normal small"><?= __t('lbl.optional') ?></span>
-              </label>
-              <input type="date" id="yield_start_date" name="yield_start_date"
-                     class="form-control"
-                     value="<?= e($reserve['yield_start_date'] ?? '') ?>">
-              <div class="form-text"><?= __t('yield.start_date_hint') ?></div>
-            </div>
-
-            <!-- Calculation mode (read-only for now) -->
-            <input type="hidden" name="yield_mode" value="compound">
-            <div class="alert alert-secondary py-2 small">
-              <i class="bi bi-calculator me-1"></i>
-              <?= __t('yield.mode_compound_note') ?>
-            </div>
-
-          </div><!-- /yieldFields -->
-
-          <div class="d-flex gap-2 mt-4">
-            <button type="submit" class="btn btn-primary">
-              <i class="bi bi-check-lg me-1"></i>
-              <?= $reserve ? __t('btn.save') : __t('btn.create') ?>
-            </button>
-            <a href="<?= APP_URL ?>/reserves.php" class="btn btn-outline-secondary">
-              <i class="bi bi-x-lg me-1"></i> <?= __t('btn.cancel') ?>
-            </a>
-          </div>
-
-        </form>
+      <div class="form-grid mt16<?= $yieldOn ? '' : ' hidden' ?>" id="yieldFields">
+        <div class="fld">
+          <label for="yield_type"><?= e(__t('yield.type_label')) ?></label>
+          <select id="yield_type" name="yield_type">
+            <?php foreach (['fixed', 'cdi', 'selic', 'ipca_plus'] as $yt): ?>
+              <option value="<?= $yt ?>" <?= $yieldType === $yt ? 'selected' : '' ?>
+                      data-label="<?= e($rateLabels[$yt]) ?>" data-hint="<?= e($rateHints[$yt]) ?>"><?= e(__t('yield.type.' . $yt)) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="yield_rate_value" id="yieldRateLabel"><?= e($rateLabels[$yieldType]) ?></label>
+          <input type="number" id="yield_rate_value" name="yield_rate_value" min="0.0001" step="0.0001" inputmode="decimal"
+                 value="<?= e((string)($reserve['yield_rate_value'] ?? '')) ?>">
+          <p class="hint" id="yieldRateHint"><?= e($rateHints[$yieldType]) ?></p>
+        </div>
+        <div class="fld<?= $yieldType === 'fixed' ? '' : ' hidden' ?>" id="yieldFreq">
+          <label for="yield_frequency"><?= e(__t('yield.frequency_label')) ?></label>
+          <select id="yield_frequency" name="yield_frequency">
+            <option value="monthly" <?= ($reserve['yield_frequency'] ?? 'monthly') === 'monthly' ? 'selected' : '' ?>><?= e(__t('yield.frequency.monthly')) ?></option>
+            <option value="annual" <?= ($reserve['yield_frequency'] ?? '') === 'annual' ? 'selected' : '' ?>><?= e(__t('yield.frequency.annual')) ?></option>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="yield_start_date"><?= e(__t('yield.start_date_label')) ?></label>
+          <input type="date" id="yield_start_date" name="yield_start_date" value="<?= e($reserve['yield_start_date'] ?? '') ?>">
+          <p class="hint"><?= e(__t('yield.start_date_hint')) ?></p>
+        </div>
+        <p class="hint full"><?= e(__t('yield.mode_compound_note')) ?></p>
       </div>
     </div>
-  </div>
-</div>
 
+    <div class="form-acts mt24">
+      <button type="submit" class="bp"><?= e($isEdit ? __t('btn.save') : __t('btn.create')) ?></button>
+      <a class="bs" href="<?= APP_URL ?>/reserves.php<?= $isEdit ? '?action=movements&id=' . (int)$reserve['id'] : '' ?>"><?= e(__t('btn.cancel')) ?></a>
+    </div>
+  </form>
+</section>
 <script>
 (function () {
-    // Show/hide yield fields based on checkbox
-    const toggle = document.getElementById('yield_enabled');
-    const fields = document.getElementById('yieldFields');
-    toggle.addEventListener('change', () => {
-        fields.classList.toggle('d-none', !toggle.checked);
-    });
-
-    // Show/hide sub-fields based on yield type
-    // Hidden rate inputs mirror their visible counterparts into the real `yield_rate_value`
-    const typeSelect     = document.getElementById('yield_type');
-    const realRateInput  = document.getElementById('yield_rate_value');
-    const cdiInput       = document.getElementById('yield_rate_value_cdi');
-    const selicInput     = document.getElementById('yield_rate_value_selic');
-    const ipcaInput      = document.getElementById('yield_rate_value_ipca');
-
-    // Initialise visible inputs from saved value
-    const savedRate = realRateInput.value;
-    const savedType = typeSelect.value;
-    if (savedType === 'cdi'       && cdiInput)   cdiInput.value   = savedRate;
-    if (savedType === 'selic'     && selicInput) selicInput.value = savedRate;
-    if (savedType === 'ipca_plus' && ipcaInput)  ipcaInput.value  = savedRate;
-
-    function syncRateValue() {
-        const type = typeSelect.value;
-        if (type === 'cdi'       && cdiInput)   realRateInput.value = cdiInput.value;
-        if (type === 'selic'     && selicInput) realRateInput.value = selicInput.value;
-        if (type === 'ipca_plus' && ipcaInput)  realRateInput.value = ipcaInput.value;
-    }
-
-    [cdiInput, selicInput, ipcaInput].forEach(inp => {
-        if (inp) inp.addEventListener('input', syncRateValue);
-    });
-
-    function showYieldSubFields() {
-        syncRateValue();
-        const type = typeSelect.value;
-        document.getElementById('yieldFixed').classList.toggle('d-none', type !== 'fixed');
-        document.getElementById('yieldCdi').classList.toggle('d-none',   type !== 'cdi');
-        document.getElementById('yieldSelic').classList.toggle('d-none', type !== 'selic');
-        document.getElementById('yieldIpca').classList.toggle('d-none',  type !== 'ipca_plus');
-
-        // For non-fixed types, yield_frequency is irrelevant — set a safe default
-        if (type !== 'fixed') {
-            document.getElementById('yield_frequency').value = 'annual';
-        }
-    }
-
-    typeSelect.addEventListener('change', showYieldSubFields);
-    showYieldSubFields(); // run on load
+  var on = document.getElementById('yield_enabled');
+  var box = document.getElementById('yieldFields');
+  var type = document.getElementById('yield_type');
+  var rate = document.getElementById('yield_rate_value');
+  var freqBox = document.getElementById('yieldFreq');
+  var freq = document.getElementById('yield_frequency');
+  function syncOn() { box.classList.toggle('hidden', !on.checked); rate.required = on.checked; }
+  function syncType() {
+    var opt = type.options[type.selectedIndex];
+    document.getElementById('yieldRateLabel').textContent = opt.getAttribute('data-label');
+    document.getElementById('yieldRateHint').textContent = opt.getAttribute('data-hint');
+    var fixed = type.value === 'fixed';
+    freqBox.classList.toggle('hidden', !fixed);
+    // Para CDI/SELIC/IPCA a frequência não se aplica; a taxa é anual.
+    if (!fixed) freq.value = 'annual';
+  }
+  on.addEventListener('change', syncOn);
+  type.addEventListener('change', syncType);
+  syncOn();
+  syncType();
 })();
 </script>
 

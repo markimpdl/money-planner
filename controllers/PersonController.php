@@ -5,6 +5,7 @@
 
 require_once ROOT_PATH . '/models/Person.php';
 require_once ROOT_PATH . '/services/AuditService.php';
+require_once ROOT_PATH . '/services/ProjectionService.php';
 
 class PersonController
 {
@@ -19,10 +20,37 @@ class PersonController
 
     public function index(): void
     {
-        $userId    = auth_id();
-        $people    = $this->model->all($userId);
+        $userId = auth_id();
+        $all    = $this->model->all($userId);
+
+        // Resumo do mês corrente por pessoa (mesma regra de ocorrência do painel).
+        $year       = (int)date('Y');
+        $month      = (int)date('n');
+        $projection = new ProjectionService();
+        $incomeBy   = $projection->incomeByPersonForMonth($userId, $year, $month);
+        $expenseBy  = $projection->expenseByPersonForMonth($userId, $year, $month);
+        $countBy    = $projection->entryCountByPersonForMonth($userId, $year, $month);
+        $totalsBy   = $this->model->entryCounts($userId);
+
+        $people   = [];
+        $inactive = [];
+        foreach ($all as $p) {
+            $pid  = (int)$p['id'];
+            $name = (string)$p['name'];
+            $p['month_in']    = (float)($incomeBy[$name] ?? 0);
+            $p['month_out']   = (float)($expenseBy[$name] ?? 0);
+            $p['month_count'] = (int)($countBy[$pid] ?? 0);
+            $p['total_count'] = (int)($totalsBy[$pid] ?? 0);
+            if ($p['active']) {
+                $people[] = $p;
+            } else {
+                $inactive[] = $p;
+            }
+        }
+        $monthLabel = __t('month.long.' . $month);
+
         $activePage = 'people';
-        $pageTitle  = __t('people.title');
+        $pageTitle  = __t('ppl.title');
         require ROOT_PATH . '/views/people/index.php';
     }
 
@@ -69,13 +97,11 @@ class PersonController
                 redirect('/people.php');
             }
 
-            if ($person) {
-                $person['name'] = $data['name'];
-            }
+            $person = array_merge($person ?? [], $data);
         }
 
         $activePage = 'people';
-        $pageTitle  = $id ? __t('people.edit') : __t('people.new');
+        $pageTitle  = $id ? __t('ppl.edit') : __t('ppl.new');
         require ROOT_PATH . '/views/people/form.php';
     }
 

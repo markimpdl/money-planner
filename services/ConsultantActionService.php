@@ -361,6 +361,32 @@ class ConsultantActionService
         return ($pending !== null && !empty($pending['ready'])) ? $this->proposalFor($pending) : null;
     }
 
+    /**
+     * Resumo da proposta em aberto para a interface do Orto: entidade,
+     * campos já normalizados e obrigatórios que ainda faltam. Não muda
+     * estado nem o contrato com o LLM — só expõe o que já está na sessão.
+     *
+     * @return array{intent:string,entity:string,kind:string,ready:bool,fields:array,missing:array}|null
+     */
+    public function pendingSummary(): ?array
+    {
+        $pending = $this->pending();
+        if ($pending === null) {
+            return null;
+        }
+        [$verb, $entity] = explode('_', $pending['intent'], 2);
+        $isCreate = $verb === 'create';
+
+        return [
+            'intent'  => $pending['intent'],
+            'entity'  => $entity,
+            'kind'    => $pending['kind'],
+            'ready'   => !empty($pending['ready']),
+            'fields'  => $isCreate ? $this->normalize($entity, $pending['fields']) : [],
+            'missing' => $isCreate ? $this->missing($entity, $pending['fields']) : [],
+        ];
+    }
+
     // ----------------------------------------------------------
     // Card de preview (dados para o front)
     // ----------------------------------------------------------

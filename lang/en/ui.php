@@ -1,0 +1,81 @@
+<?php
+// =============================================================
+// OrtoFin — layout strings (menu, theme, PWA, components)
+// =============================================================
+return [
+    'nav.main'           => 'Main',
+    'nav.skip'           => 'Skip to content',
+    'nav.quick_orto'     => 'Log with Orto',
+    'nav.group_wealth'   => 'Wealth',
+    'nav.group_account'  => 'Family and account',
+    'nav.group_admin'    => 'Administration',
+    'nav.admin'          => 'Admin panel',
+
+    'plan.free_name'     => 'Free',
+    'plan.premium_name'  => 'Premium',
+
+    'theme.toggle'       => 'Toggle light and dark theme',
+    'theme.light'        => 'Light',
+    'theme.dark'         => 'Dark',
+    'theme.system'       => 'Same as device',
+
+    'btn.close'          => 'Close',
+    'btn.show'           => 'Show',
+    'btn.hide'           => 'Hide',
+    'btn.copy'           => 'Copy',
+    'btn.copied'         => 'Copied',
+    'btn.back'           => 'Back',
+
+    'pub.home_link'      => 'OrtoFin, back to home',
+
+    'pwa.title'          => 'Install OrtoFin',
+    'pwa.subtitle'       => 'Opens straight from your home screen, like an app.',
+    'pwa.android_text'   => 'Log expenses with Orto in seconds, even on a weak signal.',
+    'pwa.install'        => 'Install',
+    'pwa.later'          => 'Not now',
+    'pwa.ok'             => 'Got it',
+    'pwa.install_app'    => 'Install app',
+    'pwa.ios_step1'      => 'Tap Share in the Safari toolbar.',
+    'pwa.ios_step2'      => 'Choose Add to Home Screen.',
+    'pwa.ios_step3'      => 'Tap Add.',
+
+    'btn.filter'         => 'Filter',
+    'lbl.in_aed'         => 'In AED',
+    'lbl.origin'         => 'Source',
+    'lbl.until'          => 'until :date',
+    'lbl.family'         => 'Family',
+    'lbl.since'          => 'since :date',
+    'origin.manual'      => 'Manual',
+    'origin.orto'        => 'Orto',
+    'origin.reserve'     => 'Reserve',
+    'origin.auto'        => 'Automatic',
+    'origin.via_orto'    => 'via Orto',
+
+    'currency.name.AED'  => 'Dirham',
+    'currency.name.BRL'  => 'Real',
+    'currency.name.USD'  => 'Dollar',
+    'currency.name.EUR'  => 'Euro',
+    'currency.name.GBP'  => 'Pound',
+    'currency.name.INR'  => 'Rupee',
+
+    'month.long.1' => 'January',
+    'month.long.2' => 'February',
+    'month.long.3' => 'March',
+    'month.long.4' => 'April',
+    'month.long.5' => 'May',
+    'month.long.6' => 'June',
+    'month.long.7' => 'July',
+    'month.long.8' => 'August',
+    'month.long.9' => 'September',
+    'month.long.10' => 'October',
+    'month.long.11' => 'November',
+    'month.long.12' => 'December',
+
+    'income.lead'               => 'In :month, :amount came in.',
+    'income.list_label'         => 'Income list',
+    'income.show_from_reserves' => 'Show income created by reserves',
+    'income.count'              => ':n income entr(ies)',
+    'income.col_period'         => 'Date or period',
+    'income.period_recurring'   => 'every :day, since :since',
+    'income.locked_hint'        => 'created by a reserve, not editable',
+];

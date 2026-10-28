@@ -1,0 +1,58 @@
+<?php
+// =============================================================
+// OrtoFin — Orto (assistant). New keys + former "AI Consultant"
+// texts renamed to Orto (override lang/en.php).
+// =============================================================
+return [
+    // Consultant → Orto rename
+    'consultant.title'              => 'Orto',
+    'consultant.subtitle'           => 'Logs income and expenses in any currency. Nothing is saved until you confirm.',
+    'consultant.welcome'            => 'Hi, :name. Tell me what came in or went out today, in any currency, and I will log it. I can also tell you what is left this month and answer questions about your finances.',
+    'consultant.placeholder'        => 'E.g. spent 45 euros on the Lisbon metro',
+    'consultant.send'               => 'Send',
+    'consultant.clear'              => 'New conversation',
+    'consultant.scope_hint'         => 'Orto answers questions about finance and your data, and adds or removes income, expenses and assets, always asking for your confirmation.',
+    'consultant.off_topic'          => 'I can only answer questions about finance and OrtoFin.',
+    'consultant.api_error'          => 'I could not answer right now. Please try again in a moment.',
+    'consultant.api_not_configured' => 'Orto is not configured yet. Please contact the administrator.',
+    'consultant.network_error'      => 'Could not reach the server. Please try again.',
+    'consultant.action.duplicate'       => 'Heads up: an identical entry already exists (same description, amount and date). Only confirm if it really is another one.',
+    'consultant.action.created_expense' => 'Expense logged: **:label**.',
+    'consultant.action.created_income'  => 'Income logged: **:label**.',
+    'consultant.action.created_asset'   => 'Asset logged: **:label**.',
+    'consultant.action.deleted_expense' => 'Expense removed: **:label**.',
+    'consultant.action.deleted_income'  => 'Income removed: **:label**.',
+    'consultant.action.deleted_asset'   => 'Asset removed: **:label**.',
+
+    // Screen
+    'orto.chat_label'      => 'Conversation with Orto',
+    'orto.msg_label'       => 'Message for Orto',
+    'orto.chips_label'     => 'Example phrases',
+    'orto.chip.1'          => 'Spent 240 AED at Carrefour',
+    'orto.chip.2'          => 'Received R$ 6,500 from freelance work',
+    'orto.chip.3'          => 'Paid 45 euros for the metro',
+    'orto.chip.4'          => 'How much is left this month?',
+    'orto.chip.5'          => 'Delete today\'s coffee',
+    'orto.options_label'   => 'Answer options',
+    'orto.thinking'        => 'Orto is thinking',
+    'orto.side_label'      => 'Today\'s summary',
+    'orto.surplus_title'   => 'Left in :month',
+    'orto.surplus_short'   => 'Left in :month',
+    'orto.surplus_detail'  => 'in :in, out :out',
+    'orto.surplus_now'     => 'Left in :month now: :amount.',
+    'orto.today_title'     => 'Logged today, :date',
+    'orto.day_month'     => ':m :d',
+    'orto.today_empty'     => 'Nothing yet. Tell Orto what came in or went out.',
+    'orto.today_income'    => 'Income',
+    'orto.understands'     => 'Orto understands',
+    'orto.understands_txt' => 'Real, dirham, dollar, euro, pound and rupee. Amounts like 6,500, 6500 or 6,500.00. Categories, family members and dates such as "today" or "on the 20th".',
+    'orto.rates_line'      => 'Rates on :date: 1 AED = :list',
+    'orto.confirmed'       => 'Confirmed',
+    'orto.cancelled'       => 'Cancelled',
+    'orto.remove'          => 'Remove',
+    'orto.queued'          => 'Saved. I will send it when the connection is back.',
+    'orto.queued_status'   => 'Waiting for connection',
+    'orto.queue_sent'      => 'Back online: I sent what was waiting.',
+    'orto.undo_until'      => 'Undo (:s s)',
+    'orto.back'            => 'Back to overview',
+];

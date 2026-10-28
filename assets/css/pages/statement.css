@@ -1,0 +1,12 @@
+/* OrtoFin — Extrato */
+.print-only{display:none}
+.tbl .sub{margin-bottom:0}
+.stm tfoot td{border-top:2px solid var(--ink)}
+@media print{
+  .print-only{display:block;margin-top:4px}
+  .kpis{border:1px solid #ccc !important}
+  .stm .tbl td{padding-top:6px;padding-bottom:6px}
+  .stm .tbl tr{break-inside:avoid}
+  .pos,.neg{color:#000 !important}
+}
+@media (max-width:640px){.kpis .v{font-size:18px}}

@@ -11,6 +11,7 @@
 function require_auth(): void
 {
     if (isset($_SESSION['user'])) {
+        _refresh_session_user();
         return;
     }
 
@@ -36,6 +37,60 @@ function require_guest(): void
     if (_attempt_remember_login()) {
         redirect('/dashboard.php');
     }
+}
+
+/**
+ * Abre a sessão autenticada a partir da linha de `users`.
+ * Único ponto que monta $_SESSION['user'] (login, remember-me, login social).
+ */
+function start_user_session(array $user): void
+{
+    session_regenerate_id(true);
+    $_SESSION['user'] = [
+        'id'                   => (int)$user['id'],
+        'name'                 => $user['name'],
+        'email'                => $user['email'],
+        'profile_photo'        => $user['profile_photo'] ?? null,
+        'plan_id'              => (int)($user['plan_id'] ?? 1),
+        'analytics_consent_at' => $user['analytics_consent_at'] ?? null,
+    ];
+    $_SESSION['lang']  = $user['preferred_language'] ?? DEFAULT_LANGUAGE;
+    $_SESSION['theme'] = $user['theme_preference'] ?? 'system';
+
+    if (!empty($user['preferred_display_currency'])) {
+        $_SESSION['display_currency'] = $user['preferred_display_currency'];
+    }
+}
+
+/**
+ * Plano e status podem mudar fora da sessão (webhook de pagamento, admin);
+ * relê os campos voláteis a cada request e derruba contas desativadas.
+ */
+function _refresh_session_user(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        $stmt = db()->prepare('SELECT plan_id, active FROM users WHERE id = ? LIMIT 1');
+        $stmt->execute([(int)$_SESSION['user']['id']]);
+        $row = $stmt->fetch();
+    } catch (Throwable $e) {
+        error_log('[auth] refresh session: ' . $e->getMessage());
+        return;
+    }
+
+    if (!$row || !(int)$row['active']) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        flash('warning', __t('validation.account_inactive'));
+        redirect('/login.php');
+    }
+
+    $_SESSION['user']['plan_id'] = (int)$row['plan_id'];
 }
 
 // ----------------------------------------------------------
@@ -117,21 +172,7 @@ function _attempt_remember_login(): bool
     _set_remember_cookie($newSelector . ':' . $newRawToken);
 
     // ── Create authenticated session ──────────────────────────────
-    session_regenerate_id(true);
-    $_SESSION['user'] = [
-        'id'                   => (int)$user['id'],
-        'name'                 => $user['name'],
-        'email'                => $user['email'],
-        'profile_photo'        => $user['profile_photo'] ?? null,
-        'plan_id'              => (int)($user['plan_id'] ?? 1),
-        'analytics_consent_at' => $user['analytics_consent_at'] ?? null,
-    ];
-    $_SESSION['lang'] = $user['preferred_language'] ?? DEFAULT_LANGUAGE;
-
-    // Load persisted display currency preference
-    if (!empty($user['preferred_display_currency'])) {
-        $_SESSION['display_currency'] = $user['preferred_display_currency'];
-    }
+    start_user_session($user);
 
     return true;
 }

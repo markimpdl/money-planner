@@ -1,0 +1,58 @@
+<?php
+// =============================================================
+// OrtoFin — Orto (assistente). Chaves novas + textos do antigo
+// "Consultor IA" renomeados para Orto (sobrescrevem lang/pt.php).
+// =============================================================
+return [
+    // Renomeação Consultor → Orto
+    'consultant.title'              => 'Orto',
+    'consultant.subtitle'           => 'Anota receitas e despesas em qualquer moeda. Nada é salvo sem você confirmar.',
+    'consultant.welcome'            => 'Olá, :name. Me conte o que entrou ou saiu hoje, em qualquer moeda, que eu anoto. Também respondo quanto sobrou no mês e dúvidas sobre as suas finanças.',
+    'consultant.placeholder'        => 'Ex.: gastei 45 euros no metrô de Lisboa',
+    'consultant.send'               => 'Enviar',
+    'consultant.clear'              => 'Nova conversa',
+    'consultant.scope_hint'         => 'O Orto responde sobre finanças e os seus dados, e cadastra ou remove receitas, despesas e patrimônio sempre pedindo a sua confirmação.',
+    'consultant.off_topic'          => 'Só posso responder sobre finanças e o OrtoFin.',
+    'consultant.api_error'          => 'Não consegui responder agora. Tente de novo em instantes.',
+    'consultant.api_not_configured' => 'O Orto ainda não está configurado. Fale com o administrador.',
+    'consultant.network_error'      => 'Sem conexão com o servidor. Tente de novo.',
+    'consultant.action.duplicate'       => 'Atenção: já existe um lançamento igual (mesma descrição, valor e data). Confirme só se for mesmo outro.',
+    'consultant.action.created_expense' => 'Despesa registrada: **:label**.',
+    'consultant.action.created_income'  => 'Receita registrada: **:label**.',
+    'consultant.action.created_asset'   => 'Patrimônio registrado: **:label**.',
+    'consultant.action.deleted_expense' => 'Despesa removida: **:label**.',
+    'consultant.action.deleted_income'  => 'Receita removida: **:label**.',
+    'consultant.action.deleted_asset'   => 'Patrimônio removido: **:label**.',
+
+    // Tela
+    'orto.chat_label'      => 'Conversa com o Orto',
+    'orto.msg_label'       => 'Mensagem para o Orto',
+    'orto.chips_label'     => 'Exemplos de frases',
+    'orto.chip.1'          => 'Gastei 240 AED no Carrefour',
+    'orto.chip.2'          => 'Recebi R$ 6.500 de freela',
+    'orto.chip.3'          => 'Paguei 45 euros de metrô',
+    'orto.chip.4'          => 'Quanto sobrou este mês?',
+    'orto.chip.5'          => 'Apaga o café de hoje',
+    'orto.options_label'   => 'Opções de resposta',
+    'orto.thinking'        => 'O Orto está pensando',
+    'orto.side_label'      => 'Resumo de hoje',
+    'orto.surplus_title'   => 'Sobra de :month',
+    'orto.surplus_short'   => 'Sobra de :month',
+    'orto.surplus_detail'  => 'entrou :in, saiu :out',
+    'orto.surplus_now'     => 'Sobra de :month agora: :amount.',
+    'orto.today_title'     => 'Registrado hoje, :date',
+    'orto.day_month'     => ':d de :m',
+    'orto.today_empty'     => 'Nada ainda. Conte para o Orto o que entrou ou saiu.',
+    'orto.today_income'    => 'Receita',
+    'orto.understands'     => 'O Orto entende',
+    'orto.understands_txt' => 'Real, dirham, dólar, euro, libra e rupia. Valores como 6.500, 6500 ou 6.500,00. Categorias, pessoas da família e datas como "hoje" ou "dia 20".',
+    'orto.rates_line'      => 'Cotações de :date: 1 AED = :list',
+    'orto.confirmed'       => 'Confirmado',
+    'orto.cancelled'       => 'Cancelado',
+    'orto.remove'          => 'Remover',
+    'orto.queued'          => 'Guardado. Envio quando a conexão voltar.',
+    'orto.queued_status'   => 'Aguardando conexão',
+    'orto.queue_sent'      => 'Conexão de volta: enviei o que estava guardado.',
+    'orto.undo_until'      => 'Desfazer (:s s)',
+    'orto.back'            => 'Voltar ao painel',
+];

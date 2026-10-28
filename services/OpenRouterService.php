@@ -154,7 +154,6 @@ class OpenRouterService
         $body     = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlErr  = curl_error($ch);
-        curl_close($ch);
 
         if ($body === false || $httpCode !== 200) {
             error_log("[OpenRouterService] HTTP {$httpCode} | curl: {$curlErr} | body: {$body}");
