@@ -6,12 +6,24 @@
 // $prev, $prevMonth, $series, $charts, $accumulatedAed, $reservesAed,
 // $cryptoLocked, $cryptoAed, $assetsAed, $patrimonyAed, $houses, $upcoming,
 // $upcomingDays, $attention, $showProjInvite, $premiumPrice, $canOrto,
-// $rateDate, $rateBrl, $rateDisp.
+// $rateDate, $rateBrl, $rateDisp, $rateList, $byCurrency, $accumulatedByCurrency,
+// $reservesByCurrency, $categories, $budgets, $people, $wealthParts, $wealthItems.
 // =============================================================
 require ROOT_PATH . '/views/layouts/header.php';
 
 $ucfirst   = fn(string $s): string => mb_strtoupper(mb_substr($s, 0, 1)) . mb_substr($s, 1);
 $monthName = __t('month.long.' . $selMonth);
+
+// Valores na moeda original do lançamento: "AED 28.000,00 · R$ 3.850,00".
+$byCur = function (array $list): string {
+    $parts = [];
+    foreach ($list as $cur => $v) {
+        if (abs((float)$v) >= 0.005) {
+            $parts[] = money((float)$v, (string)$cur);
+        }
+    }
+    return implode(' · ', $parts);
+};
 $prevName  = __t('month.long.' . $prevMonth);
 
 // Query atual do painel (mês + modo "hoje"), usada nos links que voltam para cá.
@@ -83,7 +95,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
   <?php if ($isCurrentMonth): ?>
     <a class="chk" href="<?= e($todayUrl) ?>" role="switch" aria-checked="<?= $todayMode ? 'true' : 'false' ?>"
        title="<?= e(__t($todayMode ? 'dashboard.show_month' : 'dashboard.show_today')) ?>" style="color:var(--ink);text-decoration:none">
-      <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $todayMode ? 'checked' : '' ?> onclick="return false"><span></span></span>
+      <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $todayMode ? 'checked' : '' ?> style="pointer-events:none"><span></span></span>
       <?= e(__t('dashboard.show_today')) ?>
     </a>
   <?php endif; ?>
@@ -94,11 +106,13 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
     <p class="k"><?= e(__t('dash.k_accumulated')) ?></p>
     <p class="v<?= $accumulatedAed < 0 ? ' neg' : '' ?>"><?= e($fmt($accumulatedAed)) ?></p>
     <p class="d"><?= e(__t('dash.k_accumulated_d')) ?></p>
+    <?php if (count($accumulatedByCurrency) > 1): ?><p class="cb num"><?= e($byCur($accumulatedByCurrency)) ?></p><?php endif; ?>
   </div>
   <div>
     <p class="k"><a href="<?= APP_URL ?>/reserves"><?= e(__t('dash.k_reserves')) ?></a></p>
     <p class="v"><?= e($fmt($reservesAed)) ?></p>
     <p class="d"><?= e(__t('dash.k_reserves_d')) ?></p>
+    <?php if (count($reservesByCurrency) > 1): ?><p class="cb num"><?= e($byCur($reservesByCurrency)) ?></p><?php endif; ?>
   </div>
   <div>
     <p class="k"><a href="<?= APP_URL ?>/btc"><?= e(__t('dash.k_crypto')) ?></a></p>
@@ -130,6 +144,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
               aria-selected="<?= $on ? 'true' : 'false' ?>" class="<?= $on ? 'on' : '' ?>">
         <span class="t"><?= e(__t('dash.tab_' . $k, ['month' => $monthName])) ?></span>
         <span class="v num<?= $month[$k] < 0 ? ' neg' : '' ?>"><?= e($fmt($month[$k])) ?></span>
+        <?php if ($byCur($byCurrency[$k] ?? []) !== ''): ?><span class="cb num"><?= e($byCur($byCurrency[$k])) ?></span><?php endif; ?>
       </button>
     <?php endforeach; ?>
   </div>
@@ -182,6 +197,112 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
     </tbody>
   </table>
 </section>
+
+<div class="grid2">
+  <section class="card pad" aria-labelledby="cat-h">
+    <div class="between" style="margin-bottom:12px">
+      <h2 id="cat-h" style="margin:0"><?= e(__t('dash.cat_title', ['month' => $monthName])) ?></h2>
+      <a class="small" href="<?= APP_URL ?>/expenses"><?= e(__t('dash.up_all')) ?></a>
+    </div>
+    <?php if (!$categories): ?>
+      <p class="empty"><?= e(__t('dash.houses_empty')) ?></p>
+    <?php else: $catMax = $categories[0]['aed']; ?>
+      <div class="hlist">
+        <?php foreach ($categories as $c): ?>
+          <div>
+            <div class="between"><span><?= e($c['label']) ?></span>
+              <span class="num"><strong><?= e($fmt($c['aed'])) ?></strong> <span class="muted"><?= e(num_fmt($c['pct'], 0)) ?>%</span></span></div>
+            <div class="bar"><i class="bad" style="width:<?= round($c['aed'] / $catMax * 100, 1) ?>%"></i></div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </section>
+
+  <section class="card pad" aria-labelledby="orc-h">
+    <div class="between" style="margin-bottom:12px">
+      <h2 id="orc-h" style="margin:0"><?= e(__t('dash.bud_title', ['month' => $monthName])) ?></h2>
+      <a class="small" href="<?= APP_URL ?>/budgets"><?= e(__t('dash.bud_manage')) ?></a>
+    </div>
+    <?php if (!$budgets): ?>
+      <p class="empty"><?= e(__t('dash.bud_empty')) ?> <a href="<?= APP_URL ?>/budgets"><?= e(__t('dash.bud_create')) ?></a></p>
+    <?php else: ?>
+      <p class="sub"><?= e(__t('dash.bud_hint')) ?></p>
+      <div class="hlist">
+        <?php foreach ($budgets as $b): $over = $b['actual'] > $b['budget'] + 0.005; ?>
+          <div>
+            <div class="between"><span><?= e($b['label']) ?></span>
+              <span class="num <?= $over ? 'neg' : '' ?>"><strong><?= e($fmt($b['actual'])) ?></strong> <span class="<?= $over ? '' : 'muted' ?>"><?= e(__t('dash.bud_of', ['amount' => $fmt($b['budget']), 'pct' => $b['pct']])) ?></span></span></div>
+            <div class="bar"><i class="<?= $over ? 'bad' : ($b['pct'] >= 80 ? 'warn' : 'acc') ?>" style="width:<?= min(100, $b['pct']) ?>%"></i></div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </section>
+</div>
+
+<div class="grid2">
+  <section class="card pad" aria-labelledby="pp-h">
+    <div class="between" style="margin-bottom:12px">
+      <h2 id="pp-h" style="margin:0"><?= e(__t('dash.people_title', ['month' => $monthName])) ?></h2>
+      <a class="small" href="<?= APP_URL ?>/people"><?= e(__t('nav.people')) ?></a>
+    </div>
+    <?php if (!$people): ?>
+      <p class="empty"><?= e(__t('dashboard.persons_empty')) ?></p>
+    <?php else: ?>
+      <table class="tbl num">
+        <thead><tr>
+          <th scope="col"><?= e(__t('dash.people_col')) ?></th>
+          <th scope="col" class="r"><?= e(__t('dash.s_income')) ?></th>
+          <th scope="col" class="r"><?= e(__t('dash.s_expense')) ?></th>
+        </tr></thead>
+        <tbody>
+          <?php foreach ($people as $p): ?>
+            <tr>
+              <td class="c-main"><?= e($p['name']) ?></td>
+              <td class="r c-meta <?= $p['income'] > 0 ? 'pos' : 'muted' ?>" data-k="<?= e(__t('dash.s_income')) ?>"><?= $p['income'] > 0 ? e($fmt($p['income'])) : '—' ?></td>
+              <td class="r c-meta <?= $p['expense'] > 0 ? 'neg' : 'muted' ?>" data-k="<?= e(__t('dash.s_expense')) ?>"><?= $p['expense'] > 0 ? e($fmt($p['expense'])) : '—' ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    <?php endif; ?>
+  </section>
+
+  <section class="card pad" aria-labelledby="wc-h">
+    <h2 id="wc-h"><?= e(__t('dash.wealth_title')) ?></h2>
+    <?php
+      $wealthColor = ['acc' => 'var(--ink)', 'reserves' => 'var(--accent)', 'crypto' => 'var(--warn)', 'assets' => 'var(--dot)'];
+      $wealthPos   = array_sum(array_map(fn($w) => max(0, $w['aed']), $wealthParts));
+    ?>
+    <?php if ($wealthPos > 0): ?>
+      <div class="hbar" aria-hidden="true">
+        <?php foreach ($wealthParts as $w): if ($w['aed'] <= 0) continue; ?>
+          <i style="width:<?= round($w['aed'] / $wealthPos * 100, 2) ?>%;background:<?= $wealthColor[$w['key']] ?>"></i>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+    <?php foreach ($wealthParts as $w): ?>
+      <div class="kv"><span><span class="sw-c" style="background:<?= $wealthColor[$w['key']] ?>" aria-hidden="true"></span> <?= e($w['label']) ?></span>
+        <span><strong class="<?= $w['aed'] < 0 ? 'neg' : '' ?>"><?= e($fmt($w['aed'])) ?></strong>
+          <span class="muted"><?= $wealthPos > 0 && $w['aed'] > 0 ? e(num_fmt($w['aed'] / $wealthPos * 100, 0)) . '%' : '' ?></span></span></div>
+    <?php endforeach; ?>
+    <?php if ($wealthItems): ?>
+      <p class="lbl mt16"><?= e(__t('dash.wealth_items')) ?></p>
+      <?php foreach ($wealthItems as $it): ?>
+        <div class="kv"><span><?= e($it['label']) ?> <span class="muted small">· <?= e($it['type']) ?></span></span><span><?= e($fmt($it['aed'])) ?></span></div>
+      <?php endforeach; ?>
+    <?php endif; ?>
+    <?php if ($rateDate): ?>
+      <p class="lbl mt16"><?= e(__t('dash.rates_title', ['date' => date_fmt($rateDate)])) ?></p>
+      <div class="rates">
+        <?php foreach ($rateList as $cur => $val): ?>
+          <span><span class="muted">1 AED =</span> <strong class="num"><?= e(money($val, $cur, 4)) ?></strong></span>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </section>
+</div>
 
 <div class="grid2">
   <section class="card pad" aria-labelledby="casas-h">

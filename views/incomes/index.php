@@ -61,7 +61,7 @@ $openForm      = isset($_GET['new']);
       <?php endif; ?>
     </form>
     <a class="chk" href="<?= $urlToggleAuto ?>" role="switch" aria-checked="<?= $showAuto ? 'true' : 'false' ?>" style="color:var(--ink);text-decoration:none">
-      <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showAuto ? 'checked' : '' ?> onclick="return false"><span></span></span>
+      <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showAuto ? 'checked' : '' ?> style="pointer-events:none"><span></span></span>
       <?= e(__t('income.show_from_reserves')) ?>
     </a>
   </div>

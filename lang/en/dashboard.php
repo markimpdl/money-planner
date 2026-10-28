@@ -80,6 +80,19 @@ return [
     'dash.per_month'     => 'per month',
     'dash.subscribe'     => 'Subscribe to Premium',
 
+    'dash.cat_title'     => 'Where the money went in :month',
+    'dash.bud_title'     => ':month budgets',
+    'dash.bud_manage'    => 'Adjust budgets',
+    'dash.bud_hint'      => 'Counts variable expenses only, as on the Budgets page.',
+    'dash.bud_of'        => 'of :amount (:pct%)',
+    'dash.bud_empty'     => 'No budgets set.',
+    'dash.bud_create'    => 'Create a budget',
+    'dash.people_title'  => 'By person in :month',
+    'dash.people_col'    => 'Person',
+    'dash.wealth_title'  => 'Net worth breakdown',
+    'dash.wealth_items'  => 'Largest items',
+    'dash.rates_title'   => 'Rates on :date',
+
     'dash.rate_note'     => 'Rate on :date: 1 AED = :brl (ExchangeRate-API)',
     'dash.rates_link'    => 'See rates',
 ];

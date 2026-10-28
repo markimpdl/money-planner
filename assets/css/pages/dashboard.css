@@ -82,3 +82,12 @@
   .dash-bal>div{padding:14px 16px}
   .dash-bal .v{font-size:16px;white-space:nowrap}
 }
+
+/* Detalhes do mês */
+.cb{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-weight:400}
+.kpis .cb{margin-top:6px}
+.hlist{display:flex;flex-direction:column;gap:12px}
+.hlist .bar{margin-top:6px;height:8px}
+.bar>i.warn{background:var(--warn)}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px;font-size:13px}
+.kv .sw-c{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:0}

@@ -29,7 +29,7 @@ $urlToggle = APP_URL . '/assets' . ($showInactive ? '' : '?inactive=1');
     <?php if ($inactiveCount > 0): ?>
       <div class="row" style="justify-content:flex-end;margin-bottom:8px">
         <a class="chk" href="<?= $urlToggle ?>" role="switch" aria-checked="<?= $showInactive ? 'true' : 'false' ?>" style="color:var(--ink);text-decoration:none">
-          <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showInactive ? 'checked' : '' ?> onclick="return false"><span></span></span>
+          <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showInactive ? 'checked' : '' ?> style="pointer-events:none"><span></span></span>
           <?= e(__t('bens.show_inactive', ['n' => $inactiveCount])) ?>
         </a>
       </div>

@@ -80,6 +80,19 @@ return [
     'dash.per_month'     => 'por mês',
     'dash.subscribe'     => 'Assinar o Premium',
 
+    'dash.cat_title'     => 'Para onde foi o dinheiro em :month',
+    'dash.bud_title'     => 'Orçamentos de :month',
+    'dash.bud_manage'    => 'Ajustar orçamentos',
+    'dash.bud_hint'      => 'Conta só as despesas variáveis, como na tela de Orçamentos.',
+    'dash.bud_of'        => 'de :amount (:pct%)',
+    'dash.bud_empty'     => 'Nenhum orçamento definido.',
+    'dash.bud_create'    => 'Criar orçamento',
+    'dash.people_title'  => 'Por pessoa em :month',
+    'dash.people_col'    => 'Pessoa',
+    'dash.wealth_title'  => 'Composição do patrimônio',
+    'dash.wealth_items'  => 'Maiores itens',
+    'dash.rates_title'   => 'Cotações de :date',
+
     'dash.rate_note'     => 'Cotação de :date: 1 AED = :brl (ExchangeRate-API)',
     'dash.rates_link'    => 'Ver cotações',
 ];
