@@ -74,11 +74,11 @@ class IncomeController
             $income = $this->model->find($id, $userId);
             if (!$income) {
                 flash('danger', __t('flash.income.not_found'));
-                redirect('/incomes.php');
+                redirect('/incomes');
             }
             if ($income['auto_generated']) {
                 flash('warning', __t('flash.income.auto_generated'));
-                redirect('/incomes.php');
+                redirect('/incomes');
             }
         }
 
@@ -117,7 +117,7 @@ class IncomeController
                     flash('success', __t('flash.income.created'), $auditId ?: null);
                     ga_queue_event('add_income_completed');
                 }
-                redirect('/incomes.php');
+                redirect('/incomes');
             }
 
             $income = array_merge($income ?? [], $data);
@@ -131,7 +131,7 @@ class IncomeController
     public function delete(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/incomes.php');
+            redirect('/incomes');
         }
         csrf_verify();
 
@@ -156,6 +156,6 @@ class IncomeController
                 flash('danger', __t('flash.income.cannot_delete'));
             }
         }
-        redirect('/incomes.php');
+        redirect('/incomes');
     }
 }

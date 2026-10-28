@@ -64,7 +64,7 @@ class PersonController
             $person = $this->model->find($id, $userId);
             if (!$person) {
                 flash('danger', __t('flash.person.not_found'));
-                redirect('/people.php');
+                redirect('/people');
             }
         }
 
@@ -94,7 +94,7 @@ class PersonController
                     );
                     flash('success', __t('flash.person.created'), $auditId ?: null);
                 }
-                redirect('/people.php');
+                redirect('/people');
             }
 
             $person = array_merge($person ?? [], $data);
@@ -108,7 +108,7 @@ class PersonController
     public function deactivate(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/people.php');
+            redirect('/people');
         }
         csrf_verify();
 
@@ -124,13 +124,13 @@ class PersonController
             );
             flash('success', __t('flash.person.deactivated'), $auditId ?: null);
         }
-        redirect('/people.php');
+        redirect('/people');
     }
 
     public function reactivate(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/people.php');
+            redirect('/people');
         }
         csrf_verify();
 
@@ -146,7 +146,7 @@ class PersonController
             );
             flash('success', __t('flash.person.reactivated'), $auditId ?: null);
         }
-        redirect('/people.php');
+        redirect('/people');
     }
 
     /**
@@ -156,7 +156,7 @@ class PersonController
     public function delete(int $id): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/people.php');
+            redirect('/people');
         }
         csrf_verify();
 
@@ -164,7 +164,7 @@ class PersonController
         $person = $id > 0 ? $this->model->find($id, $userId) : null;
         if (!$person) {
             flash('danger', __t('flash.person.not_found'));
-            redirect('/people.php');
+            redirect('/people');
         }
 
         $pdo = db();
@@ -194,7 +194,7 @@ class PersonController
             $pdo->rollBack();
             flash('danger', __t('flash.person.delete_error'));
         }
-        redirect('/people.php');
+        redirect('/people');
     }
 
     private function validate(array $data): array

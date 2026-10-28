@@ -165,7 +165,7 @@ function e(string $value): string
  * Usage:
  *   if (!can_use('ai_consultor')) {
  *       flash('warning', __t('feature.upgrade_required'));
- *       redirect('/profile.php');
+ *       redirect('/profile');
  *   }
  */
 function can_use(string $feature): bool
@@ -203,7 +203,7 @@ function can_use(string $feature): bool
 
 /**
  * Requires that the current user's plan allows the feature.
- * On failure: sets a flash message and redirects to /profile.php.
+ * On failure: sets a flash message and redirects to the Premium checkout.
  *
  * Usage (in a controller or entry point):
  *   require_feature('ai_consultor');
@@ -212,7 +212,7 @@ function require_feature(string $feature): void
 {
     if (!can_use($feature)) {
         flash('warning', __t('feature.upgrade_required'));
-        redirect('/profile.php');
+        redirect('/plans');
     }
 }
 
@@ -408,4 +408,26 @@ function sso_providers(): array
         }
     }
     return $out;
+}
+
+/**
+ * Configuração editável no painel administrativo (tabela app_settings).
+ * Sem a tabela ou sem a chave, devolve $default (normalmente o valor do .env).
+ */
+function app_setting(string $key, mixed $default = null): mixed
+{
+    static $cache = null;
+    if ($key === '__reset__') {
+        $cache = null;
+        return null;
+    }
+    if ($cache === null) {
+        try {
+            require_once ROOT_PATH . '/models/AppSetting.php';
+            $cache = (new AppSetting())->all();
+        } catch (Throwable $e) {
+            $cache = [];
+        }
+    }
+    return array_key_exists($key, $cache) ? $cache[$key] : $default;
 }

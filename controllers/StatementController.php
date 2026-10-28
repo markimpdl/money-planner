@@ -33,7 +33,7 @@ class StatementController
         $printMode = ($_GET['print'] ?? '') === '1';
         if ($printMode && !$canPdf) {
             flash('warning', __t('feature.upgrade_required'));
-            redirect('/plans.php');
+            redirect('/plans');
         }
 
         $displayCurrency = $_SESSION['display_currency'] ?? 'AED';
@@ -45,10 +45,10 @@ class StatementController
         $openingOn = (clone $ref)->modify('-1 day')->format('Y-m-d');
         $isCurrent = $ref->format('Y-m') === $now->format('Y-m');
 
-        $prevUrl  = APP_URL . '/statement.php?' . http_build_query(['year' => (int)$prev->format('Y'), 'month' => (int)$prev->format('n')]);
-        $nextUrl  = $isCurrent ? null : APP_URL . '/statement.php?' . http_build_query(['year' => (int)$next->format('Y'), 'month' => (int)$next->format('n')]);
-        $printUrl = APP_URL . '/statement.php?' . http_build_query(['year' => $year, 'month' => $month, 'print' => 1]);
-        $selfPath = '/statement.php?' . http_build_query(['year' => $year, 'month' => $month]);
+        $prevUrl  = APP_URL . '/statement?' . http_build_query(['year' => (int)$prev->format('Y'), 'month' => (int)$prev->format('n')]);
+        $nextUrl  = $isCurrent ? null : APP_URL . '/statement?' . http_build_query(['year' => (int)$next->format('Y'), 'month' => (int)$next->format('n')]);
+        $printUrl = APP_URL . '/statement?' . http_build_query(['year' => $year, 'month' => $month, 'print' => 1]);
+        $selfPath = '/statement?' . http_build_query(['year' => $year, 'month' => $month]);
 
         $currentYear = (int)$now->format('Y');
         $years       = range($currentYear + 1, min($currentYear - 3, $year));

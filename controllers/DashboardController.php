@@ -13,6 +13,8 @@ require_once ROOT_PATH . '/models/Budget.php';
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
 require_once ROOT_PATH . '/models/Plan.php';
+require_once ROOT_PATH . '/models/Reserve.php';
+require_once ROOT_PATH . '/models/Asset.php';
 
 class DashboardController
 {
@@ -109,6 +111,31 @@ class DashboardController
         $entries = $this->projService->expenseEntriesForMonth($userId, $selYear, $selMonth, $asOf);
         $houses  = $this->buildHouses($entries, (float)$month['expense']);
 
+        // ── Detalhes do mês: moedas originais, categorias, orçamentos, pessoas
+        $byCurrency = $this->projService->monthTotalsByCurrency($userId, $selYear, $selMonth, $asOf);
+        $byCurrency['saldo'] = $byCurrency['income'];
+        foreach ($byCurrency['expense'] as $cur => $v) {
+            $byCurrency['saldo'][$cur] = round(($byCurrency['saldo'][$cur] ?? 0.0) - $v, 2);
+        }
+        $accumulatedByCurrency = $this->projService->accumulatedByCurrency($userId, $asOf);
+        $reservesByCurrency    = [];
+        foreach ((new Reserve())->totalByCurrency($userId) as $row) {
+            $reservesByCurrency[(string)$row['currency']] = round((float)$row['total'], 2);
+        }
+
+        $categories = $this->buildCategories($userId, $selYear, $selMonth, (float)$month['expense']);
+        $budgets    = $this->buildBudgets($userId, $selYear, $selMonth);
+        $people     = $this->buildPeople($userId, $selYear, $selMonth);
+
+        // ── Composição do patrimônio e maiores itens
+        $wealthParts = [
+            ['key' => 'acc',      'label' => __t('dash.k_accumulated'), 'aed' => $accumulatedAed],
+            ['key' => 'reserves', 'label' => __t('dash.k_reserves'),    'aed' => $reservesAed],
+            ['key' => 'crypto',   'label' => __t('dash.k_crypto'),      'aed' => $cryptoAed],
+            ['key' => 'assets',   'label' => __t('dash.k_assets'),      'aed' => $assetsAed],
+        ];
+        $wealthItems = $this->buildWealthItems($userId);
+
         // ── Vencimentos: despesas fixas com data entre hoje e +30 dias
         $upcoming     = $this->buildUpcoming($userId);
         $upcomingDays = self::UPCOMING_DAYS;
@@ -134,6 +161,10 @@ class DashboardController
         $rateBrl  = $exchSvc->fromAed(1.0, 'BRL', $rate);
         $rateDisp = !in_array($displayCurrency, ['AED', 'BRL'], true)
             ? $exchSvc->fromAed(1.0, $displayCurrency, $rate) : null;
+        $rateList = [];
+        foreach (array_diff(self::CURRENCIES, ['AED']) as $cur) {
+            $rateList[$cur] = $exchSvc->fromAed(1.0, $cur, $rate);
+        }
 
         $activePage = 'dashboard';
         $pageTitle  = __t('nav.dashboard');
@@ -181,6 +212,92 @@ class DashboardController
             ];
         }
         return $houses;
+    }
+
+    /** Gasto do mês por categoria (todas as despesas), maior primeiro. */
+    private function buildCategories(int $userId, int $year, int $month, float $totalAed): array
+    {
+        $labels = Expense::categories();
+        $rows   = [];
+        foreach ($this->projService->expenseByCategoryForMonth($userId, $year, $month) as $cat => $aed) {
+            if ($aed <= 0) {
+                continue;
+            }
+            $rows[] = [
+                'label' => __t($labels[$cat] ?? 'expense.cat.uncategorized'),
+                'aed'   => (float)$aed,
+                'pct'   => $totalAed > 0 ? round($aed / $totalAed * 100, 1) : 0.0,
+            ];
+        }
+        usort($rows, fn($a, $b) => $b['aed'] <=> $a['aed']);
+        return $rows;
+    }
+
+    /** Orçamento × gasto variável do mês (mesma regra da tela de Orçamentos). */
+    private function buildBudgets(int $userId, int $year, int $month): array
+    {
+        $variable = [];
+        foreach ($this->projService->expenseOccurrencesForMonth($userId, $year, $month) as $o) {
+            if (($o['row']['expense_nature'] ?? 'variable') === 'fixed') {
+                continue;
+            }
+            $cat = (string)($o['row']['category'] ?? '');
+            $variable[$cat] = ($variable[$cat] ?? 0.0) + $o['aed'];
+        }
+        $labels = Expense::categories();
+        $rows   = [];
+        foreach ($this->budgetModel->allByUser($userId) as $b) {
+            $budgetAed = $this->projService->toAed((float)$b['amount'], $b['currency']);
+            $actualAed = round($variable[$b['category']] ?? 0.0, 2);
+            $rows[] = [
+                'label'  => __t($labels[$b['category']] ?? 'expense.cat.uncategorized'),
+                'budget' => $budgetAed,
+                'actual' => $actualAed,
+                'pct'    => $budgetAed > 0 ? (int)round($actualAed / $budgetAed * 100) : 0,
+            ];
+        }
+        usort($rows, fn($a, $b) => $b['pct'] <=> $a['pct']);
+        return $rows;
+    }
+
+    /** Receitas e despesas do mês por pessoa. */
+    private function buildPeople(int $userId, int $year, int $month): array
+    {
+        $in  = $this->projService->incomeByPersonForMonth($userId, $year, $month);
+        $out = $this->projService->expenseByPersonForMonth($userId, $year, $month);
+        $rows = [];
+        foreach (array_unique(array_merge(array_keys($in), array_keys($out))) as $name) {
+            $name   = (string)$name;
+            $rows[] = [
+                'name'    => $name !== '' ? $name : __t('dashboard.no_person'),
+                'income'  => (float)($in[$name] ?? 0.0),
+                'expense' => (float)($out[$name] ?? 0.0),
+            ];
+        }
+        usort($rows, fn($a, $b) => ($b['income'] + $b['expense']) <=> ($a['income'] + $a['expense']));
+        return $rows;
+    }
+
+    /** Maiores itens do patrimônio: reservas, bens e moedas cripto. */
+    private function buildWealthItems(int $userId): array
+    {
+        $items = [];
+        foreach ((new Reserve())->active($userId) as $r) {
+            $items[] = ['label' => (string)$r['name'], 'type' => __t('dash.k_reserves'),
+                        'aed' => $this->projService->toAed((float)$r['balance'], $r['currency'])];
+        }
+        foreach ((new Asset())->active($userId) as $a) {
+            $items[] = ['label' => (string)$a['name'], 'type' => __t('dash.k_assets'),
+                        'aed' => $this->projService->toAed((float)$a['value'], $a['currency'])];
+        }
+        if (can_use('crypto_module')) {
+            foreach ($this->projService->cryptoBreakdown($userId) as $symbol => $c) {
+                $items[] = ['label' => (string)$symbol, 'type' => __t('dash.k_crypto'), 'aed' => (float)$c['aed']];
+            }
+        }
+        $items = array_filter($items, fn($i) => $i['aed'] > 0);
+        usort($items, fn($a, $b) => $b['aed'] <=> $a['aed']);
+        return array_slice($items, 0, 6);
     }
 
     /** Despesas fixas (não automáticas) com vencimento de hoje até +30 dias. */

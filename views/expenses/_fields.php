@@ -8,7 +8,7 @@ $isRecurring = ($expense['entry_type'] ?? 'unique') === 'recurring';
 $natureVal   = $expense['expense_nature'] ?? 'variable';
 ?>
 <form method="post"
-      action="<?= APP_URL ?>/expenses.php?action=form<?= !empty($expense['id']) ? '&id=' . (int)$expense['id'] : '' ?>"
+      action="<?= APP_URL ?>/expenses?action=form<?= !empty($expense['id']) ? '&id=' . (int)$expense['id'] : '' ?>"
       class="form-grid" data-entry-form>
   <?= csrf_field() ?>
   <div class="fld span2">
@@ -83,7 +83,7 @@ $natureVal   = $expense['expense_nature'] ?? 'variable';
   </div>
   <div class="form-acts full">
     <button type="submit" class="bp"><?= e(!empty($expense['id']) ? __t('btn.save') : __t('btn.create')) ?></button>
-    <a class="bs" href="<?= APP_URL ?>/expenses.php"><?= e(__t('btn.cancel')) ?></a>
+    <a class="bs" href="<?= APP_URL ?>/expenses"><?= e(__t('btn.cancel')) ?></a>
   </div>
 </form>
 <script>

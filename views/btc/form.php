@@ -8,7 +8,7 @@ require ROOT_PATH . '/views/layouts/header.php';
 
 <header class="ph">
   <div>
-    <p class="small"><a href="<?= APP_URL ?>/btc.php"><?= e(__t('crypto.page_title')) ?></a></p>
+    <p class="small"><a href="<?= APP_URL ?>/btc"><?= e(__t('crypto.page_title')) ?></a></p>
     <h1><?= e(!empty($holding['id']) ? __t('crypto.edit_title') : __t('crypto.add')) ?></h1>
   </div>
   <div class="acts"><?= theme_toggle() ?></div>

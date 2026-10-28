@@ -1,0 +1,26 @@
+# OrtoFin — URLs sem extensão (/login em vez de /login.php)
+# O servidor local (php -S) faz o mesmo em scripts/dev/router.php.
+
+Options -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Endereço antigo com .php → endereço limpo (301). Só GET/HEAD: um POST
+    # redirecionado viraria GET e perderia o corpo (webhook, formulários).
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+((?:admin/)?)index\.php[\s?]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+((?:admin/)?[a-z_]+)\.php[\s?]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
+    # Endereço limpo → arquivo .php. Só a raiz e admin/: o resto das pastas
+    # (views, models...) nunca vira rota.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+    RewriteRule ^((?:admin/)?[a-z_]+)/?$ $1.php [L]
+</IfModule>

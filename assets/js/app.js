@@ -16,7 +16,7 @@
     root.classList.remove('t-light', 't-dark');
     root.classList.add('t-' + next);
     root.dataset.themePref = next;
-    fetch(base + '/theme.php?mode=' + next, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
+    fetch(base + '/theme?mode=' + next, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
       .catch(function () {});
   });
 

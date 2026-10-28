@@ -62,8 +62,8 @@ if (empty($summary)) {
         <div class="bend">
           <p class="num strong<?= $row['over'] ? ' neg' : '' ?>"><?= e(__t($row['over'] ? 'bdg.over_by' : 'bdg.left', ['amount' => money($row['diff'], 'AED')])) ?></p>
           <span class="bacts">
-            <a class="ib sq" href="<?= APP_URL ?>/budgets.php?action=form&id=<?= (int)$row['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $row['label']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
-            <form method="post" action="<?= APP_URL ?>/budgets.php" data-confirm="<?= e(__t('confirm.delete', ['name' => $row['label']])) ?>">
+            <a class="ib sq" href="<?= APP_URL ?>/budgets?action=form&id=<?= (int)$row['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $row['label']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+            <form method="post" action="<?= APP_URL ?>/budgets" data-confirm="<?= e(__t('confirm.delete', ['name' => $row['label']])) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">

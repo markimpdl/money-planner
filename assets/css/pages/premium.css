@@ -8,8 +8,8 @@
 .coin-pill{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:13px}
 .ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .ex-head h2{margin:0}
-.chart-box{position:relative;height:300px}
+.chart-box{position:relative;height:380px}
 .tbl tr.opening td{color:var(--muted)}
 .seg a.bsm{min-width:44px}
 @media (max-width:860px){.prem-two{grid-template-columns:1fr}}
-@media (max-width:640px){.chart-box{height:240px}.kpis .v{font-size:17px}}
+@media (max-width:640px){.chart-box{height:300px}.kpis .v{font-size:17px}}

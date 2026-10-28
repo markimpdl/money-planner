@@ -3,7 +3,7 @@
 // OrtoFin — Termos de Uso e Política de Privacidade (textos com a marca nova).
 // Sobrescreve as chaves legal.* de lang/pt.php.
 // =============================================================
-$profileUrl = (defined('APP_URL') ? APP_URL : '') . '/profile.php#privacidade';
+$profileUrl = (defined('APP_URL') ? APP_URL : '') . '/profile#privacidade';
 
 return [
     'legal.privacy.intro' => 'Esta Política de Privacidade descreve como Marcos Ortolani ("Controlador") coleta, utiliza, armazena e compartilha os dados pessoais dos usuários da plataforma OrtoFin ("Serviço"), em conformidade com a LGPD.',

@@ -6,12 +6,12 @@
 require ROOT_PATH . '/views/layouts/header.php';
 
 $isEdit = !empty($asset['id']);
-$action = APP_URL . '/assets.php?action=form' . ($isEdit ? '&id=' . (int)$asset['id'] : '');
+$action = APP_URL . '/assets?action=form' . ($isEdit ? '&id=' . (int)$asset['id'] : '');
 ?>
 
 <header class="ph">
   <div>
-    <p class="small"><a href="<?= APP_URL ?>/assets.php"><?= e(__t('bens.title')) ?></a></p>
+    <p class="small"><a href="<?= APP_URL ?>/assets"><?= e(__t('bens.title')) ?></a></p>
     <h1><?= e($isEdit ? __t('bens.edit') : __t('bens.new')) ?></h1>
   </div>
   <div class="acts"><?= theme_toggle() ?></div>
@@ -57,7 +57,7 @@ $action = APP_URL . '/assets.php?action=form' . ($isEdit ? '&id=' . (int)$asset[
     </div>
     <div class="form-acts full">
       <button type="submit" class="bp"><?= e($isEdit ? __t('btn.save') : __t('btn.create')) ?></button>
-      <a class="bs" href="<?= APP_URL ?>/assets.php"><?= e(__t('btn.cancel')) ?></a>
+      <a class="bs" href="<?= APP_URL ?>/assets"><?= e(__t('btn.cancel')) ?></a>
     </div>
   </form>
 </section>

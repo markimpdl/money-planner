@@ -8,7 +8,7 @@ require ROOT_PATH . '/views/layouts/header.php';
 
 <header class="ph">
   <div>
-    <p class="small"><a href="<?= APP_URL ?>/budgets.php"><?= e(__t('budget.title')) ?></a></p>
+    <p class="small"><a href="<?= APP_URL ?>/budgets"><?= e(__t('budget.title')) ?></a></p>
     <h1><?= e(!empty($budget['id']) ? __t('budget.edit') : __t('budget.new')) ?></h1>
   </div>
   <div class="acts"><?= theme_toggle() ?></div>

@@ -31,5 +31,5 @@ $referer = $_SERVER['HTTP_REFERER'] ?? null;
 if ($referer && str_starts_with($referer, APP_URL)) {
     redirect($referer);
 } else {
-    redirect('/login.php');
+    redirect('/login');
 }

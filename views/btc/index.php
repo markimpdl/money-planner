@@ -88,8 +88,8 @@ $pctFmt   = fn(float $p): string => ($p >= 0 ? '+' : '−') . num_fmt(abs($p), 1
               <td class="r c-meta<?= $r['change_pct'] !== null ? ($r['change_pct'] >= 0 ? ' pos' : ' neg') : '' ?>" data-k="<?= e(__t('crypto.col_change')) ?>"><?= $r['change_pct'] === null ? '—' : e($pctFmt($r['change_pct'])) ?></td>
               <td class="r c-amt"><?= $r['value'] === null ? '—' : e(money($r['value'], $displayCurrency)) ?></td>
               <td class="acts">
-                <a class="ib sq" href="<?= APP_URL ?>/btc.php?action=form&id=<?= $r['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $label) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
-                <form method="post" action="<?= APP_URL ?>/btc.php"
+                <a class="ib sq" href="<?= APP_URL ?>/btc?action=form&id=<?= $r['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $label) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                <form method="post" action="<?= APP_URL ?>/btc"
                       data-confirm="<?= e(__t('crypto.confirm_delete', ['name' => $label])) ?>">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="delete">

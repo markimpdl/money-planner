@@ -29,7 +29,7 @@ if ($action === 'refresh') {
     } else {
         flash('warning', __t('rates.fetch_error'));
     }
-    redirect('/rates.php');
+    redirect('/rates');
 }
 
 // Cotação mais recente do banco (sem consultar a API de novo)

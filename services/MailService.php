@@ -7,6 +7,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 require_once ROOT_PATH . '/vendor/autoload.php';
+require_once ROOT_PATH . '/models/ServiceEvent.php';
 
 class MailService
 {
@@ -42,10 +43,12 @@ class MailService
             $mail->AltBody = $textBody ?: strip_tags(str_replace(['<br>', '<br/>'], "\n", $htmlBody));
 
             $mail->send();
+            ServiceEvent::record('smtp', true, $subject);
             return true;
 
         } catch (Exception $e) {
             error_log('[MailService] Falha ao enviar e-mail: ' . $mail->ErrorInfo);
+            ServiceEvent::record('smtp', false, $subject);
             return false;
         }
     }
@@ -55,7 +58,7 @@ class MailService
      */
     public function sendPasswordReset(string $toEmail, string $toName, string $token): bool
     {
-        $resetUrl = APP_URL . '/reset_password.php?token=' . urlencode($token);
+        $resetUrl = APP_URL . '/reset_password?token=' . urlencode($token);
         $appName  = APP_NAME;
         $subject  = "{$appName} — Recuperação de senha";
 

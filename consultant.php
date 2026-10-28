@@ -25,6 +25,8 @@ switch ($action) {
         $controller->clear();
         break;
     case 'debug':
+        // Diagnóstico mostra parte da chave do OpenRouter: só administrador.
+        require_admin();
         $controller->debug();
         break;
     default:

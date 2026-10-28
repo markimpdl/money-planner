@@ -7,8 +7,8 @@
   <footer class="pub-f">
     <span>© <?= date('Y') ?> OrtoFin</span>
     <span class="row" style="gap:16px">
-      <a href="<?= APP_URL ?>/terms.php"><?= e(__t('legal.terms_link')) ?></a>
-      <a href="<?= APP_URL ?>/privacy.php"><?= e(__t('legal.privacy_link')) ?></a>
+      <a href="<?= APP_URL ?>/terms"><?= e(__t('legal.terms_link')) ?></a>
+      <a href="<?= APP_URL ?>/privacy"><?= e(__t('legal.privacy_link')) ?></a>
     </span>
   </footer>
 </div>

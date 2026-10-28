@@ -24,12 +24,12 @@ $rateHints = [
     'selic'     => __t('yield.example.selic') . ' · ' . __t('yield.index_current', ['name' => 'SELIC', 'value' => num_fmt((float)($indexes['SELIC'] ?? 10.50), 2)]),
     'ipca_plus' => __t('yield.example.ipca') . ' · ' . __t('yield.index_current', ['name' => 'IPCA', 'value' => num_fmt((float)($indexes['IPCA'] ?? 4.83), 2)]),
 ];
-$action = APP_URL . '/reserves.php?action=form' . ($isEdit ? '&id=' . (int)$reserve['id'] : '');
+$action = APP_URL . '/reserves?action=form' . ($isEdit ? '&id=' . (int)$reserve['id'] : '');
 ?>
 
 <header class="ph">
   <div>
-    <p class="small"><a href="<?= APP_URL ?>/reserves.php<?= $isEdit ? '?action=movements&id=' . (int)$reserve['id'] : '' ?>"><?= e(__t('reserve.title')) ?></a></p>
+    <p class="small"><a href="<?= APP_URL ?>/reserves<?= $isEdit ? '?action=movements&id=' . (int)$reserve['id'] : '' ?>"><?= e(__t('reserve.title')) ?></a></p>
     <h1><?= e($isEdit ? __t('rsv.edit') : __t('rsv.new')) ?></h1>
   </div>
   <div class="acts"><?= theme_toggle() ?></div>
@@ -82,7 +82,7 @@ $action = APP_URL . '/reserves.php?action=form' . ($isEdit ? '&id=' . (int)$rese
         </fieldset>
       <?php else: ?>
         <p class="notice full"><?= e(__t('rsv.form_balance_note')) ?>
-          <a href="<?= APP_URL ?>/reserves.php?action=movements&id=<?= (int)$reserve['id'] ?>"><?= e(__t('reserve.movements_btn')) ?></a></p>
+          <a href="<?= APP_URL ?>/reserves?action=movements&id=<?= (int)$reserve['id'] ?>"><?= e(__t('reserve.movements_btn')) ?></a></p>
       <?php endif; ?>
     </div>
 
@@ -128,7 +128,7 @@ $action = APP_URL . '/reserves.php?action=form' . ($isEdit ? '&id=' . (int)$rese
 
     <div class="form-acts mt24">
       <button type="submit" class="bp"><?= e($isEdit ? __t('btn.save') : __t('btn.create')) ?></button>
-      <a class="bs" href="<?= APP_URL ?>/reserves.php<?= $isEdit ? '?action=movements&id=' . (int)$reserve['id'] : '' ?>"><?= e(__t('btn.cancel')) ?></a>
+      <a class="bs" href="<?= APP_URL ?>/reserves<?= $isEdit ? '?action=movements&id=' . (int)$reserve['id'] : '' ?>"><?= e(__t('btn.cancel')) ?></a>
     </div>
   </form>
 </section>

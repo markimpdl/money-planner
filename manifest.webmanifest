@@ -3,7 +3,7 @@
   "short_name": "OrtoFin",
   "description": "Finanças da família em qualquer moeda, anotadas pelo Orto.",
   "lang": "pt-BR",
-  "start_url": "dashboard.php?source=pwa",
+  "start_url": "dashboard?source=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -31,7 +31,7 @@
     {
       "name": "Registrar com o Orto",
       "short_name": "Orto",
-      "url": "consultant.php?source=pwa-shortcut",
+      "url": "consultant?source=pwa-shortcut",
       "icons": [
         {
           "src": "assets/pwa/icon-192.png",
@@ -42,7 +42,7 @@
     {
       "name": "Extrato do mês",
       "short_name": "Extrato",
-      "url": "statement.php?source=pwa-shortcut",
+      "url": "statement?source=pwa-shortcut",
       "icons": [
         {
           "src": "assets/pwa/icon-192.png",

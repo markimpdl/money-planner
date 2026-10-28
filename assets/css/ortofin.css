@@ -1,12 +1,12 @@
 /* =============================================================
    OrtoFin — tokens e componentes (base: doc/handoff/tokens.css)
    Tema: classe .t-light ou .t-dark no <html>. Sem gradientes,
-   sem sombra em elemento parado, números tabulares.
+   números tabulares. Cartões com sombra leve para se destacarem do fundo.
    ============================================================= */
 
 /* ---------- Tokens de tema ---------- */
-:root,.t-light{--bg:#ffffff;--ground:#f5f7f6;--card:#ffffff;--surface:#f3f5f4;--ink:#0f1412;--ink2:#36403b;--muted:#5d6963;--soft:#eaefec;--line:#e3e8e5;--border:#d3dbd6;--hover:#e6ece8;--dot:#b7c0bb;--accent:#00773a;--accent-hover:#005f2e;--on-accent:#ffffff;--inv-bg:#0f1412;--inv-ink:#ffffff;--bad:#c8102e;--bar:#0f1412;--warn:#8a5a00;color-scheme:light}
-.t-dark{--bg:#0d1210;--ground:#0d1210;--card:#151c18;--surface:#18201b;--ink:#eef2ef;--ink2:#c6cfca;--muted:#98a69e;--soft:#212b25;--line:#232d27;--border:#33413a;--hover:#26312a;--dot:#4a564f;--accent:#2fbf6b;--accent-hover:#4fd486;--on-accent:#06130b;--inv-bg:#eef2ef;--inv-ink:#0d1210;--bad:#ff7a7a;--bar:#eef2ef;--warn:#f0c062;color-scheme:dark}
+:root,.t-light{--bg:#ffffff;--ground:#e8edea;--card:#ffffff;--surface:#f3f5f4;--ink:#0f1412;--ink2:#2c3631;--muted:#55615b;--soft:#e6ece8;--line:#e1e7e3;--border:#c9d3cd;--head:#f4f7f5;--accent-soft:#e2f3e8;--bad-soft:#fde8eb;--shadow:0 1px 2px rgba(15,20,18,.07),0 4px 12px rgba(15,20,18,.05);--hover:#e6ece8;--dot:#b7c0bb;--accent:#00773a;--accent-hover:#005f2e;--on-accent:#ffffff;--inv-bg:#0f1412;--inv-ink:#ffffff;--bad:#c8102e;--bar:#0f1412;--warn:#8a5a00;color-scheme:light}
+.t-dark{--bg:#0d1210;--ground:#0a0e0c;--card:#151c18;--head:#1a221d;--accent-soft:#143524;--bad-soft:#3a1a1d;--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.25);--surface:#18201b;--ink:#eef2ef;--ink2:#c6cfca;--muted:#98a69e;--soft:#212b25;--line:#232d27;--border:#33413a;--hover:#26312a;--dot:#4a564f;--accent:#2fbf6b;--accent-hover:#4fd486;--on-accent:#06130b;--inv-bg:#eef2ef;--inv-ink:#0d1210;--bad:#ff7a7a;--bar:#eef2ef;--warn:#f0c062;color-scheme:dark}
 .t-dark .lg-l,.t-light .lg-d{display:none !important}
 
 /* ---------- Base ---------- */
@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sb a.nv{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:6px;text-decoration:none;color:var(--ink2);font-size:14px}
 .sb a.nv svg{flex:none;color:var(--muted)}
 .sb a.nv:hover{background:var(--hover);color:var(--ink)}
-.sb a.nv.on{background:var(--soft);color:var(--ink);font-weight:600}
+.sb a.nv.on{background:var(--accent-soft);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
 .sb a.nv.on svg{color:var(--accent)}
 .sb .grp{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);padding:0 10px;margin:20px 0 6px}
 .sb .quick{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;margin:0 2px 14px;border-radius:8px;background:var(--accent);color:var(--on-accent) !important;text-decoration:none;font-weight:600;font-size:14px}
@@ -64,22 +64,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
 /* Cabeçalho de página */
-.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 0 20px;margin-bottom:4px;border-bottom:1px solid var(--line)}
-.ph h1{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 0 8px;margin-bottom:4px}
+.ph h1{font-size:26px;font-weight:700;letter-spacing:-.015em}
 .ph .lead{margin:4px 0 0;font-size:15px}
 .ph .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 /* Cartões */
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);min-width:0}
 .card.pad{padding:20px 24px}
 .card.list{padding:16px 24px}
-.card h2,.h2{font-size:15px;font-weight:600;margin:0 0 12px}
+.card h2,.h2{font-size:16px;font-weight:700;margin:0 0 12px}
+.card h2::before{content:'';display:inline-block;width:4px;height:15px;margin-right:9px;border-radius:2px;background:var(--accent);vertical-align:-2px}
 .card>.sub,.card h2+.sub{margin:-8px 0 12px;font-size:13px;color:var(--muted)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .kpis>div{padding:16px 20px;border-left:1px solid var(--line);min-width:0}
 .kpis>div:first-child{border-left:0}
-.kpis .k{font-size:13px;color:var(--muted)}
-.kpis .v{margin-top:4px;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpis .k{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.kpis .v{margin-top:6px;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .kpis .d{margin-top:4px;font-size:13px;color:var(--muted)}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .kv:first-child{border-top:0}
@@ -90,7 +91,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .bp,.bs,.bo{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:6px;font-family:inherit;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .bp{background:var(--accent);color:var(--on-accent) !important;font-weight:600}
 .bp:hover{background:var(--accent-hover)}
-.bs{background:var(--soft);color:var(--ink) !important}
+.bs{background:var(--card);border:1px solid var(--border);color:var(--ink) !important}
 .bs:hover{background:var(--hover)}
 .bo{background:transparent;border:1px solid var(--border);color:var(--ink) !important}
 .bo:hover{background:var(--hover)}
@@ -136,14 +137,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .tabs{display:flex;gap:28px;border-bottom:1px solid var(--line)}
 .tabs a,.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;margin-bottom:-1px;font-family:inherit;font-size:15px;color:var(--muted);cursor:pointer;text-decoration:none}
-.tabs a.on,.tabs button.on,.tabs [aria-selected=true]{border-bottom-color:var(--ink);color:var(--ink);font-weight:500}
+.tabs a.on,.tabs button.on,.tabs [aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
 
 /* Tabelas (viram lista no celular) */
 .scroll{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse}
-.tbl th{font-weight:400;font-size:13px;color:var(--muted);text-align:left;padding:0 12px 8px 0;white-space:nowrap}
-.tbl td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
-.tbl tfoot td{font-weight:600}
+.tbl th{font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 12px;white-space:nowrap;background:var(--head);border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tbody tr:nth-child(even) td{background:var(--head)}
+.tbl tbody tr:hover td{background:var(--hover)}
+.tbl tbody tr:first-child td{border-top:0}
+.tbl td.c-amt{font-weight:600}
+.tbl tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .tbl .sub{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted);font-weight:400}
 .tbl .acts{white-space:nowrap;text-align:right}
 .tbl .acts form{display:inline}
@@ -219,7 +224,8 @@ dialog.dlg p{margin:0 0 20px}
   .tbl,.tbl tbody,.tbl tfoot{display:block}
   .tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}
   .tbl tbody tr:first-child{border-top:0}
-  .tbl td{display:block;border:0 !important;padding:0 !important;text-align:left !important}
+  .tbl td{display:block;border:0 !important;padding:0 !important;text-align:left !important;background:none !important}
+  .tbl tr{padding-left:4px;padding-right:4px}
   .tbl td.c-main{grid-column:1;grid-row:1;font-weight:500}
   .tbl td.c-amt{grid-column:2;grid-row:1;text-align:right !important;font-weight:600}
   .tbl td.c-meta{grid-column:1 / -1;font-size:13px;color:var(--muted)}
@@ -244,5 +250,6 @@ dialog.dlg p{margin:0 0 20px}
   .sb,.ph .acts,.no-print,.toast,.flash{display:none !important}
   .app,.ct,body{background:#fff !important;color:#000 !important}
   .ct{padding:0}
-  .card{border:0}
+  .card{border:0;box-shadow:none}
+  .tbl th,.tbl td{background:none !important}
 }

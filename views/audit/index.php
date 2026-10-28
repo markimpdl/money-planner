@@ -31,13 +31,13 @@ $sourceLabels = [
 <section class="card list" aria-label="<?= e(__t('hist.list_label')) ?>">
   <nav class="tabs hist-tabs" aria-label="<?= e(__t('lbl.origin')) ?>">
     <?php foreach ($availableSources as $src): ?>
-      <a href="<?= APP_URL ?>/audit.php?<?= e(http_build_query($filterQuery + ['source' => $src])) ?>"
+      <a href="<?= APP_URL ?>/audit?<?= e(http_build_query($filterQuery + ['source' => $src])) ?>"
          class="<?= $selectedSource === $src ? 'on' : '' ?>"
          <?= $selectedSource === $src ? 'aria-current="page"' : '' ?>><?= e($sourceLabels[$src]) ?></a>
     <?php endforeach; ?>
   </nav>
 
-  <form method="get" action="<?= APP_URL ?>/audit.php" class="row hist-filters">
+  <form method="get" action="<?= APP_URL ?>/audit" class="row hist-filters">
     <input type="hidden" name="source" value="<?= e($selectedSource) ?>">
     <label class="sr-only" for="f-range"><?= e(__t('audit.filter_range')) ?></label>
     <select id="f-range" name="range" class="inp" data-autosubmit>
@@ -121,7 +121,7 @@ $sourceLabels = [
               <td class="r c-amt nowrap"><?= e($row['value']) ?></td>
               <td class="acts">
                 <?php if ($row['can_undo']): ?>
-                  <form method="post" action="<?= APP_URL ?>/audit.php" data-confirm="<?= e($row['confirm']) ?>">
+                  <form method="post" action="<?= APP_URL ?>/audit" data-confirm="<?= e($row['confirm']) ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="do" value="undo">
                     <input type="hidden" name="audit_id" value="<?= (int)$row['id'] ?>">

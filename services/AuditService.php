@@ -65,6 +65,7 @@ class AuditService
         ?array $dataBefore,
         ?array $dataAfter,
         string $source = self::SOURCE_MANUAL,
+        ?int $actorId = null,
     ): int {
         try {
             $beforeJson = $this->encode($dataBefore);
@@ -79,6 +80,7 @@ class AuditService
                 $beforeJson,
                 $afterJson,
                 $source,
+                $actorId,
             );
         } catch (Throwable $e) {
             error_log(sprintf(

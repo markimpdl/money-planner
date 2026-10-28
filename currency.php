@@ -30,7 +30,7 @@ $redirect = $_GET['redirect'] ?? '';
 
 // Aceita apenas caminhos relativos seguros (começa com / e não contém //)
 if (empty($redirect) || $redirect[0] !== '/' || str_contains($redirect, '//')) {
-    $redirect = '/dashboard.php';
+    $redirect = '/dashboard';
 }
 
 header('Location: ' . APP_URL . $redirect);

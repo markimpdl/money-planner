@@ -9,7 +9,7 @@ $isEdit = !empty($budget['id']);
   <p class="notice"><?= e(__t('budget.all_used')) ?></p>
 <?php else: ?>
 <form method="post"
-      action="<?= APP_URL ?>/budgets.php?action=form<?= $isEdit ? '&id=' . (int)$budget['id'] : '' ?>"
+      action="<?= APP_URL ?>/budgets?action=form<?= $isEdit ? '&id=' . (int)$budget['id'] : '' ?>"
       class="form-grid">
   <?= csrf_field() ?>
   <div class="fld">
@@ -42,7 +42,7 @@ $isEdit = !empty($budget['id']);
   </div>
   <div class="form-acts">
     <button type="submit" class="bp"><?= e($isEdit ? __t('btn.save') : __t('btn.create')) ?></button>
-    <a class="bs" href="<?= APP_URL ?>/budgets.php"><?= e(__t('btn.cancel')) ?></a>
+    <a class="bs" href="<?= APP_URL ?>/budgets"><?= e(__t('btn.cancel')) ?></a>
   </div>
   <p class="hint full"><?= e(__t('bdg.form_hint')) ?></p>
 </form>

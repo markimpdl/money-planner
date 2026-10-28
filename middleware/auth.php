@@ -16,11 +16,12 @@ function require_auth(): void
     }
 
     if (_attempt_remember_login()) {
+        _refresh_session_user();
         return;
     }
 
     flash('warning', __t('auth.login_required'));
-    redirect('/login.php');
+    redirect('/login');
 }
 
 /**
@@ -31,11 +32,11 @@ function require_auth(): void
 function require_guest(): void
 {
     if (isset($_SESSION['user'])) {
-        redirect('/dashboard.php');
+        redirect('/dashboard');
     }
 
     if (_attempt_remember_login()) {
-        redirect('/dashboard.php');
+        redirect('/dashboard');
     }
 }
 
@@ -54,11 +55,18 @@ function start_user_session(array $user): void
         'plan_id'              => (int)($user['plan_id'] ?? 1),
         'analytics_consent_at' => $user['analytics_consent_at'] ?? null,
     ];
+    $_SESSION['user']['is_admin'] = !empty($user['is_admin']);
     $_SESSION['lang']  = $user['preferred_language'] ?? DEFAULT_LANGUAGE;
     $_SESSION['theme'] = $user['theme_preference'] ?? 'system';
 
     if (!empty($user['preferred_display_currency'])) {
         $_SESSION['display_currency'] = $user['preferred_display_currency'];
+    }
+
+    try {
+        db()->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([(int)$user['id']]);
+    } catch (Throwable $e) {
+        // Coluna da migration 020 ainda não aplicada: login segue normal.
     }
 }
 
@@ -75,7 +83,9 @@ function _refresh_session_user(): void
     $done = true;
 
     try {
-        $stmt = db()->prepare('SELECT plan_id, active FROM users WHERE id = ? LIMIT 1');
+        require_once ROOT_PATH . '/models/User.php';
+        (new User())->expirePlanIfDue((int)$_SESSION['user']['id']);
+        $stmt = db()->prepare('SELECT * FROM users WHERE id = ? LIMIT 1');
         $stmt->execute([(int)$_SESSION['user']['id']]);
         $row = $stmt->fetch();
     } catch (Throwable $e) {
@@ -87,10 +97,25 @@ function _refresh_session_user(): void
         $_SESSION = [];
         session_regenerate_id(true);
         flash('warning', __t('validation.account_inactive'));
-        redirect('/login.php');
+        redirect('/login');
     }
 
-    $_SESSION['user']['plan_id'] = (int)$row['plan_id'];
+    $_SESSION['user']['plan_id']  = (int)$row['plan_id'];
+    $_SESSION['user']['is_admin'] = !empty($row['is_admin']);
+}
+
+/**
+ * Exige administrador. O papel é relido do banco a cada request
+ * (_refresh_session_user), então retirar o admin vale na hora.
+ */
+function require_admin(): void
+{
+    require_auth();
+    if (!is_admin()) {
+        http_response_code(403);
+        flash('danger', __t('admin.denied'));
+        redirect('/dashboard');
+    }
 }
 
 // ----------------------------------------------------------

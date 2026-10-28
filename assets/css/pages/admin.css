@@ -1,0 +1,27 @@
+/* OrtoFin — painel administrativo (protótipos Admin*) */
+.wk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:200px;margin-top:16px}
+.wk>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.wk .v{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wk .b{width:100%;background:var(--dot);border-radius:2px 2px 0 0;min-height:2px}
+.wk .b.now{background:var(--accent)}
+.wk .l{font-size:13px;color:var(--muted)}
+.share{display:flex;flex-direction:column;gap:12px}
+.share .between{gap:8px}
+.st-ok{color:var(--accent);font-weight:600}
+.st-warn{color:var(--bad);font-weight:600}
+.st-idle{color:var(--muted);font-weight:600}
+.acc-sel{background:var(--soft)}
+.acc-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.acc-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.acc-acts form,.acc-acts .bp,.acc-acts .bs{width:100%}
+.fb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.fb-row input{flex:1;min-width:0}
+.mono-out{margin:12px 0 0;padding:14px;background:var(--soft);border-radius:6px;overflow-x:auto;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.env-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.env-pick label{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:1px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer}
+.env-pick input{position:absolute;opacity:0;pointer-events:none}
+.env-pick input:checked+label{border:2px solid var(--ink);padding:0 15px}
+.env-pick input:disabled+label{opacity:.5;cursor:not-allowed}
+.env-pick input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){.acc-grid{grid-template-columns:1fr}.wk{gap:4px}.wk .v{font-size:11px}}
+@media (max-width:640px){.wk{height:160px}.wk .l{font-size:11px}}

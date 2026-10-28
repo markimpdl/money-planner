@@ -14,24 +14,24 @@ $active   = $activePage ?? '';
 // [chave da página, rota, ícone, chave de tradução, feature Premium]
 $navGroups = [
     '' => [
-        ['dashboard',  '/dashboard.php',  'home',  'nav.dashboard',  null],
-        ['consultant', '/consultant.php', 'chat',  'nav.consultant', null],
-        ['statement',  '/statement.php',  'doc',   'nav.statement',  null],
-        ['incomes',    '/incomes.php',    'in',    'nav.incomes',    null],
-        ['expenses',   '/expenses.php',   'out',   'nav.expenses',   null],
-        ['budgets',    '/budgets.php',    'pie',   'nav.budgets',    null],
+        ['dashboard',  '/dashboard',  'home',  'nav.dashboard',  null],
+        ['consultant', '/consultant', 'chat',  'nav.consultant', null],
+        ['statement',  '/statement',  'doc',   'nav.statement',  null],
+        ['incomes',    '/incomes',    'in',    'nav.incomes',    null],
+        ['expenses',   '/expenses',   'out',   'nav.expenses',   null],
+        ['budgets',    '/budgets',    'pie',   'nav.budgets',    null],
     ],
     'nav.group_wealth' => [
-        ['reserves',    '/reserves.php',    'safe',  'nav.reserves',    null],
-        ['btc',         '/btc.php',         'coin',  'nav.crypto',      'crypto_module'],
-        ['assets',      '/assets.php',      'house', 'nav.assets',      null],
-        ['projections', '/projections.php', 'trend', 'nav.projections', 'advanced_projections'],
+        ['reserves',    '/reserves',    'safe',  'nav.reserves',    null],
+        ['btc',         '/btc',         'coin',  'nav.crypto',      'crypto_module'],
+        ['assets',      '/assets',      'house', 'nav.assets',      null],
+        ['projections', '/projections', 'trend', 'nav.projections', 'advanced_projections'],
     ],
     'nav.group_account' => [
-        ['people',  '/people.php',  'people', 'nav.people',  null],
-        ['audit',   '/audit.php',   'clock',  'nav.audit',   null],
-        ['rates',   '/rates.php',   'swap',   'nav.rates',   null],
-        ['profile', '/profile.php', 'user',   'nav.profile', null],
+        ['people',  '/people',  'people', 'nav.people',  null],
+        ['audit',   '/audit',   'clock',  'nav.audit',   null],
+        ['rates',   '/rates',   'swap',   'nav.rates',   null],
+        ['profile', '/profile', 'user',   'nav.profile', null],
     ],
 ];
 
@@ -46,13 +46,13 @@ require ROOT_PATH . '/views/layouts/head.php';
 <div class="app">
   <nav class="sb" aria-label="<?= e(__t('nav.main')) ?>">
     <div class="logo">
-      <a href="<?= APP_URL ?>/dashboard.php" aria-label="<?= e(__t('nav.dashboard')) ?>">
+      <a href="<?= APP_URL ?>/dashboard" aria-label="<?= e(__t('nav.dashboard')) ?>">
         <img class="lg-l" src="<?= asset('assets/brand/wordmark-light.png') ?>" alt="OrtoFin">
         <img class="lg-d" src="<?= asset('assets/brand/wordmark-dark.png') ?>" alt="OrtoFin">
       </a>
       <p><?= e($planLabel) ?></p>
     </div>
-    <a class="quick" href="<?= APP_URL ?>/consultant.php"><?= icon('plus', 16) ?><?= e(__t('nav.quick_orto')) ?></a>
+    <a class="quick" href="<?= APP_URL ?>/consultant"><?= icon('plus', 16) ?><?= e(__t('nav.quick_orto')) ?></a>
 
     <?php foreach ($navGroups as $groupKey => $items): ?>
       <?php if ($groupKey !== ''): ?><p class="grp"><?= e(__t($groupKey)) ?></p><?php endif; ?>
@@ -70,7 +70,7 @@ require ROOT_PATH . '/views/layouts/head.php';
     <?php endif; ?>
 
     <div class="foot">
-      <a class="who" href="<?= APP_URL ?>/profile.php">
+      <a class="who" href="<?= APP_URL ?>/profile">
         <?php if (!empty($authUser['profile_photo'])): ?>
           <img class="avatar" src="<?= APP_URL ?>/uploads/<?= e($authUser['profile_photo']) ?>" alt="">
         <?php else: ?>
@@ -79,9 +79,9 @@ require ROOT_PATH . '/views/layouts/head.php';
         <span><?= e($authUser['name'] ?? '') ?></span>
       </a>
       <div class="links">
-        <a href="<?= APP_URL ?>/lang.php?lang=<?= $targetLang ?>" title="<?= e(__t('nav.toggle_lang')) ?>"><?= strtoupper($targetLang) ?></a>
-        <a href="<?= APP_URL ?>/terms.php"><?= e(__t('legal.terms_link')) ?></a>
-        <a href="<?= APP_URL ?>/logout.php"><?= e(__t('nav.logout')) ?></a>
+        <a href="<?= APP_URL ?>/lang?lang=<?= $targetLang ?>" title="<?= e(__t('nav.toggle_lang')) ?>"><?= strtoupper($targetLang) ?></a>
+        <a href="<?= APP_URL ?>/terms"><?= e(__t('legal.terms_link')) ?></a>
+        <a href="<?= APP_URL ?>/logout"><?= e(__t('nav.logout')) ?></a>
       </div>
     </div>
   </nav>

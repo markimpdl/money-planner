@@ -12,8 +12,8 @@ require ROOT_PATH . '/views/layouts/header.php';
 $cur     = $displayCurrency;
 $signed  = fn(float $v): string => ($v > 0 ? '+' : '') . money($v, $cur);
 $negCls  = fn(float $v): string => $v < 0 ? ' neg' : '';
-$curUrl  = fn(string $c): string => APP_URL . '/currency.php?currency=' . $c . '&redirect='
-    . rawurlencode('/projections.php' . ($isPremium && $months !== 12 ? '?months=' . $months : ''));
+$curUrl  = fn(string $c): string => APP_URL . '/currency?currency=' . $c . '&redirect='
+    . rawurlencode('/projections' . ($isPremium && $months !== 12 ? '?months=' . $months : ''));
 ?>
 
 <header class="ph">
@@ -88,7 +88,7 @@ $curUrl  = fn(string $c): string => APP_URL . '/currency.php?currency=' . $c . '
   <div class="between">
     <nav class="seg" aria-label="<?= e(__t('projection.period_label')) ?>">
       <?php foreach ([12, 24, 36] as $p): ?>
-        <a class="bs bsm<?= $months === $p ? ' bsel' : '' ?>" href="<?= APP_URL ?>/projections.php?months=<?= $p ?>"<?= $months === $p ? ' aria-current="true"' : '' ?>><?= e(__t('projection.period', ['months' => $p])) ?></a>
+        <a class="bs bsm<?= $months === $p ? ' bsel' : '' ?>" href="<?= APP_URL ?>/projections?months=<?= $p ?>"<?= $months === $p ? ' aria-current="true"' : '' ?>><?= e(__t('projection.period', ['months' => $p])) ?></a>
       <?php endforeach; ?>
     </nav>
       <nav class="seg" aria-label="<?= e(__t('display.currency')) ?>">
@@ -191,51 +191,66 @@ $curUrl  = fn(string $c): string => APP_URL . '/currency.php?currency=' . $c . '
     var el = document.getElementById('projectionChart');
     if (!el || !window.Chart) return;
     var labels = <?= json_encode($chartLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-    var data   = <?= json_encode($chartAccumulated) ?>;
-    var name   = <?= json_encode(__t('projection.col_acc'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var inc   = <?= json_encode($chartIncomes) ?>;
+    var exp   = <?= json_encode($chartExpenses) ?>;
+    var acc   = <?= json_encode($chartAccumulated) ?>;
+    var tot   = <?= json_encode($chartTotal) ?>;
+    var names = <?= json_encode([
+        __t('projection.chart_income'), __t('projection.chart_expense'),
+        __t('projection.chart_accum'), __t('projection.chart_total'),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var axes  = <?= json_encode([
+        __t('projection.chart_y1', ['currency' => $cur]), __t('projection.chart_y2', ['currency' => $cur]),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     var locale = <?= json_encode(($_SESSION['lang'] ?? DEFAULT_LANGUAGE) === 'en' ? 'en-US' : 'pt-BR') ?>;
     var cur    = <?= json_encode(currency_symbol($cur), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     var nf     = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     var cf     = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+    var pts    = labels.length > 24 ? 0 : 3;
     function v(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+    function money(y) { return (y < 0 ? '-' : '') + cur + ' ' + nf.format(Math.abs(y)); }
 
+    // Barras (receitas/despesas do mês) no eixo da esquerda; linhas
+    // (acumulado/patrimônio) no da direita, que tem outra ordem de grandeza.
     var chart = new Chart(el, {
-      type: 'line',
-      data: { labels: labels, datasets: [{
-        label: name, data: data, borderWidth: 2, tension: 0.25,
-        pointRadius: labels.length > 24 ? 0 : 3, pointHoverRadius: 5, fill: false
-      }] },
+      data: { labels: labels, datasets: [
+        { type: 'bar',  label: names[0], data: inc, yAxisID: 'yBar', order: 3, borderRadius: 3, maxBarThickness: 18 },
+        { type: 'bar',  label: names[1], data: exp, yAxisID: 'yBar', order: 4, borderRadius: 3, maxBarThickness: 18 },
+        { type: 'line', label: names[2], data: acc, yAxisID: 'yLine', order: 1, borderWidth: 2.5, tension: 0.25, pointRadius: pts, pointHoverRadius: 5 },
+        { type: 'line', label: names[3], data: tot, yAxisID: 'yLine', order: 2, borderWidth: 2, borderDash: [6, 4], tension: 0.25, pointRadius: 0, pointHoverRadius: 5 }
+      ] },
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { display: false },
-          tooltip: { displayColors: false, callbacks: { label: function (c) {
-            var y = c.parsed.y; return name + ': ' + (y < 0 ? '-' : '') + cur + ' ' + nf.format(Math.abs(y));
-          } } }
+          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 16 } },
+          tooltip: { callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + money(c.parsed.y); } } }
         },
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, font: { size: 12 } } },
-          y: { ticks: { font: { size: 12 }, callback: function (n) { return cf.format(n); } } }
+          yBar: { position: 'left', beginAtZero: true, title: { display: true, text: axes[0] },
+                  ticks: { font: { size: 12 }, callback: function (n) { return cf.format(n); } } },
+          yLine: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: axes[1] },
+                   ticks: { font: { size: 12 }, callback: function (n) { return cf.format(n); } } }
         }
       }
     });
 
     function paint() {
-      var acc = v('--accent'), bad = v('--bad'), muted = v('--muted'), line = v('--line'), ink = v('--ink'), card = v('--card');
-      var ds = chart.data.datasets[0];
-      ds.borderColor = acc;
-      ds.pointBackgroundColor = data.map(function (y) { return y < 0 ? bad : acc; });
-      ds.pointBorderColor = card;
-      ds.segment = { borderColor: function (ctx) { return ctx.p1.parsed.y < 0 ? bad : acc; } };
+      var good = v('--accent'), bad = v('--bad'), ink = v('--ink'), muted = v('--muted'), line = v('--line'), card = v('--card'), warn = v('--warn');
+      var d = chart.data.datasets;
+      d[0].backgroundColor = good + 'b3'; d[0].borderColor = good;
+      d[1].backgroundColor = bad + 'b3';  d[1].borderColor = bad;
+      d[2].borderColor = ink; d[2].backgroundColor = ink; d[2].pointBackgroundColor = ink; d[2].pointBorderColor = card;
+      d[3].borderColor = warn; d[3].backgroundColor = warn;
       var s = chart.options.scales;
-      s.x.ticks.color = muted; s.y.ticks.color = muted;
-      s.y.grid = { color: function (c) { return c.tick.value === 0 ? muted : line; } };
-      s.x.border = { color: line }; s.y.border = { display: false };
+      [s.x, s.yBar, s.yLine].forEach(function (a) { a.ticks.color = muted; a.border = { color: line }; if (a.title) a.title.color = muted; });
+      s.yBar.grid = { color: function (c) { return c.tick.value === 0 ? muted : line; } };
+      chart.options.plugins.legend.labels.color = ink;
       chart.options.plugins.tooltip.backgroundColor = ink;
       chart.options.plugins.tooltip.titleColor = card;
       chart.options.plugins.tooltip.bodyColor = card;
-      chart.update('none');
+      chart.update();
     }
     paint();
     new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

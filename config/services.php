@@ -28,3 +28,13 @@ define('OAUTH_APPLE_CLIENT_ID',         $_ENV['OAUTH_APPLE_CLIENT_ID']         ?
 define('OAUTH_APPLE_TEAM_ID',           $_ENV['OAUTH_APPLE_TEAM_ID']           ?? getenv('OAUTH_APPLE_TEAM_ID')           ?: '');
 define('OAUTH_APPLE_KEY_ID',            $_ENV['OAUTH_APPLE_KEY_ID']            ?? getenv('OAUTH_APPLE_KEY_ID')            ?: '');
 define('OAUTH_APPLE_PRIVATE_KEY_PATH',  $_ENV['OAUTH_APPLE_PRIVATE_KEY_PATH']  ?? getenv('OAUTH_APPLE_PRIVATE_KEY_PATH')  ?: '');
+
+// ── Asaas (assinatura Premium) ───────────────────────────────
+// ASAAS_ENVIRONMENT: mock (padrão — nenhuma chamada ao Asaas; o checkout
+// simula Pix e cartão localmente), sandbox ou production.
+define('ASAAS_ENVIRONMENT',        $_ENV['ASAAS_ENVIRONMENT']        ?? getenv('ASAAS_ENVIRONMENT')        ?: 'mock');
+define('ASAAS_API_KEY_SANDBOX',    $_ENV['ASAAS_API_KEY_SANDBOX']    ?? getenv('ASAAS_API_KEY_SANDBOX')    ?: '');
+define('ASAAS_API_KEY_PRODUCTION', $_ENV['ASAAS_API_KEY_PRODUCTION'] ?? getenv('ASAAS_API_KEY_PRODUCTION') ?: '');
+// Token que o Asaas envia no header asaas-access-token de cada webhook
+// (configurado no painel do Asaas › Integrações › Webhooks).
+define('ASAAS_WEBHOOK_TOKEN',      $_ENV['ASAAS_WEBHOOK_TOKEN']      ?? getenv('ASAAS_WEBHOOK_TOKEN')      ?: '');

@@ -8,9 +8,9 @@
 require ROOT_PATH . '/views/layouts/header.php';
 
 $baseParams    = $viewAll ? ['view' => 'all'] : ['m' => $selectedMonth, 'y' => $selectedYear];
-$urlToggleAuto = APP_URL . '/incomes.php?' . http_build_query(array_merge($baseParams, $showAuto ? [] : ['show_auto' => 1]));
-$urlViewAll    = APP_URL . '/incomes.php?' . http_build_query(array_merge(['view' => 'all'], $showAuto ? ['show_auto' => 1] : []));
-$urlByMonth    = APP_URL . '/incomes.php' . ($showAuto ? '?show_auto=1' : '');
+$urlToggleAuto = APP_URL . '/incomes?' . http_build_query(array_merge($baseParams, $showAuto ? [] : ['show_auto' => 1]));
+$urlViewAll    = APP_URL . '/incomes?' . http_build_query(array_merge(['view' => 'all'], $showAuto ? ['show_auto' => 1] : []));
+$urlByMonth    = APP_URL . '/incomes' . ($showAuto ? '?show_auto=1' : '');
 $openForm      = isset($_GET['new']);
 ?>
 
@@ -31,14 +31,14 @@ $openForm      = isset($_GET['new']);
 <section class="card pad<?= $openForm ? '' : ' hidden' ?>" id="newIncome" aria-label="<?= e(__t('income.new')) ?>">
   <?php if (empty($people)): ?>
     <p class="notice" style="margin-bottom:16px"><?= e(__t('income.no_people')) ?>
-      <a href="<?= APP_URL ?>/people.php?action=form"><?= e(__t('income.no_people_link')) ?></a> <?= e(__t('income.no_people_suffix')) ?></p>
+      <a href="<?= APP_URL ?>/people?action=form"><?= e(__t('income.no_people_link')) ?></a> <?= e(__t('income.no_people_suffix')) ?></p>
   <?php endif; ?>
   <?php $income = null; require ROOT_PATH . '/views/incomes/_fields.php'; ?>
 </section>
 
 <section class="card list" aria-label="<?= e(__t('income.list_label')) ?>">
   <div class="between" style="margin-bottom:8px">
-    <form method="get" action="<?= APP_URL ?>/incomes.php" class="row">
+    <form method="get" action="<?= APP_URL ?>/incomes" class="row">
       <?php if ($showAuto): ?><input type="hidden" name="show_auto" value="1"><?php endif; ?>
       <?php if ($viewAll): ?>
         <span class="muted"><?= e(__t('lbl.showing_all')) ?></span>
@@ -61,7 +61,7 @@ $openForm      = isset($_GET['new']);
       <?php endif; ?>
     </form>
     <a class="chk" href="<?= $urlToggleAuto ?>" role="switch" aria-checked="<?= $showAuto ? 'true' : 'false' ?>" style="color:var(--ink);text-decoration:none">
-      <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showAuto ? 'checked' : '' ?> onclick="return false"><span></span></span>
+      <span class="sw" aria-hidden="true"><input type="checkbox" tabindex="-1" <?= $showAuto ? 'checked' : '' ?> style="pointer-events:none"><span></span></span>
       <?= e(__t('income.show_from_reserves')) ?>
     </a>
   </div>
@@ -105,9 +105,9 @@ $openForm      = isset($_GET['new']);
                 <?php if ($isAuto): ?><span class="sub"><?= e(__t('income.locked_hint')) ?></span><?php endif; ?></td>
               <td class="acts">
                 <?php if (!$isAuto): ?>
-                  <a class="ib sq" href="<?= APP_URL ?>/incomes.php?action=form&id=<?= (int)$inc['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $inc['description']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                  <a class="ib sq" href="<?= APP_URL ?>/incomes?action=form&id=<?= (int)$inc['id'] ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $inc['description']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
                 <?php endif; ?>
-                <form method="post" action="<?= APP_URL ?>/incomes.php"
+                <form method="post" action="<?= APP_URL ?>/incomes"
                       data-confirm="<?= e(__t($isAuto ? 'confirm.delete_auto' : 'confirm.delete', ['name' => $inc['description']])) ?>">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="delete">

@@ -11,7 +11,7 @@ $publicNav = '<nav class="ld-nav" aria-label="' . e(__t('pub.nav_label')) . '">'
     . '<a href="#recursos">' . e(__t('pub.nav_features')) . '</a>'
     . '<a href="#duvidas">' . e(__t('pub.nav_faq')) . '</a>'
     . '</span>'
-    . '<a href="' . APP_URL . '/login.php">' . e(__t('auth.login')) . '</a>'
+    . '<a href="' . APP_URL . '/login">' . e(__t('auth.login')) . '</a>'
     . '</nav>';
 
 require ROOT_PATH . '/views/layouts/public_header.php';
@@ -26,7 +26,7 @@ $firstFeature = $featureGroups[0]['items'][0];
     <div class="ld-col">
       <p class="ld-intro rise d1"><?= e(__t('landing.intro')) ?></p>
       <div class="ld-ctas rise d2">
-        <a class="bp ld-btn" href="<?= APP_URL ?>/register.php"><?= e(__t('auth.register')) ?></a>
+        <a class="bp ld-btn" href="<?= APP_URL ?>/register"><?= e(__t('auth.register')) ?></a>
         <a href="#orto"><?= e(__t('landing.see_orto')) ?></a>
       </div>
     </div>
@@ -192,8 +192,8 @@ $firstFeature = $featureGroups[0]['items'][0];
     <div class="ld-col">
       <h2 id="cta-h" class="ld-cta-h"><?= e(__t('landing.cta')) ?></h2>
       <div class="ld-ctas">
-        <a class="bp ld-btn" href="<?= APP_URL ?>/register.php"><?= e(__t('auth.register')) ?></a>
-        <a href="<?= APP_URL ?>/login.php"><?= e(__t('pub.have_account')) ?></a>
+        <a class="bp ld-btn" href="<?= APP_URL ?>/register"><?= e(__t('auth.register')) ?></a>
+        <a href="<?= APP_URL ?>/login"><?= e(__t('pub.have_account')) ?></a>
       </div>
     </div>
   </section>

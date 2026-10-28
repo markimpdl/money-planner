@@ -1,0 +1,34 @@
+/* OrtoFin — Checkout Premium e Pix (protótipos Checkout / PixMobile) */
+.co-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start;padding-top:24px}
+.co-side h1{font-size:clamp(36px,3.6vw,52px)}
+.co-side .lede{margin:16px 0 0;font-size:18px}
+.co-price{margin-top:40px;background:var(--soft);padding:24px}
+.co-price .big{font-size:32px;font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.co-perks{margin-top:28px;display:flex;flex-direction:column;gap:6px}
+.co-main h2{margin:0 0 24px;font-size:22px;font-weight:500}
+.co-main h2.second{margin:48px 0 16px}
+.co-main .fld label,.co-main legend{font-size:14px;font-weight:500}
+.co-main .fld input:not([type=radio]){height:44px;font-size:16px}
+.co-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.co-pick label{display:flex;align-items:center;min-height:52px;padding:0 16px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:16px;cursor:pointer}
+.co-pick input{position:absolute;opacity:0;pointer-events:none}
+.co-pick input:checked+label{border:2px solid var(--ink);padding:0 15px}
+.co-pick input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.co-tabs{display:flex;gap:32px}
+.co-tabs label{border-bottom:2px solid transparent;padding:8px 0;font-size:17px;color:var(--muted);cursor:pointer}
+.co-tabs input{position:absolute;opacity:0;pointer-events:none}
+.co-tabs input:checked+label{border-bottom-color:var(--ink);color:var(--ink);font-weight:500}
+.co-tabs input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.co-panel{margin-top:24px}
+.co-pay{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:6px;background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.co-pay:hover{background:var(--accent-hover);color:var(--on-accent)}
+.pix-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-wrap:wrap;gap:24px}
+.pix-qr{width:200px;height:200px;flex:none;background:var(--soft);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted);padding:16px}
+.pix-qr img{width:100%;height:100%;image-rendering:pixelated;background:#fff}
+.pix-copy{display:flex;gap:8px}
+.pix-copy input{flex:1;min-width:0;height:44px;border:1px solid var(--border);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink);font-size:13px}
+.mock-btn{margin-top:20px;background:none;border:1px dashed var(--muted);border-radius:6px;padding:10px 14px;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.co-ok h1{font-size:clamp(44px,5vw,72px)}
+@media (max-width:860px){.co-cols{grid-template-columns:1fr}.co-price{margin-top:24px}}
+@media (max-width:640px){.co-pick{grid-template-columns:1fr}.pix-qr{width:100%;height:auto;aspect-ratio:1}.form-grid.cc{grid-template-columns:1fr 1fr}.form-grid.cc .span2{grid-column:span 2}}
+@media (max-width:640px){.pix-qr.pre{display:none}}

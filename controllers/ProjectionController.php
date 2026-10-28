@@ -79,7 +79,10 @@ class ProjectionController
 
         // Dados do gráfico (só Premium)
         $chartLabels      = array_column($projection, 'label');
+        $chartIncomes     = array_column($projection, 'income');
+        $chartExpenses    = array_column($projection, 'expense');
         $chartAccumulated = array_column($projection, 'accumulated');
+        $chartTotal       = array_column($projection, 'total');
 
         $hasYieldReserves = false;
         $premiumPlan      = null;

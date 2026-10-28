@@ -3,7 +3,7 @@
 // OrtoFin — Criar conta
 // Variáveis: $errors, $currencies (código => nome), $defaultCurrency
 // =============================================================
-$publicNav = '<a href="' . APP_URL . '/login.php" style="color:var(--ink);text-decoration:none;font-size:15px">' . e(__t('pub.have_account')) . '</a>';
+$publicNav = '<a href="' . APP_URL . '/login" style="color:var(--ink);text-decoration:none;font-size:15px">' . e(__t('pub.have_account')) . '</a>';
 $pageCss   = ['auth'];
 $ssoIntent = 'register';
 $oldLang   = old('lang', $_SESSION['lang'] ?? DEFAULT_LANGUAGE);
@@ -26,7 +26,7 @@ require ROOT_PATH . '/views/layouts/public_header.php';
     </div>
   <?php endif; ?>
 
-  <form method="POST" action="<?= APP_URL ?>/register.php" class="stack" novalidate>
+  <form method="POST" action="<?= APP_URL ?>/register" class="stack" novalidate>
     <?= csrf_field() ?>
     <div class="fld">
       <label for="name"><?= e(__t('auth.name_orto')) ?></label>
@@ -68,13 +68,13 @@ require ROOT_PATH . '/views/layouts/public_header.php';
     <label class="chk au-consent">
       <input type="checkbox" name="consent" id="consent" value="1"<?= old('consent') === '1' ? ' checked' : '' ?> required>
       <span><?= __t('auth.consent_label', [
-          'privacy' => '<a href="' . APP_URL . '/privacy.php" target="_blank" rel="noopener">' . e(__t('legal.privacy_link')) . '</a>',
-          'terms'   => '<a href="' . APP_URL . '/terms.php" target="_blank" rel="noopener">' . e(__t('legal.terms_link')) . '</a>',
+          'privacy' => '<a href="' . APP_URL . '/privacy" target="_blank" rel="noopener">' . e(__t('legal.privacy_link')) . '</a>',
+          'terms'   => '<a href="' . APP_URL . '/terms" target="_blank" rel="noopener">' . e(__t('legal.terms_link')) . '</a>',
       ]) ?></span>
     </label>
     <button type="submit" class="bp au-go"><?= e(__t('auth.start')) ?></button>
   </form>
 
-  <p class="au-alt"><?= e(__t('auth.have_account')) ?> <a href="<?= APP_URL ?>/login.php"><?= e(__t('auth.login')) ?></a></p>
+  <p class="au-alt"><?= e(__t('auth.have_account')) ?> <a href="<?= APP_URL ?>/login"><?= e(__t('auth.login')) ?></a></p>
 </div>
 <?php require ROOT_PATH . '/views/layouts/public_footer.php'; ?>

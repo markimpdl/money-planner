@@ -7,6 +7,7 @@
 // =============================================================
 
 require_once ROOT_PATH . '/models/User.php';
+require_once ROOT_PATH . '/controllers/SocialAuthController.php';
 require_once ROOT_PATH . '/models/Plan.php';
 require_once ROOT_PATH . '/services/AuditService.php';
 
@@ -76,9 +77,10 @@ class ProfileController
         $analyticsOn    = !empty($user['analytics_consent_at']);
         $analyticsSince = $analyticsOn ? date_fmt($user['analytics_consent_at'], true) : null;
 
-        // Preenchido pelo login social (Google, Apple, Microsoft); a seção
-        // "Contas conectadas" só aparece quando houver provedores.
-        $identities = [];
+        // Login social (Google, Apple, Microsoft): a seção "Contas conectadas"
+        // aparece quando há provedor configurado ou já conectado.
+        $identities  = SocialAuthController::profileRows($userId);
+        $hasPassword = $this->model->hasPassword($userId);
 
         $activePage = 'profile';
         $pageTitle  = __t('prof.title');
@@ -93,7 +95,7 @@ class ProfileController
     public function updateProfile(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/profile.php');
+            redirect('/profile');
         }
         csrf_verify();
 
@@ -113,7 +115,7 @@ class ProfileController
 
         if (!empty($errors)) {
             $_SESSION['profile_errors'] = $errors;
-            redirect('/profile.php#dados');
+            redirect('/profile#dados');
         }
 
         $userBefore = $this->model->findById($userId);
@@ -132,7 +134,7 @@ class ProfileController
             $before, ['name' => $name, 'phone' => $phone],
         );
         flash('success', __t('flash.profile.updated'), $auditId ?: null);
-        redirect('/profile.php#dados');
+        redirect('/profile#dados');
     }
 
     // ----------------------------------------------------------
@@ -142,7 +144,7 @@ class ProfileController
     public function updatePreferences(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/profile.php');
+            redirect('/profile');
         }
         csrf_verify();
 
@@ -155,7 +157,7 @@ class ProfileController
             || !in_array($lang, self::LANGUAGES, true)
             || !in_array($theme, self::THEMES, true)) {
             $_SESSION['profile_errors'] = [__t('prof.err_prefs_invalid')];
-            redirect('/profile.php#preferencias');
+            redirect('/profile#preferencias');
         }
 
         $userBefore = $this->model->findById($userId);
@@ -195,7 +197,7 @@ class ProfileController
         // __t() already loaded the old language for this request;
         // the message is short and the next page renders in the new one.
         flash('success', __t('prof.prefs_saved'));
-        redirect('/profile.php#preferencias');
+        redirect('/profile#preferencias');
     }
 
     // ----------------------------------------------------------
@@ -205,7 +207,7 @@ class ProfileController
     public function changePassword(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/profile.php');
+            redirect('/profile');
         }
         csrf_verify();
 
@@ -217,7 +219,9 @@ class ProfileController
 
         $errors = [];
 
-        if (!$user || !password_verify($current, $user['password_hash'])) {
+        // Conta criada pelo login social ainda sem senha: define sem pedir a atual.
+        $hasPassword = !empty($user['password_hash']);
+        if (!$user || ($hasPassword && !password_verify($current, $user['password_hash']))) {
             $errors[] = __t('err.profile.password_wrong');
         }
         if (strlen($new) < 8) {
@@ -229,7 +233,7 @@ class ProfileController
 
         if (!empty($errors)) {
             $_SESSION['profile_errors'] = $errors;
-            redirect('/profile.php#senha');
+            redirect('/profile#senha');
         }
 
         $hash = password_hash($new, PASSWORD_BCRYPT, ['cost' => 12]);
@@ -244,7 +248,7 @@ class ProfileController
             ['password_hash' => '***'],
         );
         flash('success', __t('flash.profile.password_changed'), $auditId ?: null);
-        redirect('/profile.php#senha');
+        redirect('/profile#senha');
     }
 
     // ----------------------------------------------------------
@@ -254,7 +258,7 @@ class ProfileController
     public function updatePrivacy(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/profile.php');
+            redirect('/profile');
         }
         csrf_verify();
 
@@ -275,7 +279,7 @@ class ProfileController
             $before, ['analytics_consent_at' => $newConsentAt],
         );
         flash('success', __t('flash.profile.privacy_updated'), $auditId ?: null);
-        redirect('/profile.php#privacidade');
+        redirect('/profile#privacidade');
     }
 
     // ----------------------------------------------------------
@@ -285,7 +289,7 @@ class ProfileController
     public function updatePhoto(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/profile.php');
+            redirect('/profile');
         }
         csrf_verify();
 
@@ -293,7 +297,7 @@ class ProfileController
 
         if (empty($_FILES['profile_photo']) || $_FILES['profile_photo']['error'] !== UPLOAD_ERR_OK) {
             flash('danger', __t('flash.profile.photo_error'));
-            redirect('/profile.php#dados');
+            redirect('/profile#dados');
         }
 
         $file = $_FILES['profile_photo'];
@@ -301,7 +305,7 @@ class ProfileController
         // Max 2 MB
         if ($file['size'] > 2 * 1024 * 1024) {
             flash('danger', __t('err.profile.photo_size'));
-            redirect('/profile.php#dados');
+            redirect('/profile#dados');
         }
 
         // Validate actual MIME type (not trusting extension)
@@ -312,7 +316,7 @@ class ProfileController
         $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
         if (!array_key_exists($mime, $allowed)) {
             flash('danger', __t('err.profile.photo_type'));
-            redirect('/profile.php#dados');
+            redirect('/profile#dados');
         }
 
         $ext     = $allowed[$mime];
@@ -327,7 +331,7 @@ class ProfileController
 
         if (!move_uploaded_file($file['tmp_name'], $destPath)) {
             flash('danger', __t('flash.profile.photo_error'));
-            redirect('/profile.php#dados');
+            redirect('/profile#dados');
         }
 
         // Delete previous photo
@@ -351,6 +355,6 @@ class ProfileController
             ['profile_photo' => $filename],
         );
         flash('success', __t('flash.profile.photo_updated'), $auditId ?: null);
-        redirect('/profile.php#dados');
+        redirect('/profile#dados');
     }
 }

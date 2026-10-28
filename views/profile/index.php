@@ -4,7 +4,7 @@
 // Variáveis: $user, $errors, $photoUrl, $initials, $isPremium,
 // $planLabel, $planPrice, $planCycle, $planExpires, $currencies,
 // $languages, $themes, $selectedCurrency, $selectedLanguage,
-// $selectedTheme, $analyticsOn, $analyticsSince, $identities.
+// $selectedTheme, $analyticsOn, $analyticsSince, $identities, $hasPassword.
 // $identities: lista de ['label' => 'Google', 'email' => ?string,
 // 'connected' => bool, 'connect_url' => ?string, 'provider' => 'google'].
 // =============================================================
@@ -40,7 +40,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
       <p class="muted"><?= e(__t('prof.sec_data_sub')) ?></p>
     </div>
     <div class="card pad">
-      <form method="post" action="<?= APP_URL ?>/profile.php" enctype="multipart/form-data" class="pphoto">
+      <form method="post" action="<?= APP_URL ?>/profile" enctype="multipart/form-data" class="pphoto">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="update_photo">
         <?php if ($photoUrl): ?>
@@ -56,7 +56,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
         </div>
       </form>
 
-      <form method="post" action="<?= APP_URL ?>/profile.php">
+      <form method="post" action="<?= APP_URL ?>/profile">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="update_profile">
         <div class="pgrid2">
@@ -98,7 +98,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
             </p>
           </div>
           <?php if (!empty($idn['connected'])): ?>
-            <form method="post" action="<?= APP_URL ?>/profile.php"
+            <form method="post" action="<?= APP_URL ?>/profile"
                   data-confirm="<?= e(__t('prof.acc_disconnect_confirm', ['provider' => (string)($idn['label'] ?? '')])) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="disconnect_identity">
@@ -121,7 +121,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
       <p class="muted"><?= e(__t('prof.sec_prefs_sub')) ?></p>
     </div>
     <div class="card pad">
-      <form method="post" action="<?= APP_URL ?>/profile.php">
+      <form method="post" action="<?= APP_URL ?>/profile">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="update_preferences">
         <div class="pgrid2">
@@ -165,7 +165,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
       <p class="muted"><?= e(__t('prof.sec_privacy_sub')) ?></p>
     </div>
     <div class="card pad">
-      <form method="post" action="<?= APP_URL ?>/profile.php">
+      <form method="post" action="<?= APP_URL ?>/profile">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="update_privacy">
         <div class="between pswitch">
@@ -184,7 +184,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
           <p class="hint"><?= e(__t('profile.privacy.consent_since', ['date' => $analyticsSince])) ?></p>
         <?php endif; ?>
         <noscript><button type="submit" class="bs mt16"><?= e(__t('prof.save')) ?></button></noscript>
-        <p class="hint"><a href="<?= APP_URL ?>/privacy.php"><?= e(__t('prof.privacy_link')) ?></a></p>
+        <p class="hint"><a href="<?= APP_URL ?>/privacy"><?= e(__t('prof.privacy_link')) ?></a></p>
       </form>
     </div>
   </section>
@@ -205,7 +205,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
           <?php if ($planPrice): ?>
             <p class="num"><span class="pval"><?= e($planPrice) ?></span> <span class="muted"><?= e($planCycle) ?></span></p>
           <?php endif; ?>
-          <a class="bs" href="<?= APP_URL ?>/plans.php"><?= e(__t('prof.plan_manage')) ?></a>
+          <a class="bs" href="<?= APP_URL ?>/plans"><?= e(__t('prof.plan_manage')) ?></a>
         </div>
       <?php else: ?>
         <p><?= __t('prof.plan_free_txt', ['plan' => '<strong>' . e($planLabel) . '</strong>']) ?></p>
@@ -214,7 +214,7 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
           <?php if ($planPrice): ?>
             <p class="num"><span class="pval"><?= e($planPrice) ?></span> <span class="muted"><?= e($planCycle) ?></span></p>
           <?php endif; ?>
-          <a class="bp" href="<?= APP_URL ?>/plans.php"><?= e(__t('prof.plan_subscribe')) ?></a>
+          <a class="bp" href="<?= APP_URL ?>/plans"><?= e(__t('prof.plan_subscribe')) ?></a>
         </div>
       <?php endif; ?>
     </div>
@@ -227,14 +227,18 @@ $langNames = ['pt' => 'Português', 'en' => 'English'];
       <p class="muted"><?= e(__t('prof.sec_password_sub')) ?></p>
     </div>
     <div class="card pad">
-      <form method="post" action="<?= APP_URL ?>/profile.php">
+      <form method="post" action="<?= APP_URL ?>/profile">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="change_password">
         <div class="pgrid3">
+          <?php if ($hasPassword): ?>
           <div class="fld">
             <label for="p-s1"><?= e(__t('profile.current_password')) ?></label>
             <input id="p-s1" type="password" name="current_password" autocomplete="current-password" required>
           </div>
+          <?php else: ?>
+          <p class="muted small"><?= e(__t('sso.no_password_yet')) ?></p>
+          <?php endif; ?>
           <div class="fld">
             <label for="p-s2"><?= e(__t('profile.new_password')) ?></label>
             <input id="p-s2" type="password" name="new_password" autocomplete="new-password" minlength="8" required aria-describedby="p-s2-hint">

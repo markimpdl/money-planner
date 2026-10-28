@@ -19,7 +19,7 @@ class LandingController
     public function handle(): void
     {
         if (auth()) {
-            redirect('/dashboard.php');
+            redirect('/dashboard');
         }
 
         $toAed = fn(float $v, string $cur): float => round($v / self::DEMO_RATES[$cur], 2);

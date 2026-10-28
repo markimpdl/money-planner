@@ -1,11 +1,14 @@
 <?php
 // =============================================================
-// Money Planner v2 — OpenRouterService
+// OrtoFin — OpenRouterService
 // Integração com a API OpenRouter (compatível OpenAI).
-// Modelo e fallbacks vêm de config/services.php (OPENROUTER_MODEL /
-// OPENROUTER_FALLBACK_MODELS). A lista completa vai em `models`, e o
-// OpenRouter faz o roteamento para o próximo modelo quando um falha.
+// Modelo, reservas, temperatura e teto de tokens vêm do painel
+// administrativo (app_settings llm.*); sem configuração lá, valem os do
+// .env (OPENROUTER_MODEL / OPENROUTER_FALLBACK_MODELS). A lista completa
+// vai em `models`, e o OpenRouter tenta o próximo quando um falha.
 // =============================================================
+
+require_once ROOT_PATH . '/models/LlmUsage.php';
 
 class OpenRouterService
 {
@@ -21,21 +24,55 @@ class OpenRouterService
      * resposta visível vinha cortada. O raciocínio é desligado no payload;
      * o teto alto fica como margem de segurança para modelos que o ignoram.
      */
-    private const MAX_TOKENS = 4000;
+    public const MAX_TOKENS = 4000;
 
     /** @var string[] Modelo principal seguido dos fallbacks, sem repetição, máx. 3. */
     private array $models;
+    private int $maxTokens;
+    /** null = padrão de cada modo (conversa 0.3, extração 0.1). */
+    private ?float $temperature;
+    private string $extraInstructions;
+    /** 'chat' | 'extract' | 'test' — registrado em llm_usage_log. */
+    private string $kind = 'chat';
+
+    /** Modelo que respondeu e tempo da última chamada (área de teste do admin). */
+    public ?string $lastModel = null;
+    public int $lastLatencyMs = 0;
 
     public function __construct()
     {
         $this->apiKey = defined('OPENROUTER_API_KEY') ? OPENROUTER_API_KEY : '';
 
-        $primary   = defined('OPENROUTER_MODEL') ? OPENROUTER_MODEL : 'deepseek/deepseek-v4-flash-0731:free';
-        $fallbacks = defined('OPENROUTER_FALLBACK_MODELS') ? OPENROUTER_FALLBACK_MODELS : '';
-
-        $list = array_map('trim', explode(',', $primary . ',' . $fallbacks));
-        $list = array_values(array_unique(array_filter($list, fn($m) => $m !== '')));
+        $list = self::configuredModels();
         $this->models = array_slice($list, 0, self::MAX_MODELS);
+
+        $this->maxTokens   = max(200, min(8000, (int)app_setting('llm.max_tokens', self::MAX_TOKENS)));
+        $temp              = app_setting('llm.temperature');
+        $this->temperature = is_numeric($temp) ? max(0.0, min(1.0, (float)$temp)) : null;
+        $this->extraInstructions = trim((string)app_setting('llm.instructions', ''));
+    }
+
+    /** Principal + reservas na ordem de tentativa (painel → .env → padrão). */
+    public static function configuredModels(): array
+    {
+        $primary   = (string)app_setting('llm.model', defined('OPENROUTER_MODEL') ? OPENROUTER_MODEL : 'deepseek/deepseek-v4-flash-0731:free');
+        $fallbacks = (string)app_setting('llm.fallbacks', defined('OPENROUTER_FALLBACK_MODELS') ? OPENROUTER_FALLBACK_MODELS : '');
+
+        $list = array_map('trim', preg_split('/[,\n]+/', $primary . ',' . $fallbacks));
+        return array_values(array_unique(array_filter($list, fn($m) => $m !== '')));
+    }
+
+    /** Instruções extras definidas no painel, para os prompts de sistema. */
+    public function extraInstructions(): string
+    {
+        return $this->extraInstructions;
+    }
+
+    /** Marca as próximas chamadas como teste do admin (não contam no limite diário). */
+    public function asTest(): self
+    {
+        $this->kind = 'test';
+        return $this;
     }
 
     // ----------------------------------------------------------
@@ -56,12 +93,17 @@ class OpenRouterService
             return __t('consultant.api_not_configured');
         }
 
+        // "Responder saldo e totais" desligado no painel: o Orto conversa sem ver os números.
+        if (!(bool)app_setting('llm.action.balance', '1')) {
+            $userContext = '';
+        }
+
         $messages = array_merge(
             [['role' => 'system', 'content' => $this->systemPrompt($userContext, $lang)]],
             $history
         );
 
-        return $this->request($messages) ?? __t('consultant.api_error');
+        return $this->request($messages, $this->temperature ?? 0.3) ?? __t('consultant.api_error');
     }
 
     /**
@@ -78,15 +120,19 @@ class OpenRouterService
         }
 
         $messages = array_merge([['role' => 'system', 'content' => $systemPrompt]], $history);
+        $kind = $this->kind;
+        $this->kind = $kind === 'test' ? 'test' : 'extract';
 
         for ($attempt = 0; $attempt < 2; $attempt++) {
-            $raw = $this->request($messages, 0.1, ['type' => 'json_object']);
+            $raw = $this->request($messages, $this->temperature ?? 0.1, ['type' => 'json_object']);
             if ($raw === null) {
+                $this->kind = $kind;
                 return null;
             }
 
             $decoded = self::extractJson($raw);
             if ($decoded !== null) {
+                $this->kind = $kind;
                 return $decoded;
             }
 
@@ -95,6 +141,7 @@ class OpenRouterService
             $messages[] = ['role' => 'user', 'content' => 'Your previous answer was not a valid JSON object. Answer again with ONLY the JSON object, following the schema.'];
         }
 
+        $this->kind = $kind;
         return null;
     }
 
@@ -123,7 +170,7 @@ class OpenRouterService
         $body = [
             'model'       => $this->models[0],
             'messages'    => $messages,
-            'max_tokens'  => self::MAX_TOKENS,
+            'max_tokens'  => $this->maxTokens,
             'temperature' => $temperature,
             'reasoning'   => ['enabled' => false], // ignorado por modelos sem raciocínio
         ];
@@ -147,16 +194,21 @@ class OpenRouterService
                 'Content-Type: application/json',
                 'Authorization: Bearer ' . $this->apiKey,
                 'HTTP-Referer: ' . (defined('APP_URL') ? APP_URL : 'https://localhost'),
-                'X-Title: Money Planner Consultant',
+                'X-Title: OrtoFin Orto',
             ],
         ]);
 
+        $started  = microtime(true);
         $body     = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlErr  = curl_error($ch);
+        $this->lastLatencyMs = (int)round((microtime(true) - $started) * 1000);
+        $userId   = function_exists('auth_id') ? auth_id() : null;
 
         if ($body === false || $httpCode !== 200) {
             error_log("[OpenRouterService] HTTP {$httpCode} | curl: {$curlErr} | body: {$body}");
+            $this->lastModel = null;
+            LlmUsage::record($userId, $this->kind, $this->models[0] ?? null, false, false, $this->lastLatencyMs);
             return null;
         }
 
@@ -164,9 +216,12 @@ class OpenRouterService
 
         // Registra quando um fallback respondeu — sinal de que o principal precisa de revisão.
         $used = $data['model'] ?? '';
-        if ($used !== '' && $used !== $this->models[0]) {
+        $this->lastModel = $used !== '' ? $used : ($this->models[0] ?? null);
+        $usedFallback = $used !== '' && $used !== $this->models[0];
+        if ($usedFallback) {
             error_log("[OpenRouterService] fallback em uso: {$used} (principal: {$this->models[0]})");
         }
+        LlmUsage::record($userId, $this->kind, $this->lastModel, $usedFallback, true, $this->lastLatencyMs);
 
         // Resposta cortada pelo teto de tokens: fica registrado para ajustar MAX_TOKENS/prompt.
         if (($data['choices'][0]['finish_reason'] ?? '') === 'length') {
@@ -261,6 +316,15 @@ STRICT RULES — FOLLOW EXACTLY
 ═══════════════════════════════════════════
 {$langRule}
 ═══════════════════════════════════════════
-PROMPT;
+PROMPT
+        . $this->extraBlock();
+    }
+
+    /** Instruções do painel administrativo, acrescentadas ao fim dos prompts. */
+    public function extraBlock(): string
+    {
+        return $this->extraInstructions === ''
+            ? ''
+            : "\n\nADDITIONAL INSTRUCTIONS FROM THE ADMINISTRATOR:\n" . $this->extraInstructions;
     }
 }

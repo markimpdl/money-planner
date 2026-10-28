@@ -34,8 +34,8 @@ class LegalController
         }
 
         $tabs = [
-            'terms'   => ['label' => __t('legal.terms.title'),   'url' => APP_URL . '/terms.php'],
-            'privacy' => ['label' => __t('legal.privacy.title'), 'url' => APP_URL . '/privacy.php'],
+            'terms'   => ['label' => __t('legal.terms.title'),   'url' => APP_URL . '/terms'],
+            'privacy' => ['label' => __t('legal.privacy.title'), 'url' => APP_URL . '/privacy'],
         ];
 
         $docTitle   = __t("legal.{$doc}.title");

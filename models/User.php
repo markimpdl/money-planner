@@ -20,7 +20,7 @@ class User
     {
         $stmt = $this->pdo->prepare(
             'SELECT u.id, u.name, u.email, u.phone, u.profile_photo,
-                    u.plan_id, u.plan_status, u.plan_started_at, u.plan_expires_at,
+                    u.plan_id, u.plan_status, u.plan_started_at, u.plan_expires_at, u.country, u.is_admin,
                     p.name AS plan_name, p.price AS plan_price,
                     p.currency AS plan_currency, p.billing_cycle AS plan_billing_cycle,
                     u.preferred_language, u.preferred_display_currency,
@@ -80,6 +80,34 @@ class User
         return (int)$this->pdo->lastInsertId();
     }
 
+    /** Conta criada pelo login social: sem senha até a pessoa definir uma. */
+    public function createSocial(array $data): int
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO users (name, email, password_hash, preferred_language, preferred_display_currency,
+                                signup_provider, active, consent_accepted_at, analytics_consent_at,
+                                last_login_at, created_at, updated_at)
+             VALUES (?, ?, NULL, ?, ?, ?, 1, ?, ?, NOW(), NOW(), NOW())'
+        );
+        $stmt->execute([
+            $data['name'],
+            $data['email'],
+            $data['preferred_language'] ?? DEFAULT_LANGUAGE,
+            $data['preferred_display_currency'] ?? 'BRL',
+            $data['signup_provider'],
+            $data['consent_accepted_at'],
+            $data['analytics_consent_at'] ?? null,
+        ]);
+        return (int)$this->pdo->lastInsertId();
+    }
+
+    public function hasPassword(int $id): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT password_hash IS NOT NULL FROM users WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return (bool)$stmt->fetchColumn();
+    }
+
     // ----------------------------------------------------------
     // Atualização
     // ----------------------------------------------------------
@@ -134,6 +162,47 @@ class User
             'UPDATE users SET theme_preference = ?, updated_at = NOW() WHERE id = ?'
         );
         return $stmt->execute([$theme, $id]);
+    }
+
+    /**
+     * Plano vigente. $expiresAt null = sem vencimento (Grátis ou concedido pelo admin).
+     * plan_started_at só muda quando o plano muda.
+     */
+    public function setPlan(int $id, int $planId, string $status, ?string $expiresAt): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users
+             SET plan_started_at = IF(plan_id = ?, COALESCE(plan_started_at, NOW()), NOW()),
+                 plan_id = ?, plan_status = ?, plan_expires_at = ?, updated_at = NOW()
+             WHERE id = ?'
+        );
+        return $stmt->execute([$planId, $planId, $status, $expiresAt, $id]);
+    }
+
+    public function setPlanStatus(int $id, string $status): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET plan_status = ?, updated_at = NOW() WHERE id = ?');
+        return $stmt->execute([$status, $id]);
+    }
+
+    public function updateCountry(int $id, string $country): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET country = ?, updated_at = NOW() WHERE id = ?');
+        return $stmt->execute([strtoupper(substr($country, 0, 2)), $id]);
+    }
+
+    /**
+     * Premium pago que venceu sem renovação volta para o Grátis.
+     * Premium sem vencimento (concedido pelo admin) não é afetado.
+     */
+    public function expirePlanIfDue(int $id): bool
+    {
+        $stmt = $this->pdo->prepare(
+            "UPDATE users SET plan_id = 1, plan_status = 'expired', plan_started_at = NOW(), updated_at = NOW()
+             WHERE id = ? AND plan_id <> 1 AND plan_expires_at IS NOT NULL AND plan_expires_at < NOW()"
+        );
+        $stmt->execute([$id]);
+        return $stmt->rowCount() > 0;
     }
 
     public function setAnalyticsConsent(int $id, bool $consent): bool

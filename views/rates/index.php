@@ -7,7 +7,7 @@
 require ROOT_PATH . '/views/layouts/header.php';
 
 $refreshForm = static function (string $class, string $label): string {
-    return '<form method="post" action="' . APP_URL . '/rates.php" style="margin:0">'
+    return '<form method="post" action="' . APP_URL . '/rates" style="margin:0">'
          . csrf_field()
          . '<input type="hidden" name="action" value="refresh">'
          . '<button type="submit" class="' . $class . '">' . icon('refresh', 16) . e($label) . '</button>'

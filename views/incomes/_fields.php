@@ -7,7 +7,7 @@
 $isRecurring = ($income['entry_type'] ?? 'unique') === 'recurring';
 ?>
 <form method="post"
-      action="<?= APP_URL ?>/incomes.php?action=form<?= !empty($income['id']) ? '&id=' . (int)$income['id'] : '' ?>"
+      action="<?= APP_URL ?>/incomes?action=form<?= !empty($income['id']) ? '&id=' . (int)$income['id'] : '' ?>"
       class="form-grid" data-entry-form>
   <?= csrf_field() ?>
   <div class="fld span2">
@@ -55,7 +55,7 @@ $isRecurring = ($income['entry_type'] ?? 'unique') === 'recurring';
   </div>
   <div class="form-acts full">
     <button type="submit" class="bp"><?= e(!empty($income['id']) ? __t('btn.save') : __t('btn.create')) ?></button>
-    <a class="bs" href="<?= APP_URL ?>/incomes.php"><?= e(__t('btn.cancel')) ?></a>
+    <a class="bs" href="<?= APP_URL ?>/incomes"><?= e(__t('btn.cancel')) ?></a>
   </div>
 </form>
 <script>

@@ -111,7 +111,7 @@ class ReserveController
             $reserve = $this->model->find($id, $userId);
             if (!$reserve) {
                 flash('danger', __t('flash.reserve.not_found'));
-                redirect('/reserves.php');
+                redirect('/reserves');
             }
         }
 
@@ -142,7 +142,7 @@ class ReserveController
                     flash('success', __t('flash.reserve.created'), $auditId ?: null);
                     ga_queue_event('add_reserve_completed');
                 }
-                redirect('/reserves.php');
+                redirect('/reserves');
             }
 
             $reserve = array_merge($reserve ?? [], $data);
@@ -161,7 +161,7 @@ class ReserveController
     {
         if (!$this->model->find($id, auth_id())) {
             flash('danger', __t('flash.reserve.not_found'));
-            redirect('/reserves.php');
+            redirect('/reserves');
         }
         $this->index($id);
     }
@@ -179,7 +179,7 @@ class ReserveController
         $reserve = $this->model->find($id, $userId);
         if (!$reserve || !$reserve['active']) {
             flash('danger', __t('flash.reserve.inactive'));
-            redirect('/reserves.php');
+            redirect('/reserves');
         }
 
         $amount        = (float)($_POST['amount'] ?? 0);
@@ -189,7 +189,7 @@ class ReserveController
 
         if ($amount <= 0) {
             flash('danger', __t('flash.movement.amount_zero'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         $pdo = db();
@@ -233,7 +233,7 @@ class ReserveController
             flash('danger', __t('flash.movement.error'));
         }
 
-        redirect('/reserves.php?action=movements&id=' . $id);
+        redirect('/reserves?action=movements&id=' . $id);
     }
 
     // ----------------------------------------------------------
@@ -249,7 +249,7 @@ class ReserveController
         $reserve = $this->model->find($id, $userId);
         if (!$reserve || !$reserve['active']) {
             flash('danger', __t('flash.reserve.inactive'));
-            redirect('/reserves.php');
+            redirect('/reserves');
         }
 
         $amount       = (float)($_POST['amount'] ?? 0);
@@ -258,12 +258,12 @@ class ReserveController
 
         if ($amount <= 0) {
             flash('danger', __t('flash.movement.amount_zero'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         if ($amount > (float)$reserve['balance']) {
             flash('danger', __t('flash.movement.insufficient'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         $pdo = db();
@@ -298,7 +298,7 @@ class ReserveController
             flash('danger', __t('flash.movement.error'));
         }
 
-        redirect('/reserves.php?action=movements&id=' . $id);
+        redirect('/reserves?action=movements&id=' . $id);
     }
 
     // ----------------------------------------------------------
@@ -314,7 +314,7 @@ class ReserveController
         $reserve = $this->model->find($id, $userId);
         if (!$reserve || !$reserve['active']) {
             flash('danger', __t('flash.reserve.inactive'));
-            redirect('/reserves.php');
+            redirect('/reserves');
         }
 
         $amount       = (float)($_POST['amount'] ?? 0);
@@ -324,22 +324,22 @@ class ReserveController
 
         if ($amount <= 0) {
             flash('danger', __t('flash.movement.amount_zero'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         if ($amount > (float)$reserve['balance']) {
             flash('danger', __t('flash.movement.insufficient'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         if (empty($description)) {
             flash('danger', __t('flash.movement.desc_req'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         if (mb_strlen($description) > 255) {
             flash('danger', __t('err.movement.desc_max'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         $pdo = db();
@@ -378,7 +378,7 @@ class ReserveController
             flash('danger', __t('flash.movement.error'));
         }
 
-        redirect('/reserves.php?action=movements&id=' . $id);
+        redirect('/reserves?action=movements&id=' . $id);
     }
 
     // ----------------------------------------------------------
@@ -401,13 +401,13 @@ class ReserveController
         // A movimentação precisa existir e pertencer à reserva informada.
         if (!$movement || (int)$movement['reserve_id'] !== $id) {
             flash('danger', __t('flash.movement.not_found'));
-            redirect('/reserves.php?action=movements&id=' . $id);
+            redirect('/reserves?action=movements&id=' . $id);
         }
 
         $reserve = $this->model->find($id, $userId);
         if (!$reserve) {
             flash('danger', __t('flash.reserve.not_found'));
-            redirect('/reserves.php');
+            redirect('/reserves');
         }
 
         $amount  = (float)$movement['amount'];
@@ -419,7 +419,7 @@ class ReserveController
             $newBalance = $balance - $amount;
             if ($newBalance < 0) {
                 flash('danger', __t('flash.movement.cancel_negative'));
-                redirect('/reserves.php?action=movements&id=' . $id);
+                redirect('/reserves?action=movements&id=' . $id);
             }
         } else {
             $newBalance = $balance + $amount;
@@ -446,7 +446,7 @@ class ReserveController
             flash('danger', __t('flash.movement.error'));
         }
 
-        redirect('/reserves.php?action=movements&id=' . $id);
+        redirect('/reserves?action=movements&id=' . $id);
     }
 
     // ----------------------------------------------------------
@@ -470,7 +470,7 @@ class ReserveController
             );
             flash('success', __t('flash.reserve.deactivated'), $auditId ?: null);
         }
-        redirect('/reserves.php');
+        redirect('/reserves');
     }
 
     public function reactivate(int $id): void
@@ -490,7 +490,7 @@ class ReserveController
             );
             flash('success', __t('flash.reserve.reactivated'), $auditId ?: null);
         }
-        redirect('/reserves.php');
+        redirect('/reserves');
     }
 
     // ----------------------------------------------------------
@@ -507,7 +507,7 @@ class ReserveController
         $reserve = $id > 0 ? $this->model->find($id, $userId) : null;
         if (!$reserve) {
             flash('danger', __t('flash.reserve.not_found'));
-            redirect('/reserves.php');
+            redirect('/reserves');
         }
 
         $movements = $this->movModel->allByReserve($id, $userId);
@@ -545,7 +545,7 @@ class ReserveController
             flash('danger', __t('flash.reserve.delete_error'));
         }
 
-        redirect('/reserves.php');
+        redirect('/reserves');
     }
 
     // ----------------------------------------------------------
@@ -580,7 +580,7 @@ class ReserveController
     private function requirePost(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('/reserves.php');
+            redirect('/reserves');
         }
     }
 

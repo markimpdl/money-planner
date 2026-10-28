@@ -39,14 +39,14 @@ $selectedId = $selected ? (int)$selected['id'] : 0;
   </div>
   <div class="acts">
     <?= theme_toggle() ?>
-    <a class="bp" href="<?= APP_URL ?>/reserves.php?action=form"><?= e(__t('rsv.new')) ?></a>
+    <a class="bp" href="<?= APP_URL ?>/reserves?action=form"><?= e(__t('rsv.new')) ?></a>
   </div>
 </header>
 
 <?php if (empty($reserves)): ?>
   <section class="card pad">
     <p class="empty"><?= e(__t('rsv.empty')) ?>
-      <a href="<?= APP_URL ?>/reserves.php?action=form"><?= e(__t('rsv.empty_cta')) ?></a></p>
+      <a href="<?= APP_URL ?>/reserves?action=form"><?= e(__t('rsv.empty_cta')) ?></a></p>
   </section>
 <?php else: ?>
 
@@ -60,7 +60,7 @@ $selectedId = $selected ? (int)$selected['id'] : 0;
         $isEm  = $r['reserve_type'] === 'emergency' && $goalAed > 0;
         $pct   = $isEm ? (int)round($aed / $goalAed * 100) : 0;
     ?>
-      <a class="card rsv-card<?= $isSel ? ' on' : '' ?>" href="<?= APP_URL ?>/reserves.php?action=movements&id=<?= $rid ?>"<?= $isSel ? ' aria-current="true"' : '' ?>>
+      <a class="card rsv-card<?= $isSel ? ' on' : '' ?>" href="<?= APP_URL ?>/reserves?action=movements&id=<?= $rid ?>"<?= $isSel ? ' aria-current="true"' : '' ?>>
         <span class="rsv-name"><?= e($r['name']) ?></span>
         <span class="rsv-meta"><?= e(__t($types[$r['reserve_type']] ?? 'reserve.type.other')) ?> · <?= e($yieldText($r)) ?></span>
         <span class="rsv-bal num"><?= e(money($bal, $r['currency'])) ?></span>
@@ -94,17 +94,17 @@ $selectedId = $selected ? (int)$selected['id'] : 0;
       <tbody>
         <?php foreach ($inactiveReserves as $r): $rid = (int)$r['id']; ?>
           <tr>
-            <td class="c-main"><a href="<?= APP_URL ?>/reserves.php?action=movements&id=<?= $rid ?>"<?= $rid === $selectedId ? ' aria-current="true"' : '' ?>><?= e($r['name']) ?></a>
+            <td class="c-main"><a href="<?= APP_URL ?>/reserves?action=movements&id=<?= $rid ?>"<?= $rid === $selectedId ? ' aria-current="true"' : '' ?>><?= e($r['name']) ?></a>
               <span class="sub"><?= e(__t($types[$r['reserve_type']] ?? 'reserve.type.other')) ?> · <?= e(__t('status.inactive_f')) ?></span></td>
             <td class="r c-amt"><?= e(money((float)$r['balance'], $r['currency'])) ?></td>
             <td class="acts">
-              <form method="post" action="<?= APP_URL ?>/reserves.php">
+              <form method="post" action="<?= APP_URL ?>/reserves">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="reactivate">
                 <input type="hidden" name="id" value="<?= $rid ?>">
                 <button type="submit" class="bs bsm"><?= e(__t('btn.reactivate')) ?></button>
               </form>
-              <form method="post" action="<?= APP_URL ?>/reserves.php"
+              <form method="post" action="<?= APP_URL ?>/reserves"
                     data-confirm="<?= e(__t('confirm.delete_reserve', ['name' => $r['name']])) ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete">

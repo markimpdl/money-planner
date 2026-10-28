@@ -16,7 +16,7 @@
         <span class="muted"><?= e(__t(($premiumPlan['billing_cycle'] ?? 'monthly') === 'yearly' ? 'premium.per_year' : 'premium.per_month')) ?></span>
       </p>
     <?php endif; ?>
-    <a class="bp" href="<?= APP_URL ?>/plans.php"><?= e(__t('premium.cta')) ?></a>
+    <a class="bp" href="<?= APP_URL ?>/plans"><?= e(__t('premium.cta')) ?></a>
   </div>
   <p class="muted small" style="margin-top:14px"><?= e(__t('premium.pay_methods')) ?></p>
 </section>
