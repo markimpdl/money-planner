@@ -179,6 +179,7 @@ class OAuthService
             'google'    => OAUTH_GOOGLE_CLIENT_SECRET,
             'microsoft' => OAUTH_MICROSOFT_CLIENT_SECRET,
             'apple'     => $this->appleClientSecret(),
+            default     => throw new OAuthException('unknown_provider'),
         };
     }
 

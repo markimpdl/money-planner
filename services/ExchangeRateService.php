@@ -118,7 +118,7 @@ class ExchangeRateService
         // ── Crypto pairs (one request covers all supported symbols) ──
         foreach (self::CRYPTO_ID_MAP as $coingeckoId => $symbol) {
             $data     = $cryptoData[$coingeckoId] ?? [];
-            $fallback = self::FALLBACK[strtolower($symbol) . '_to_usd'] ?? 0.0;
+            $fallback = self::FALLBACK[strtolower($symbol) . '_to_usd'];
             $toUsd    = (float)($data['usd'] ?? $fallback);
             $toAed    = (float)($data['aed'] ?? ($toUsd * $usdToAed));
 

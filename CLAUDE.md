@@ -240,6 +240,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 ---
 
+## Testes, análise e dependências
+
+Ferramentas só de desenvolvimento (nunca vão para o servidor), fixadas para PHP 8.3 (`config.platform.php` no `composer.json`), a versão da hospedagem:
+
+```bash
+composer test        # PHPUnit: tests/Unit + tests/Integration (integração usa o banco do .env local e cria/apaga o próprio usuário)
+composer stan        # PHPStan nível 5 (phpstan.neon; tests/phpstan-bootstrap.php define as constantes)
+composer cs          # PHP-CS-Fixer em dry-run (.php-cs-fixer.dist.php); aplicar só nos arquivos tocados
+composer check       # stan + test
+```
+
+**A hospedagem não roda Composer.** O `vendor/` local tem as ferramentas de dev e não é enviado pelo deploy. Quando o `require` (produção) mudar, gere o vendor de produção e suba por zip:
+
+```bash
+npm run vendor:zip   # build/vendor-prod.zip, só com o require (hoje: PHPMailer)
+```
+
+No cPanel: renomear `vendor/` → `vendor_old/`, enviar e extrair o zip na raiz, testar login e e-mail, apagar `vendor_old/` e o zip.
+
+---
+
 ## Checklist antes de abrir o PR
 
 - [ ] `require_auth()` (ou `require_guest()`) no entry-point
@@ -252,4 +273,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 - [ ] Se adicionou feature gateada: entrada em `features` + `plan_features`
 - [ ] Migration numerada + idempotente (`CREATE TABLE IF NOT EXISTS`, `ALTER ... IF NOT EXISTS`)
 - [ ] Commit segue Conventional Commits
+- [ ] `composer check` passando (PHPStan sem erros + testes verdes)
 - [ ] `/php-panel-review` rodado e findings 🔴 Críticos corrigidos

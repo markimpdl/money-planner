@@ -52,6 +52,17 @@ const EXCLUDE_PATHS = [
     "vendor",
     "composer.phar",
     "composer.lock",
+    "composer.json",
+    // Ferramentas de desenvolvimento (testes, análise, estilo) e builds locais
+    "tests",
+    "phpunit.xml",
+    "phpstan.neon",
+    ".php-cs-fixer.dist.php",
+    ".php-cs-fixer.cache",
+    ".phpunit.cache",
+    "build",
+    // Cache de hooks de ferramentas de design (Impeccable)
+    ".impeccable",
     "package.json",
     "package-lock.json",
     // Only the local-only deploy tooling is excluded; scripts/cron/* IS shipped

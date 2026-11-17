@@ -37,3 +37,6 @@ Thumbs.db
 # Comprovantes e outros arquivos privados. Nunca servir direto.
 /storage/*
 !/storage/.htaccess
+.phpunit.cache/
+.php-cs-fixer.cache
+/build/

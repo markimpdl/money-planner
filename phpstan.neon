@@ -1,0 +1,44 @@
+parameters:
+  level: 5
+  paths:
+    - .
+  excludePaths:
+    - vendor
+    - node_modules
+    - storage
+    - uploads
+  bootstrapFiles:
+    - tests/phpstan-bootstrap.php
+  # Vêm do .env: o valor muda por ambiente, não é fixo.
+  dynamicConstantNames:
+    - APP_URL
+    - GA4_MEASUREMENT_ID
+    - MAIL_HOST
+    - MAIL_PORT
+    - MAIL_USERNAME
+    - MAIL_PASSWORD
+    - MAIL_FROM
+    - MAIL_FROM_NAME
+    - MAIL_ENCRYPTION
+    - MAIL_TIMEOUT
+    - OPENROUTER_API_KEY
+    - OPENROUTER_MODEL
+    - OPENROUTER_FALLBACK_MODELS
+    - OAUTH_GOOGLE_CLIENT_ID
+    - OAUTH_GOOGLE_CLIENT_SECRET
+    - OAUTH_MICROSOFT_CLIENT_ID
+    - OAUTH_MICROSOFT_CLIENT_SECRET
+    - OAUTH_APPLE_CLIENT_ID
+    - OAUTH_APPLE_TEAM_ID
+    - OAUTH_APPLE_KEY_ID
+    - OAUTH_APPLE_PRIVATE_KEY_PATH
+    - ASAAS_ENVIRONMENT
+    - ASAAS_API_KEY_SANDBOX
+    - ASAAS_API_KEY_PRODUCTION
+    - ASAAS_WEBHOOK_TOKEN
+  ignoreErrors:
+    # As views recebem as variáveis do controller que faz o require;
+    # o PHPStan não enxerga esse contrato.
+    -
+      identifier: variable.undefined
+      path: views/*
