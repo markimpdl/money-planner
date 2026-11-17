@@ -81,6 +81,7 @@ const EXCLUDE_PATTERNS = [
 // (placeholders) na primeira vez pra garantir que a pasta existe.
 const PRESERVE_ON_SERVER = [
     "uploads/profile",
+    "storage/receipts",   // comprovantes das dívidas
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────

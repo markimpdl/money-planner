@@ -34,3 +34,6 @@ Thumbs.db
 
 # Exemplos de outros projetos (referência local, não distribuir)
 /doc/examples/
+# Comprovantes e outros arquivos privados. Nunca servir direto.
+/storage/*
+!/storage/.htaccess

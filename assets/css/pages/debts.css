@@ -1,0 +1,50 @@
+/* OrtoFin — Dívidas */
+.debt-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.debt-kpis:has(>div:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.debt-kpis .v{font-size:22px;overflow-wrap:anywhere}
+.debt-bar{display:block;margin:2px 0 6px}
+.debt-tabs{margin-bottom:8px}
+.list-h{margin:4px 0 12px;font-size:17px}
+.debt-done td{color:var(--muted)}
+.debt-done .c-amt{color:var(--muted) !important}
+
+/* Selo de situação: cor + texto, nunca só cor */
+.debt-st{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--ink2)}
+.debt-st.st-on_track{background:var(--accent-soft);color:var(--accent)}
+.debt-st.st-overdue{background:var(--bad-soft);color:var(--bad)}
+.debt-st.st-settled{background:var(--inv-bg);color:var(--inv-ink)}
+.debt-kpis .v .debt-st{font-size:14px;padding:4px 12px}
+
+.debt-dir{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 24px}
+.debt-dir legend{padding:0;width:100%}
+.debt-preview{margin:0;padding:10px 14px;border-radius:8px;background:var(--surface);font-size:14px}
+.debt-preview:empty{display:none}
+
+.debt-sched summary{cursor:pointer;font-weight:600}
+.debt-manage{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
+.debt-manage form{display:inline}
+
+/* Extrato */
+.debt-stmt-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.debt-stmt-h h2{margin:4px 0 0;font-size:22px}
+.debt-stmt-h .k{margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.debt-stmt-h p{margin:2px 0}
+.debt-stmt-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;margin:20px 0}
+.debt-stmt-sum dt{font-size:12px;color:var(--muted)}
+.debt-stmt-sum dd{margin:2px 0 0;font-weight:600}
+.debt-stmt h3{margin:24px 0 8px;font-size:15px}
+.debt-stmt-wrap{overflow-x:auto}
+.debt-stmt-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.debt-stmt-tbl th{font-size:12px;font-weight:600;text-align:left;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.debt-stmt-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.debt-stmt-tbl .r{text-align:right;white-space:nowrap}
+
+@media (max-width:860px){.debt-kpis,.debt-kpis:has(>div:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.debt-stmt-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media print{
+  .debt-stmt{padding:0}
+  .debt-st{background:none !important;color:#000 !important;padding:0}
+  .debt-stmt-tbl td,.debt-stmt-tbl th{border-color:#bbb;color:#000}
+  .debt-stmt-tbl tr{break-inside:avoid}
+  .debt-stmt-sum{grid-template-columns:repeat(4,1fr)}
+}

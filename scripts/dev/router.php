@@ -18,6 +18,13 @@ if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)
     return true;
 }
 
+// storage/ é privado (o Apache nega pelo .htaccess).
+if (str_starts_with($path, '/storage')) {
+    http_response_code(403);
+    echo 'Forbidden';
+    return true;
+}
+
 // Arquivo estático existente: o servidor embutido entrega.
 if ($path !== '/' && is_file($root . $path)) {
     return false;
