@@ -295,10 +295,25 @@ class User
         return $stmt->fetch() ?: null;
     }
 
-    public function markResetTokenUsed(int $id): bool
+    /**
+     * Redefinição pelo e-mail: quem tem a caixa de entrada vira o único dono
+     * da conta. Logins sociais vinculados e sessões "lembrar-me" anteriores
+     * caem (impede que alguém que criou a conta antes da vítima com um login
+     * social continue entrando depois do reset).
+     */
+    public function completePasswordReset(int $userId, int $resetId, string $passwordHash): void
     {
-        $stmt = $this->pdo->prepare('UPDATE password_resets SET used = 1 WHERE id = ?');
-        return $stmt->execute([$id]);
+        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare('UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?')->execute([$passwordHash, $userId]);
+            $this->pdo->prepare('UPDATE password_resets SET used = 1 WHERE id = ? AND user_id = ?')->execute([$resetId, $userId]);
+            $this->pdo->prepare('DELETE FROM remember_tokens WHERE user_id = ?')->execute([$userId]);
+            $this->pdo->prepare('DELETE FROM user_identities WHERE user_id = ?')->execute([$userId]);
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
     }
 
     // ----------------------------------------------------------

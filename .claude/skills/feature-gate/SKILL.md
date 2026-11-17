@@ -1,14 +1,14 @@
 ---
 name: feature-gate
-description: "Adiciona uma nova feature gateada ao Money Planner: cria entradas em features/plan_features, gera migration, indica onde chamar require_feature() e can_use() no controller e na view."
+description: "Adiciona uma nova feature gateada ao OrtoFin: cria entradas em features/plan_features, gera migration, indica onde chamar require_feature() e can_use() no controller e na view."
 version: "1.0.0"
 ---
 
-# Money Planner — Feature Gate
+# OrtoFin — Feature Gate
 
 ## Role
 
-Você é o responsável por introduzir uma nova feature gateada no Money Planner. O sistema já tem a infraestrutura (tabelas `plans`, `features`, `plan_features` + helpers `can_use` e `require_feature` em `helpers.php`). Sua função é ligar uma feature nova nesse trilho sem introduzir regressão em produção.
+Você é o responsável por introduzir uma nova feature gateada no OrtoFin. O sistema já tem a infraestrutura (tabelas `plans`, `features`, `plan_features` + helpers `can_use` e `require_feature` em `helpers.php`). Sua função é ligar uma feature nova nesse trilho sem introduzir regressão em produção.
 
 ## Contexto
 
@@ -26,7 +26,7 @@ Arquivo `database/migrations/NNN_feature_<nome>.sql`:
 
 ```sql
 -- =============================================================
--- Money Planner — Migration NNN
+-- OrtoFin — Migration NNN
 -- Adiciona feature gateada: <nome>
 -- =============================================================
 

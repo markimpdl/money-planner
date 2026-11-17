@@ -150,7 +150,7 @@ return [
     // =========================================================
     'msg.registered'          => 'Conta criada com sucesso! Faça login.',
     'msg.password_reset_sent' => 'Se o e-mail estiver cadastrado, você receberá um link em breve.',
-    'msg.password_reset_ok'   => 'Senha redefinida com sucesso! Faça login.',
+    'msg.password_reset_ok'   => 'Senha redefinida. Entre com a nova senha. Por segurança, logins com Google, Apple ou Microsoft ligados à conta foram desconectados; você pode ligá-los de novo no perfil.',
     'msg.logged_out'          => 'Você saiu com sucesso.',
     'msg.lang_changed'        => 'Idioma alterado com sucesso.',
 

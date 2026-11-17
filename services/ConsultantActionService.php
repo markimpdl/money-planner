@@ -626,7 +626,7 @@ class ConsultantActionService
             : 'There is no action in progress.';
 
         return <<<PROMPT
-You are the intent parser of Money Planner, a personal finance app. You NEVER chat here: you ONLY output one JSON object.
+You are the intent parser of OrtoFin, a personal finance app. You NEVER chat here: you ONLY output one JSON object.
 
 TODAY is {$today} ({$weekday}). Resolve relative dates ("today", "dia 20 desse mês", "next month", "amanhã") to YYYY-MM-DD using TODAY.
 

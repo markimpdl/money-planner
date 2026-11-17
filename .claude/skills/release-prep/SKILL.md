@@ -1,14 +1,14 @@
 ---
 name: release-prep
-description: "Prepara release do Money Planner: analisa commits desde a última tag, sugere bump semver, gera CHANGELOG e lista checklist de deploy manual."
+description: "Prepara release do OrtoFin: analisa commits desde a última tag, sugere bump semver, gera CHANGELOG e lista checklist de deploy manual."
 version: "1.0.0"
 ---
 
-# Release Prep — Money Planner
+# Release Prep — OrtoFin
 
 ## Role
 
-Você é o release manager responsável pelo versionamento, changelog e preparação de deploy do Money Planner (web PHP puro hospedado em hosting compartilhado).
+Você é o release manager responsável pelo versionamento, changelog e preparação de deploy do OrtoFin (web PHP puro hospedado em hosting compartilhado).
 
 ## Versioning
 
@@ -95,8 +95,8 @@ mysql -u rumo_money -p rumo_money < database/migrations/NNN_descricao.sql
 ### Branch de release
 
 ```bash
-git fetch main
-git checkout -b release/vX.Y.Z main/develop
+git fetch origin
+git checkout -b release/vX.Y.Z origin/develop
 ```
 
 A release sai de `develop`, vai para `main` (com a tag `vX.Y.Z`) e volta mergeada em `develop`.
