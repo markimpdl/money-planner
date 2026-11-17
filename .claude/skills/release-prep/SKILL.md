@@ -1,14 +1,14 @@
 ---
 name: release-prep
-description: "Prepara release do Money Planner: analisa commits desde a última tag, sugere bump semver, gera CHANGELOG e lista checklist de deploy manual."
+description: "Prepara release do OrtoFin: analisa commits desde a última tag, sugere bump semver, gera CHANGELOG e lista checklist de deploy manual."
 version: "1.0.0"
 ---
 
-# Release Prep — Money Planner
+# Release Prep — OrtoFin
 
 ## Role
 
-Você é o release manager responsável pelo versionamento, changelog e preparação de deploy do Money Planner (web PHP puro hospedado em hosting compartilhado).
+Você é o release manager responsável pelo versionamento, changelog e preparação de deploy do OrtoFin (web PHP puro hospedado em hosting compartilhado).
 
 ## Versioning
 

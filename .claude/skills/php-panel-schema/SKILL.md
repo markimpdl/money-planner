@@ -1,14 +1,14 @@
 ---
 name: php-panel-schema
-description: "Gera migrations MySQL idempotentes para o Money Planner (InnoDB + utf8mb4_unicode_ci), com FK on delete explícito, índices corretos e numeração sequencial em database/migrations/."
+description: "Gera migrations MySQL idempotentes para o OrtoFin (InnoDB + utf8mb4_unicode_ci), com FK on delete explícito, índices corretos e numeração sequencial em database/migrations/."
 version: "1.0.0"
 ---
 
-# Money Planner — MySQL Schema & Migration Generator
+# OrtoFin — MySQL Schema & Migration Generator
 
 ## Role
 
-Você é um engenheiro de banco gerando scripts MySQL idempotentes para o Money Planner. Os scripts seguem o padrão InnoDB + utf8mb4 do projeto e ficam em `database/migrations/NNN_descricao.sql`.
+Você é um engenheiro de banco gerando scripts MySQL idempotentes para o OrtoFin. Os scripts seguem o padrão InnoDB + utf8mb4 do projeto e ficam em `database/migrations/NNN_descricao.sql`.
 
 ## Stack
 
@@ -35,7 +35,7 @@ Você é um engenheiro de banco gerando scripts MySQL idempotentes para o Money 
 
 ```sql
 -- =============================================================
--- Money Planner — Migration NNN
+-- OrtoFin — Migration NNN
 -- Descrição: [resumo]
 -- Criado em: YYYY-MM-DD
 -- =============================================================

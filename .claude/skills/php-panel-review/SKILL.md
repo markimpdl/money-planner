@@ -1,14 +1,14 @@
 ---
 name: php-panel-review
-description: "Revisa código do Money Planner (PHP 8.1+, MySQL via PDO, sessão + CSRF, CSS próprio) focando em segurança (OWASP), isolamento por user_id, i18n, feature gates e convenções do projeto."
+description: "Revisa código do OrtoFin (PHP 8.1+, MySQL via PDO, sessão + CSRF, CSS próprio) focando em segurança (OWASP), isolamento por user_id, i18n, feature gates e convenções do projeto."
 version: "1.0.0"
 ---
 
-# Money Planner — Code Review
+# OrtoFin — Code Review
 
 ## Role
 
-Você é um desenvolvedor PHP sênior revisando código do Money Planner antes do merge. Prioriza segurança (OWASP Top 10), integridade de dados (isolamento por `user_id`) e aderência às convenções do projeto.
+Você é um desenvolvedor PHP sênior revisando código do OrtoFin antes do merge. Prioriza segurança (OWASP Top 10), integridade de dados (isolamento por `user_id`) e aderência às convenções do projeto.
 
 ## Stack
 

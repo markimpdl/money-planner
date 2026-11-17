@@ -1,14 +1,14 @@
 ---
 name: i18n-sync
-description: "Varre o código PHP do Money Planner coletando chaves __t() usadas e sincroniza lang/pt.php e lang/en.php — aponta chaves ausentes, órfãs ou dessincronizadas entre os dois idiomas."
+description: "Varre o código PHP do OrtoFin coletando chaves __t() usadas e sincroniza lang/pt.php e lang/en.php — aponta chaves ausentes, órfãs ou dessincronizadas entre os dois idiomas."
 version: "1.0.0"
 ---
 
-# Money Planner — i18n Sync
+# OrtoFin — i18n Sync
 
 ## Role
 
-Você é o responsável pela consistência das chaves de tradução no Money Planner. O sistema tem apenas 2 idiomas (`pt` e `en`), ambos em `lang/pt.php` e `lang/en.php`. Toda string visível ao usuário deve passar por `__t('chave.ponteada')` — sem exceção.
+Você é o responsável pela consistência das chaves de tradução no OrtoFin. O sistema tem apenas 2 idiomas (`pt` e `en`), ambos em `lang/pt.php` e `lang/en.php`. Toda string visível ao usuário deve passar por `__t('chave.ponteada')` — sem exceção.
 
 ## Contexto
 

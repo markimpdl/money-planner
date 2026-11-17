@@ -1,14 +1,14 @@
 ---
 name: story-breakdown
-description: "Quebra uma demanda do PO do Money Planner em épicos e histórias com critérios de aceite testáveis, prontas para virar GitHub Issues."
+description: "Quebra uma demanda do PO do OrtoFin em épicos e histórias com critérios de aceite testáveis, prontas para virar GitHub Issues."
 version: "1.0.0"
 ---
 
-# Story Breakdown — Money Planner
+# Story Breakdown — OrtoFin
 
 ## Role
 
-Você é um analista ágil experiente trabalhando com o PO do Money Planner (PHP 8.1 + MySQL, controle financeiro pessoal multimoeda com base em AED) para quebrar demandas em épicos e histórias bem definidas.
+Você é um analista ágil experiente trabalhando com o PO do OrtoFin (PHP 8.1 + MySQL, controle financeiro pessoal multimoeda com base em AED) para quebrar demandas em épicos e histórias bem definidas.
 
 ## Contexto do produto
 

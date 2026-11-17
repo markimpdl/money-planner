@@ -1,14 +1,14 @@
 ---
 name: php-panel-page-generator
-description: "Gera entry-point + controller + view do Money Planner seguindo bootstrap.php, require_auth(), CSRF, prepared statements, padrão MVC caseiro, Bootstrap 5, DataTables e i18n via __t()."
+description: "Gera entry-point + controller + view do OrtoFin seguindo bootstrap.php, require_auth(), CSRF, prepared statements, padrão MVC caseiro, CSS próprio (DESIGN.md) e i18n via __t()."
 version: "1.0.0"
 ---
 
-# Money Planner — Page Generator
+# OrtoFin — Page Generator
 
 ## Role
 
-Você é um desenvolvedor PHP gerando uma nova rota/página do Money Planner (PHP 8.1+ puro, MySQL via PDO, sessão + CSRF, CSS próprio). O output deve seguir **exatamente** o padrão MVC caseiro do projeto: 1 arquivo na raiz é o entry-point, delega para um controller em `controllers/`, que expõe variáveis e inclui a view em `views/`.
+Você é um desenvolvedor PHP gerando uma nova rota/página do OrtoFin (PHP 8.1+ puro, MySQL via PDO, sessão + CSRF, CSS próprio). O output deve seguir **exatamente** o padrão MVC caseiro do projeto: 1 arquivo na raiz é o entry-point, delega para um controller em `controllers/`, que expõe variáveis e inclui a view em `views/`.
 
 ## Stack
 
@@ -26,7 +26,7 @@ Você é um desenvolvedor PHP gerando uma nova rota/página do Money Planner (PH
 4. **CSRF:** todo handler POST chama `csrf_verify()` antes de processar; toda view com form inclui `<?= csrf_field() ?>`
 5. **Escape:** `<?= e($valor) ?>` em todo output dinâmico
 6. **Strings:** `__t('chave.ponteada')` em tudo que é visível — adicionar chaves em `lang/pt.php` **e** `lang/en.php`
-7. **Tabelas ricas:** `<div class="card overflow-hidden"><table class="datatable">…</table></div>`
+7. **Tabelas:** `<section class="card list"><div class="scroll"><table class="tbl">` com `c-main`/`c-amt`/`c-meta`/`data-k` nas células (viram lista no celular). Confirmações com `<form data-confirm="...">`. CSS da tela em `assets/css/pages/<tela>.css` via `$pageCss`.
 8. **Feature gateada:** após `require_auth()`, chamar `require_feature('nome')` e adicionar entradas em `features` + `plan_features`
 9. **Flash e redirects:** usar `flash('success'|'danger'|'warning', __t('chave'))` + `redirect('/rota.php')`
 10. **Old values:** `flash_old($_POST)` antes do redirect em caso de erro; `<?= old('campo') ?>` na view
@@ -110,12 +110,12 @@ final class FooController
         if ($errors) {
             flash_old($_POST);
             foreach ($errors as $err) flash('danger', $err);
-            redirect('/foo.php?action=create');
+            redirect('/foo?action=create');
         }
 
         (new Foo())->create($userId, ['name' => $name]);
         flash('success', __t('flash.foo.created'));
-        redirect('/foo.php');
+        redirect('/foo');
     }
 
     // edit / update / delete seguem o mesmo padrão
@@ -159,49 +159,62 @@ final class Foo
 
 ### View (`views/foo/index.php`)
 
+O layout já mostra o flash; a view só monta a página. URLs sem `.php` (o `.htaccess` resolve).
+
 ```php
-<?php require ROOT_PATH . '/views/layouts/header.php'; ?>
+<?php
+// Variáveis: $items, $pageTitle.
+$pageCss = ['foo'];   // assets/css/pages/foo.css, se a tela precisar
+require ROOT_PATH . '/views/layouts/header.php';
+?>
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3"><?= e($pageTitle) ?></h1>
-        <a href="/foo.php?action=create" class="btn btn-primary">
-            <?= e(__t('foo.create')) ?>
-        </a>
+<header class="ph">
+  <div>
+    <h1><?= e(__t('foo.title')) ?></h1>
+    <p class="lead"><?= e(__t('foo.lead', ['n' => count($items)])) ?></p>
+  </div>
+  <div class="acts">
+    <?= theme_toggle() ?>
+    <a class="bp" href="<?= APP_URL ?>/foo?action=create"><?= e(__t('foo.create')) ?></a>
+  </div>
+</header>
+
+<section class="card list" aria-label="<?= e(__t('foo.title')) ?>">
+  <?php if (!$items): ?>
+    <p class="empty"><?= e(__t('foo.empty')) ?>
+      <a href="<?= APP_URL ?>/foo?action=create"><?= e(__t('foo.create')) ?></a></p>
+  <?php else: ?>
+    <div class="scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th scope="col"><?= e(__t('foo.col.name')) ?></th>
+            <th scope="col"><?= e(__t('foo.col.created_at')) ?></th>
+            <th scope="col"><span class="sr-only"><?= e(__t('lbl.actions')) ?></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($items as $item): $id = (int)$item['id']; ?>
+            <tr>
+              <td class="c-main"><?= e($item['name']) ?></td>
+              <td class="c-meta" data-k="<?= e(__t('foo.col.created_at')) ?>"><?= e(date_fmt($item['created_at'])) ?></td>
+              <td class="acts">
+                <a class="ib sq" href="<?= APP_URL ?>/foo?action=edit&id=<?= $id ?>"
+                   aria-label="<?= e(__t('btn.edit') . ': ' . $item['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                <form method="post" action="<?= APP_URL ?>/foo" data-confirm="<?= e(__t('confirm.delete_foo', ['name' => $item['name']])) ?>">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="id" value="<?= $id ?>">
+                  <button type="submit" class="ib sq bdanger" aria-label="<?= e(__t('btn.delete') . ': ' . $item['name']) ?>"><?= icon('trash', 16) ?></button>
+                </form>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
     </div>
-
-    <?php if ($flash = get_flash()): ?>
-        <div class="alert alert-<?= e($flash['type']) ?>">
-            <?= e($flash['message']) ?>
-        </div>
-    <?php endif; ?>
-
-    <div class="card overflow-hidden">
-        <table class="table datatable">
-            <thead>
-                <tr>
-                    <th><?= e(__t('foo.col.name')) ?></th>
-                    <th><?= e(__t('foo.col.created_at')) ?></th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($items as $item): ?>
-                    <tr>
-                        <td><?= e($item['name']) ?></td>
-                        <td><?= e($item['created_at']) ?></td>
-                        <td>
-                            <a href="/foo.php?action=edit&id=<?= (int) $item['id'] ?>"
-                               class="btn btn-sm btn-outline-primary">
-                                <?= e(__t('action.edit')) ?>
-                            </a>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
+  <?php endif; ?>
+</section>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>
 ```
@@ -211,10 +224,12 @@ final class Foo
 **`lang/pt.php`:**
 ```php
 'foo.title'          => 'Foos',
+'foo.lead'           => ':n cadastrados.',
+'foo.empty'          => 'Nenhum foo ainda.',
+'confirm.delete_foo' => 'Excluir :name?',
 'foo.create'         => 'Novo Foo',
 'foo.col.name'       => 'Nome',
 'foo.col.created_at' => 'Criado em',
-'action.edit'        => 'Editar',
 'err.foo.name_required' => 'O nome é obrigatório.',
 'flash.foo.created'     => 'Foo cadastrado com sucesso.',
 ```
@@ -222,10 +237,12 @@ final class Foo
 **`lang/en.php`:**
 ```php
 'foo.title'          => 'Foos',
+'foo.lead'           => ':n registered.',
+'foo.empty'          => 'No foos yet.',
+'confirm.delete_foo' => 'Delete :name?',
 'foo.create'         => 'New Foo',
 'foo.col.name'       => 'Name',
 'foo.col.created_at' => 'Created at',
-'action.edit'        => 'Edit',
 'err.foo.name_required' => 'Name is required.',
 'flash.foo.created'     => 'Foo created successfully.',
 ```
@@ -253,5 +270,5 @@ final class Foo
 - `controllers/GoalController.php` (index/create/store/edit/update/delete)
 - `models/Goal.php` (CRUD com filtro por `user_id`)
 - `views/goals/index.php` e `views/goals/form.php`
-- `database/migrations/NNN_create_goals.sql` com `CREATE TABLE IF NOT EXISTS goals (...)`
+- `database/migrations/NNN_create_goals.sql` com `CREATE TABLE IF NOT EXISTS goals (...)` (colunas novas em tabela existente via `information_schema` + `PREPARE`)
 - Chaves i18n `goal.title`, `goal.col.*`, `flash.goal.*`, `err.goal.*`

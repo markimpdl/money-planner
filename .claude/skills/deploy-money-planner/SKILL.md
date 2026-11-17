@@ -1,10 +1,10 @@
 ---
 name: deploy-money-planner
-description: "Deploy incremental do Money Planner via FTPS. A primeira execução é full; as seguintes comparam hash SHA-256 contra um state local e só enviam o que mudou. uploads/profile/ e .env nunca são sobrescritos no servidor."
+description: "Deploy incremental do OrtoFin via FTPS. A primeira execução é full; as seguintes comparam hash SHA-256 contra um state local e só enviam o que mudou. uploads/profile/ e .env nunca são sobrescritos no servidor."
 version: "1.0.0"
 ---
 
-# Deploy do Money Planner via FTP
+# Deploy do OrtoFin via FTP
 
 Quando o usuário invocar `/deploy-money-planner`:
 

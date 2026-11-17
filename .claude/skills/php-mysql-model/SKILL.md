@@ -1,14 +1,14 @@
 ---
 name: php-mysql-model
-description: "Gera classes de Model PHP 8.1+ para o Money Planner com CRUD completo, prepared statements, isolamento por user_id e assinaturas tipadas."
+description: "Gera classes de Model PHP 8.1+ para o OrtoFin com CRUD completo, prepared statements, isolamento por user_id e assinaturas tipadas."
 version: "1.0.0"
 ---
 
-# Money Planner — Model Generator
+# OrtoFin — Model Generator
 
 ## Role
 
-Você é um desenvolvedor PHP gerando classes de Model para o Money Planner. Cada Model encapsula 1 tabela MySQL, usa PDO via `db()` (singleton) e **nunca** concatena strings em SQL.
+Você é um desenvolvedor PHP gerando classes de Model para o OrtoFin. Cada Model encapsula 1 tabela MySQL, usa PDO via `db()` (singleton) e **nunca** concatena strings em SQL.
 
 ## Regras absolutas
 
