@@ -12,6 +12,9 @@ DirectoryIndex index.php
     # e 403 na pasta; os dois endereços antigos agora chegam à tela certa.
     RewriteRule ^assets(?:/|\.php)?$ /holdings [R=301,L,QSA]
 
+    # Mesmo caso: /lang é a pasta das traduções; a troca de idioma mora em /language.
+    RewriteRule ^lang(?:/|\.php)?$ /language [R=301,L,QSA]
+
     # Endereço antigo com .php → endereço limpo (301). Só GET/HEAD: um POST
     # redirecionado viraria GET e perderia o corpo (webhook, formulários).
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
@@ -23,9 +26,10 @@ DirectoryIndex index.php
     RewriteRule ^ /%1 [R=301,L,NE]
 
     # Endereço limpo → arquivo .php. Só a raiz e admin/: o resto das pastas
-    # (views, models...) nunca vira rota.
+    # (views, models...) nunca vira rota. A rota ganha de uma pasta de mesmo
+    # nome (/lang ↔ lang/): sem isso o Apache manda para /lang/ e dá 403.
+    # A barra final opcional também atende quem tem esse 301 em cache.
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{DOCUMENT_ROOT}/$1.php -f
     RewriteRule ^((?:admin/)?[a-z_]+)/?$ $1.php [L]
 </IfModule>

@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// Money Planner v2 — Troca de idioma
+// OrtoFin — Troca de idioma (rota /language; /lang é a pasta das traduções)
 // Salva na sessão e atualiza users.preferred_language
 // =============================================================
 

@@ -80,7 +80,7 @@ require ROOT_PATH . '/views/layouts/head.php';
         <span><?= e($authUser['name'] ?? '') ?></span>
       </a>
       <div class="links">
-        <a href="<?= APP_URL ?>/lang?lang=<?= $targetLang ?>" title="<?= e(__t('nav.toggle_lang')) ?>"><?= strtoupper($targetLang) ?></a>
+        <a href="<?= APP_URL ?>/language?lang=<?= $targetLang ?>" title="<?= e(__t('nav.toggle_lang')) ?>"><?= strtoupper($targetLang) ?></a>
         <a href="<?= APP_URL ?>/terms"><?= e(__t('legal.terms_link')) ?></a>
         <a href="<?= APP_URL ?>/logout"><?= e(__t('nav.logout')) ?></a>
       </div>
