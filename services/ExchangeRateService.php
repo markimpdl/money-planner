@@ -212,13 +212,14 @@ class ExchangeRateService
      */
     public function toAed(float $amount, string $currency, array $rate): float
     {
+        // Sem cotação salva, usa a de reserva (como fromAed): nunca zera o valor.
         return match ($currency) {
             'AED'   => $amount,
-            'USD'   => $amount * (float)($rate['usd_to_aed'] ?? 0),
-            'BRL'   => $amount * (float)($rate['brl_to_aed'] ?? 0),
-            'INR'   => $amount * (float)($rate['inr_to_aed'] ?? 0),
-            'EUR'   => $amount * (float)($rate['eur_to_aed'] ?? 0),
-            'GBP'   => $amount * (float)($rate['gbp_to_aed'] ?? 0),
+            'USD'   => $amount * (float)($rate['usd_to_aed'] ?? self::FALLBACK['usd_to_aed']),
+            'BRL'   => $amount * (float)($rate['brl_to_aed'] ?? self::FALLBACK['brl_to_aed']),
+            'INR'   => $amount * (float)($rate['inr_to_aed'] ?? self::FALLBACK['inr_to_aed']),
+            'EUR'   => $amount * (float)($rate['eur_to_aed'] ?? self::FALLBACK['eur_to_aed']),
+            'GBP'   => $amount * (float)($rate['gbp_to_aed'] ?? self::FALLBACK['gbp_to_aed']),
             default => $amount,
         };
     }
