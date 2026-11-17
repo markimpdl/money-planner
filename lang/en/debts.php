@@ -3,6 +3,7 @@
 // OrtoFin — Debt tracking
 // =============================================================
 return [
+    'feature.debt_tracking'   => 'Debt tracking',
     'nav.debts'               => 'Debts',
 
     'debt.title'              => 'Debts',

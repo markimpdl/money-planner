@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS debt_payments (
   CONSTRAINT fk_dp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Gate: liberado em todos os planos (is_premium = 0). Para restringir ao
--- Premium, marque is_premium = 1 e vincule em plan_features pelo admin.
-INSERT IGNORE INTO features (name, is_premium) VALUES ('debt_tracking', 0);
+-- Gate: ligado nos dois planos por padrão. Fica como recurso "premium" com
+-- vínculo em plan_features para aparecer na matriz do admin, onde dá para
+-- desligar no Grátis sem publicar código.
+INSERT IGNORE INTO features (name, is_premium) VALUES ('debt_tracking', 1);
+UPDATE features SET is_premium = 1 WHERE name = 'debt_tracking';
+INSERT IGNORE INTO plan_features (plan_id, feature_id)
+SELECT p.id, f.id FROM plans p JOIN features f ON f.name = 'debt_tracking' WHERE p.id IN (1, 2);
