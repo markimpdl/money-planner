@@ -81,6 +81,52 @@ class Payment
         ]);
     }
 
+    /** Linha provisória do 1º Pix Automático (QR da autorização), antes de o Asaas criar a cobrança. */
+    public const PLACEHOLDER_PREFIX = 'auth:';
+
+    public static function isPlaceholder(array $payment): bool
+    {
+        return str_starts_with((string)$payment['asaas_payment_id'], self::PLACEHOLDER_PREFIX);
+    }
+
+    public function createPlaceholder(int $userId, int $subscriptionId, string $ref, float $value, string $due,
+                                      ?string $payload, ?string $image, ?string $expiresAt): void
+    {
+        $stmt = $this->pdo->prepare(
+            "INSERT INTO payments
+               (user_id, subscription_id, asaas_payment_id, billing_type, value, status, due_date,
+                pix_payload, pix_qr_image, pix_expires_at, created_at, updated_at)
+             VALUES (?, ?, ?, 'PIX', ?, 'PENDING', ?, ?, ?, ?, NOW(), NOW())"
+        );
+        $stmt->execute([$userId, $subscriptionId, $ref, $value, $due, $payload, $image, $expiresAt]);
+    }
+
+    /**
+     * A cobrança real do 1º Pix Automático chegou: a linha provisória passa a
+     * ter o id do Asaas (o upsert seguinte atualiza status e valores).
+     */
+    public function adoptPlaceholder(int $subscriptionId, string $asaasPaymentId): void
+    {
+        if ($this->findByAsaasId($asaasPaymentId)) {
+            return;
+        }
+        $stmt = $this->pdo->prepare(
+            "UPDATE payments SET asaas_payment_id = ?, updated_at = NOW()
+             WHERE subscription_id = ? AND asaas_payment_id LIKE 'auth:%' LIMIT 1"
+        );
+        $stmt->execute([$asaasPaymentId, $subscriptionId]);
+    }
+
+    /** Cobrança alterada no Asaas (valor/vencimento): o QR guardado deixa de valer. */
+    public function clearPixQr(string $asaasPaymentId): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE payments SET pix_payload = NULL, pix_qr_image = NULL, pix_expires_at = NULL, updated_at = NOW()
+             WHERE asaas_payment_id = ?'
+        );
+        $stmt->execute([$asaasPaymentId]);
+    }
+
     public function savePixQr(int $id, ?string $image, string $payload, ?string $expiresAt): void
     {
         $stmt = $this->pdo->prepare(

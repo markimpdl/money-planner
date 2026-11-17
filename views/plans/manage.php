@@ -54,7 +54,9 @@ $statusKey = [
         'price' => money((float)$openPay['value'], 'BRL'),
         'date'  => date_fmt($openPay['due_date']),
     ])) ?></h2>
-    <?php if ($openPay['billing_type'] === 'PIX' && !empty($openPay['pix_payload'])): ?>
+    <?php if (!empty($openPay['automatic'])): ?>
+      <p><?= e(__t($openPay['status'] === 'OVERDUE' ? 'subscription.pix_auto_failed' : 'subscription.pix_auto_scheduled', ['date' => date_fmt($openPay['due_date'])])) ?></p>
+    <?php elseif ($openPay['billing_type'] === 'PIX' && !empty($openPay['pix_payload'])): ?>
       <div class="row" style="align-items:flex-start;gap:20px">
         <?php if (!empty($openPay['pix_qr_image'])): ?>
           <img src="data:image/png;base64,<?= e($openPay['pix_qr_image']) ?>" alt="<?= e(__t('checkout.pix_qr_alt')) ?>" width="160" height="160" style="background:#fff">

@@ -3,8 +3,8 @@
 // OrtoFin — Webhook do Asaas (cobranças e assinaturas)
 // Chamado pelo Asaas, sem sessão nem CSRF: a autenticação é o token
 // enviado no header asaas-access-token, comparado em tempo constante.
-// Responde 200 também para eventos repetidos ou que não são nossos,
-// para o Asaas não pausar a fila.
+// Responde 200 para tudo que foi autenticado (inclusive repetidos, que não
+// são nossos ou que deram erro), para o Asaas não pausar a fila.
 // =============================================================
 
 require_once __DIR__ . '/bootstrap.php';
@@ -32,12 +32,8 @@ if (!is_array($payload) || empty($payload['event'])) {
     exit;
 }
 
-try {
-    $result = (new WebhookProcessor())->handle($payload);
-    echo json_encode(['received' => true, 'result' => $result]);
-} catch (Throwable $e) {
-    // 500 faz o Asaas reenviar; o evento fica registrado com o erro.
-    error_log('[asaas_webhook] ' . ($payload['event'] ?? '?') . ': ' . $e->getMessage());
-    http_response_code(500);
-    echo '{"error":"processing"}';
-}
+// O processador grava o evento antes de aplicar e nunca lança: erro fica no
+// evento para reprocessar pelo painel. Responder 200 sempre evita que o
+// Asaas pause a fila (15 falhas seguidas) e segure os eventos seguintes.
+$result = (new WebhookProcessor())->handle($payload);
+echo json_encode(['received' => true, 'result' => $result]);

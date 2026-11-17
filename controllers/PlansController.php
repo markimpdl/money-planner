@@ -11,6 +11,7 @@
 
 require_once ROOT_PATH . '/services/Billing/SubscriptionService.php';
 require_once ROOT_PATH . '/services/ExchangeRateService.php';
+require_once ROOT_PATH . '/services/Billing/Countries.php';
 require_once ROOT_PATH . '/models/Subscription.php';
 require_once ROOT_PATH . '/models/Payment.php';
 require_once ROOT_PATH . '/models/User.php';
@@ -58,20 +59,28 @@ class PlansController
         }
 
         // Checkout
-        $errors   = $_SESSION['checkout_errors'] ?? [];
+        $errors    = $_SESSION['checkout_errors'] ?? [];
         unset($_SESSION['checkout_errors']);
-        $country  = $_SESSION['old']['country'] ?? ($user['country'] ?: 'BR');
-        $method   = $_SESSION['old']['billing_type'] ?? 'PIX';
-        if (!in_array($method, SubscriptionService::methodsFor($country), true)) {
+        $lang      = $_SESSION['lang'] ?? DEFAULT_LANGUAGE;
+        $userCtry  = (string)($user['country'] ?? '');
+        $residence = $_SESSION['old']['residence'] ?? ($userCtry !== '' && $userCtry !== 'BR' ? 'abroad' : 'BR');
+        $country   = $_SESSION['old']['country'] ?? ($userCtry !== 'BR' ? $userCtry : '');
+        $countries = Countries::abroad($lang);
+        $method    = $_SESSION['old']['billing_type'] ?? 'PIX';
+        if (!in_array($method, SubscriptionService::methodsFor($residence === 'BR' ? 'BR' : 'XX'), true)) {
             $method = 'CREDIT_CARD';
         }
-        $lastCpf  = $this->subscriptions->latest($userId)['cpf_cnpj'] ?? '';
-        $renewDay = (int)date('j');
+        $lastCpf   = $this->subscriptions->latest($userId)['cpf_cnpj'] ?? '';
+        $renewDay  = (int)date('j');
+        $pixAuto   = SubscriptionService::pixMode() === 'automatic';
 
-        $rateSvc     = new ExchangeRateService();
-        $rate        = $rateSvc->getOrFetch() ?: [];
-        $priceAed    = $rate ? $rateSvc->toAed((float)$plan['price'], 'BRL', $rate) : null;
-        $brlPerAed   = $rate ? $rateSvc->fromAed(1.0, 'BRL', $rate) : null;
+        // Preço em reais; para quem mora fora, uma conversão aproximada na
+        // moeda de exibição da pessoa (AED se ela usa reais).
+        $rateSvc   = new ExchangeRateService();
+        $rate      = $rateSvc->getOrFetch() ?: [];
+        $dispCur   = (string)($user['preferred_display_currency'] ?? 'AED');
+        $dispCur   = $dispCur === 'BRL' || $dispCur === '' ? 'AED' : $dispCur;
+        $priceDisp = $rate ? $rateSvc->fromAed($rateSvc->toAed((float)$plan['price'], 'BRL', $rate), $dispCur, $rate) : null;
 
         $pageTitle  = __t('checkout.title');
         $publicNote = __t('checkout.processed_by');
@@ -87,15 +96,24 @@ class PlansController
         csrf_verify();
 
         $userId  = auth_id();
+        // Timeout recente: a assinatura pode ter sido criada no Asaas. Esperar o
+        // webhook evita cobrar duas vezes.
+        if (($_SESSION['checkout_uncertain_until'] ?? 0) > time()) {
+            flash('warning', __t('checkout.err.uncertain'));
+            redirect('/plans');
+        }
+
         $service = new SubscriptionService();
         [$data, $errors] = $service->validate($_POST);
+        $old = [
+            'name' => $data['name'], 'email' => $data['email'], 'cpf' => (string)$data['cpf'],
+            'residence' => $data['abroad'] ? 'abroad' : 'BR', 'country' => $data['abroad'] ? $data['country'] : '',
+            'billing_type' => $data['method'],
+        ];
 
         if ($errors) {
             // Nunca devolve dados do cartão para a sessão.
-            flash_old([
-                'name' => $data['name'], 'email' => $data['email'], 'cpf' => $data['cpf'],
-                'country' => $data['country'], 'billing_type' => $data['method'],
-            ]);
+            flash_old($old);
             $_SESSION['checkout_errors'] = $errors;
             redirect('/plans#pagar');
         }
@@ -103,12 +121,13 @@ class PlansController
         try {
             $sub = $service->subscribe($userId, $data, (string)($_SERVER['REMOTE_ADDR'] ?? ''));
         } catch (GatewayException $e) {
-            error_log('[checkout] user ' . $userId . ': ' . $e->getMessage());
-            flash_old([
-                'name' => $data['name'], 'email' => $data['email'], 'cpf' => $data['cpf'],
-                'country' => $data['country'], 'billing_type' => $data['method'],
-            ]);
+            error_log('[checkout] user ' . $userId . ': ' . $e->reason . ' — ' . $e->getMessage());
+            flash_old($old);
+            if ($e->reason === 'uncertain') {
+                $_SESSION['checkout_uncertain_until'] = time() + 600;
+            }
             $key = match ($e->reason) {
+                'uncertain'          => 'checkout.err.uncertain',
                 'card_refused'       => 'checkout.err.card_refused',
                 'invalid_data'       => 'checkout.err.invalid_data',
                 'already_subscribed' => 'checkout.err.already',
