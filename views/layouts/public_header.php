@@ -23,7 +23,7 @@ require ROOT_PATH . '/views/layouts/head.php';
         <span class="small muted row pub-note" style="gap:6px"><?= icon('lock', 16) ?><?= e($publicNote) ?></span>
       <?php endif; ?>
       <?php if (!empty($publicNav)): ?><?= $publicNav ?><?php endif; ?>
-      <a class="small" href="<?= APP_URL ?>/lang?lang=<?= $targetLang ?>" title="<?= e(__t('nav.toggle_lang')) ?>" style="color:var(--ink);text-decoration:none"><?= strtoupper($targetLang) ?></a>
+      <a class="small" href="<?= APP_URL ?>/language?lang=<?= $targetLang ?>" title="<?= e(__t('nav.toggle_lang')) ?>" style="color:var(--ink);text-decoration:none"><?= strtoupper($targetLang) ?></a>
       <?= theme_toggle(40) ?>
     </div>
   </header>

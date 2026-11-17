@@ -2,7 +2,7 @@
 // =============================================================
 // OrtoFin — Troca de tema (claro, escuro ou do sistema)
 // Preferência de interface, sem efeito em dados: segue o padrão de
-// lang.php / currency.php. Visitante guarda em cookie; logado, no banco.
+// language.php / currency.php. Visitante guarda em cookie; logado, no banco.
 // =============================================================
 
 require_once __DIR__ . '/bootstrap.php';

@@ -17,6 +17,12 @@ if (preg_match('#^/assets(?:/|\.php)?$#', $path)) {
     return true;
 }
 
+// /lang é a pasta das traduções; a troca de idioma mora em /language.
+if (preg_match('#^/lang(?:/|\.php)?$#', $path)) {
+    header('Location: /language' . $qs, true, 301);
+    return true;
+}
+
 // Endereço antigo com .php → endereço limpo (só GET/HEAD, como no Apache).
 if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)
     && preg_match('#^/((?:admin/)?)([a-z_]+)\.php$#', $path, $m)) {
