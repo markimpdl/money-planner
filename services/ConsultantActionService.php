@@ -113,11 +113,14 @@ class ConsultantActionService
 
         $json = ($this->llm ?? new OpenRouterService())->chatJson($this->systemPrompt($pending), $recent);
         if ($json === null) {
-            // Sem proposta em aberto, deixa o chat normal tentar responder.
-            return $pending !== null ? ['reply' => __t('consultant.api_error'), 'proposal' => null] : null;
+            // O chat livre não grava nada mas costuma "confirmar" o pedido
+            // assim mesmo: com cara de ação, responde aqui em vez de repassar.
+            return $pending !== null || self::looksLikeCreate($message)
+                ? ['reply' => __t('consultant.action.parse_failed'), 'proposal' => null]
+                : null;
         }
 
-        $intent = (string)($json['intent'] ?? 'chat');
+        $intent = self::normalizeIntent((string)($json['intent'] ?? 'chat'));
         $fields = is_array($json['fields'] ?? null) ? $json['fields'] : [];
         $target = is_array($json['target'] ?? null) ? $json['target'] : [];
 
@@ -125,6 +128,15 @@ class ConsultantActionService
             return $this->cancel();
         }
         if (!in_array($intent, self::INTENTS, true)) {
+            // Respondendo o que faltava ("outros", "Amazon", "16"): modelos
+            // free às vezes classificam como chat. Completa em PHP e segue.
+            if ($pending !== null && empty($pending['ready']) && $pending['kind'] === 'create') {
+                $entity = explode('_', $pending['intent'], 2)[1];
+                $filled = $this->fillFromAnswer($entity, $message, $this->missing($entity, $pending['fields']));
+                return $filled !== []
+                    ? $this->proposeCreate($entity, $filled, $pending)
+                    : ['reply' => $this->missingQuestion($entity, $pending['fields'], $this->missing($entity, $pending['fields'])), 'proposal' => null];
+            }
             return null; // pergunta comum — proposta pendente, se houver, continua guardada
         }
 
@@ -137,6 +149,72 @@ class ConsultantActionService
         return $verb === 'create'
             ? $this->proposeCreate($entity, $fields, $pending)
             : $this->proposeDelete($entity, $target, $fields);
+    }
+
+    /** "create-expense", "Create_Expense", "add_expense", "expense_create" → create_expense. */
+    public static function normalizeIntent(string $intent): string
+    {
+        $intent = strtolower(trim(str_replace(['-', ' '], '_', $intent)));
+        $intent = preg_replace('/^(add|insert|register|new|record)_/', 'create_', $intent);
+        $intent = preg_replace('/^(remove|erase)_/', 'delete_', $intent);
+        if (preg_match('/^(income|expense|asset)s?_(create|delete)$/', $intent, $m)) {
+            $intent = "{$m[2]}_{$m[1]}";
+        }
+        return preg_replace('/^(create|delete)_(income|expense|asset)s$/', '$1_$2', $intent);
+    }
+
+    /** Pedido de cadastro com valor ("inclua despesa de 16"), não uma pergunta de como fazer. */
+    public static function looksLikeCreate(string $message): bool
+    {
+        if (preg_match('/^\s*(como|how|onde|where|posso|can i|d[aá] pra|é poss[ií]vel)\b/iu', $message)) {
+            return false;
+        }
+        return (bool)preg_match('/\d/', $message)
+            && (bool)preg_match('/\b(adicion\w*|inclu\w*|cadastr\w*|lan[cç]\w*|registr\w*|anot\w*|insir\w*|inser\w*|gastei|paguei|recebi|comprei|ganhei|add|insert|register|record|spent|paid|received|bought|earned)\b/iu', $message);
+    }
+
+    /**
+     * Preenche, sem LLM, os campos que faltavam a partir de uma resposta
+     * curta: categoria pelo nome, moeda pelo código, valor, "hoje" e, por
+     * último, a própria resposta como descrição.
+     */
+    private function fillFromAnswer(string $entity, string $message, array $missing): array
+    {
+        $text   = trim($message);
+        $lower  = mb_strtolower($text);
+        $filled = [];
+
+        if (in_array('category', $missing, true)) {
+            foreach (Expense::categories() as $key => $i18n) {
+                $names = [$key, str_replace('_', ' ', $key), mb_strtolower(__t($i18n))];
+                foreach ($names as $name) {
+                    if ($name !== '' && preg_match('/(^|\W)' . preg_quote($name, '/') . '($|\W)/u', $lower)) {
+                        $filled['category'] = $key;
+                        break 2;
+                    }
+                }
+            }
+            if (!isset($filled['category']) && preg_match('/\b(outr[oa]s?|other|qualquer|tanto faz)\b/iu', $lower)) {
+                $filled['category'] = 'other';
+            }
+        }
+        if (in_array('currency', $missing, true) && preg_match('/\b(' . implode('|', EntryValidator::CURRENCIES) . ')\b/i', $text, $m)) {
+            $filled['currency'] = strtoupper($m[1]);
+        }
+        foreach (['amount', 'value'] as $key) {
+            if (in_array($key, $missing, true) && preg_match('/(\d+(?:[.,]\d{1,2})?)/', $text, $m)) {
+                $filled[$key] = (float)str_replace(',', '.', $m[1]);
+            }
+        }
+        if (in_array('start_date', $missing, true) && preg_match('/\b(hoje|today)\b/iu', $lower)) {
+            $filled['start_date'] = date('Y-m-d');
+        }
+        foreach (['description', 'name'] as $key) {
+            if ($filled === [] && in_array($key, $missing, true) && preg_match('/\pL/u', $text) && mb_strlen($text) <= 60) {
+                $filled[$key] = mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1);
+            }
+        }
+        return $filled;
     }
 
     /** Chaves "O que o Orto pode fazer" do painel administrativo (padrão: ligadas). */
@@ -572,7 +650,7 @@ Fields (include ONLY what the user said or clearly implied; omit unknown keys �
 
 Allowed values:
 - currency: {$currencies}. "reais"/"R$" = BRL, "dirhams" = AED, "dólares"/"US$"/"$" = USD, "euros"/"€" = EUR, "libras"/"£" = GBP, "rúpias" = INR.
-- category: {$categories}. Map synonyms: mercado/supermercado/restaurante/ifood → food; aluguel/condomínio → housing; uber/gasolina/ônibus → transport; luz/água/internet/celular → utilities; farmácia/médico → health; escola/curso → education; cinema/viagem/spotify/netflix → leisure; roupa → clothing; fatura do cartão → credit_card.
+- category: {$categories}. Map synonyms: amazon/shopee/mercado livre/aliexpress/noon/compras online → other; mercado/supermercado/restaurante/ifood → food; aluguel/condomínio → housing; uber/gasolina/ônibus → transport; luz/água/internet/celular → utilities; farmácia/médico → health; escola/curso → education; cinema/viagem/spotify/netflix → leisure; roupa → clothing; fatura do cartão → credit_card.
 - asset_type: {$types} (imovel = real estate, automovel = car/motorcycle, outro = anything else).
 - person_id: one of the user's people — {$peopleList}. Only if the user names one of them.
 - "mensal"/"todo mês"/"monthly" → entry_type=recurring, recurrence_unit=month, recurrence_interval=1. "semanal" → week. A duration ("por 10 meses") sets end_date = start_date + duration - 1 period.
@@ -589,6 +667,10 @@ User: recebi meu salário de 5000 dirhams hoje
 {"intent":"create_income","fields":{"description":"Salário","amount":5000,"currency":"AED","start_date":"2026-10-13","entry_type":"unique"},"target":{"text":null,"amount":null,"date":null}}
 User: Netflix de 55,90 reais todo mês a partir de hoje por 12 meses
 {"intent":"create_expense","fields":{"description":"Netflix","amount":55.9,"currency":"BRL","category":"leisure","entry_type":"recurring","recurrence_unit":"month","recurrence_interval":1,"start_date":"2026-10-13","end_date":"2027-09-13"},"target":{"text":null,"amount":null,"date":null}}
+User: Inclua uma despesa Amazon hoje de 16 aed
+{"intent":"create_expense","fields":{"description":"Amazon","amount":16,"currency":"AED","category":"other","start_date":"2026-10-13","entry_type":"unique"},"target":{"text":null,"amount":null,"date":null}}
+User (answering the pending expense, which asked for the category): outros
+{"intent":"create_expense","fields":{"category":"other"},"target":{"text":null,"amount":null,"date":null}}
 User: remove a despesa do mercado
 {"intent":"delete_expense","fields":{},"target":{"text":"mercado","amount":null,"date":null}}
 User: cadastra meu carro, vale 80 mil reais

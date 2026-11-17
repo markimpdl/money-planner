@@ -55,4 +55,6 @@ return [
     'orto.queue_sent'      => 'Conexão de volta: enviei o que estava guardado.',
     'orto.undo_until'      => 'Desfazer (:s s)',
     'orto.back'            => 'Voltar ao painel',
+    'consultant.action.parse_failed' => 'Não consegui entender o lançamento e nada foi gravado. Tente de novo dizendo o valor, a moeda, a data e a descrição, por exemplo: "despesa Amazon de 16 AED hoje".',
+    'consultant.action.not_done'     => 'Nada foi gravado ainda. Para cadastrar ou remover, peça direto, por exemplo: "despesa Amazon de 16 AED hoje". Eu mostro um cartão para você confirmar antes de salvar.',
 ];
