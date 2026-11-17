@@ -7,9 +7,13 @@
   "scripts": {
     "deploy": "node scripts/deploy/ftp-deploy.mjs",
     "deploy:dry": "node scripts/deploy/ftp-deploy.mjs --dry-run",
-    "deploy:force": "node scripts/deploy/ftp-deploy.mjs --force"
+    "deploy:force": "node scripts/deploy/ftp-deploy.mjs --force",
+    "vendor:zip": "bash scripts/deploy/vendor-zip.sh"
   },
   "dependencies": {
     "basic-ftp": "^5.0.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

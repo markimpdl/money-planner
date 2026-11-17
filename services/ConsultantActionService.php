@@ -693,6 +693,7 @@ PROMPT
             'income'  => EntryValidator::normalizeIncome($fields),
             'expense' => EntryValidator::normalizeExpense($fields),
             'asset'   => EntryValidator::normalizeAsset($fields),
+            default   => throw new InvalidArgumentException('Entidade desconhecida: ' . $entity),
         };
     }
 
@@ -702,6 +703,7 @@ PROMPT
             'income'  => EntryValidator::validateIncome($data, $this->userId),
             'expense' => EntryValidator::validateExpense($data, $this->userId),
             'asset'   => EntryValidator::validateAsset($data),
+            default   => throw new InvalidArgumentException('Entidade desconhecida: ' . $entity),
         };
     }
 
@@ -711,6 +713,7 @@ PROMPT
             'income'  => new Income(),
             'expense' => new Expense(),
             'asset'   => new Asset(),
+            default   => throw new InvalidArgumentException('Entidade desconhecida: ' . $entity),
         };
     }
 

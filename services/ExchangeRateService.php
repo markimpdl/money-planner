@@ -118,7 +118,7 @@ class ExchangeRateService
         // ── Crypto pairs (one request covers all supported symbols) ──
         foreach (self::CRYPTO_ID_MAP as $coingeckoId => $symbol) {
             $data     = $cryptoData[$coingeckoId] ?? [];
-            $fallback = self::FALLBACK[strtolower($symbol) . '_to_usd'] ?? 0.0;
+            $fallback = self::FALLBACK[strtolower($symbol) . '_to_usd'];
             $toUsd    = (float)($data['usd'] ?? $fallback);
             $toAed    = (float)($data['aed'] ?? ($toUsd * $usdToAed));
 
@@ -212,13 +212,14 @@ class ExchangeRateService
      */
     public function toAed(float $amount, string $currency, array $rate): float
     {
+        // Sem cotação salva, usa a de reserva (como fromAed): nunca zera o valor.
         return match ($currency) {
             'AED'   => $amount,
-            'USD'   => $amount * (float)($rate['usd_to_aed'] ?? 0),
-            'BRL'   => $amount * (float)($rate['brl_to_aed'] ?? 0),
-            'INR'   => $amount * (float)($rate['inr_to_aed'] ?? 0),
-            'EUR'   => $amount * (float)($rate['eur_to_aed'] ?? 0),
-            'GBP'   => $amount * (float)($rate['gbp_to_aed'] ?? 0),
+            'USD'   => $amount * (float)($rate['usd_to_aed'] ?? self::FALLBACK['usd_to_aed']),
+            'BRL'   => $amount * (float)($rate['brl_to_aed'] ?? self::FALLBACK['brl_to_aed']),
+            'INR'   => $amount * (float)($rate['inr_to_aed'] ?? self::FALLBACK['inr_to_aed']),
+            'EUR'   => $amount * (float)($rate['eur_to_aed'] ?? self::FALLBACK['eur_to_aed']),
+            'GBP'   => $amount * (float)($rate['gbp_to_aed'] ?? self::FALLBACK['gbp_to_aed']),
             default => $amount,
         };
     }

@@ -15,6 +15,6 @@ switch ($action) {
     case 'change_password':    $controller->changePassword();    break;
     case 'update_photo':       $controller->updatePhoto();       break;
     case 'update_privacy':     $controller->updatePrivacy();     break;
-    case 'disconnect_identity': (new SocialAuthController())->disconnect(); break;
+    case 'disconnect_identity': (new SocialAuthController())->disconnect();
     default:                   $controller->index();
 }

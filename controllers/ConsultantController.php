@@ -37,7 +37,7 @@ class ConsultantController
         $pendingProposal = $this->decorateProposal($actions->pendingProposal(), $actions->pendingSummary());
         $pendingOptions  = $this->optionsFor($actions->pendingSummary());
         $side            = $this->sideData($userId);
-        $firstName       = trim(explode(' ', (string)(auth()['name'] ?? ''))[0] ?? '');
+        $firstName       = trim(explode(' ', (string)(auth()['name'] ?? ''))[0]);
         $prefill         = mb_substr(trim((string)($_GET['q'] ?? '')), 0, self::MAX_MSG_LEN);
         $chips           = array_map(fn($i) => __t("orto.chip.{$i}"), range(1, 5));
         $activePage      = 'consultant';
