@@ -73,6 +73,8 @@ const EXCLUDE_PATHS = [
     "scripts/dev",
     "CLAUDE.md",
     "README.md",
+    "DESIGN.md",
+    "PRODUCT.md",
     // Arquivos órfãos de ferramentas externas que aparecem na raiz
     "div.card-body.p-0",
     "div.table-responsive",
