@@ -40,3 +40,5 @@ Thumbs.db
 .phpunit.cache/
 .php-cs-fixer.cache
 /build/
+/test-results/
+/playwright-report/

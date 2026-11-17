@@ -61,6 +61,8 @@ const EXCLUDE_PATHS = [
     ".php-cs-fixer.cache",
     ".phpunit.cache",
     "build",
+    "test-results",
+    "playwright-report",
     // Cache de hooks de ferramentas de design (Impeccable)
     ".impeccable",
     "package.json",
