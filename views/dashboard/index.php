@@ -125,7 +125,7 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
     <?php endif; ?>
   </div>
   <div>
-    <p class="k"><a href="<?= APP_URL ?>/assets"><?= e(__t('dash.k_assets')) ?></a></p>
+    <p class="k"><a href="<?= APP_URL ?>/holdings"><?= e(__t('dash.k_assets')) ?></a></p>
     <p class="v"><?= e($fmt($assetsAed)) ?></p>
     <p class="d"><?= e(__t('dash.k_assets_d')) ?></p>
   </div>

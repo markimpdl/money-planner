@@ -24,7 +24,7 @@ $navGroups = [
     'nav.group_wealth' => [
         ['reserves',    '/reserves',    'safe',  'nav.reserves',    null],
         ['btc',         '/btc',         'coin',  'nav.crypto',      'crypto_module'],
-        ['assets',      '/assets',      'house', 'nav.assets',      null],
+        ['assets',      '/holdings',      'house', 'nav.assets',      null],
         ['projections', '/projections', 'trend', 'nav.projections', 'advanced_projections'],
     ],
     'nav.group_account' => [
