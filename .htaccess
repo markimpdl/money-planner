@@ -7,6 +7,11 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # /assets é a pasta de CSS/JS: a tela de Bens mora em /holdings. Antes desta
+    # regra o Apache respondia 301 /assets → /assets/ (cacheado pelo navegador)
+    # e 403 na pasta; os dois endereços antigos agora chegam à tela certa.
+    RewriteRule ^assets(?:/|\.php)?$ /holdings [R=301,L,QSA]
+
     # Endereço antigo com .php → endereço limpo (301). Só GET/HEAD: um POST
     # redirecionado viraria GET e perderia o corpo (webhook, formulários).
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$

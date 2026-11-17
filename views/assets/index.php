@@ -7,7 +7,7 @@
 $pageCss = ['assets'];
 require ROOT_PATH . '/views/layouts/header.php';
 
-$urlToggle = APP_URL . '/assets' . ($showInactive ? '' : '?inactive=1');
+$urlToggle = APP_URL . '/holdings' . ($showInactive ? '' : '?inactive=1');
 ?>
 
 <header class="ph">
@@ -17,14 +17,14 @@ $urlToggle = APP_URL . '/assets' . ($showInactive ? '' : '?inactive=1');
   </div>
   <div class="acts">
     <?= theme_toggle() ?>
-    <a class="bp" href="<?= APP_URL ?>/assets?action=form"><?= e(__t('bens.new')) ?></a>
+    <a class="bp" href="<?= APP_URL ?>/holdings?action=form"><?= e(__t('bens.new')) ?></a>
   </div>
 </header>
 
 <section class="card list" aria-label="<?= e(__t('bens.list_label')) ?>">
   <?php if (!$hasAny): ?>
     <p class="empty"><?= e(__t('bens.empty')) ?>
-      <a href="<?= APP_URL ?>/assets?action=form"><?= e(__t('bens.empty_cta')) ?></a></p>
+      <a href="<?= APP_URL ?>/holdings?action=form"><?= e(__t('bens.empty_cta')) ?></a></p>
   <?php else: ?>
     <?php if ($inactiveCount > 0): ?>
       <div class="row" style="justify-content:flex-end;margin-bottom:8px">
@@ -66,23 +66,23 @@ $urlToggle = APP_URL . '/assets' . ($showInactive ? '' : '?inactive=1');
                 <td class="r c-amt"><?= e(money($aedById[$aid] ?? 0.0, 'AED')) ?></td>
                 <td class="c-meta"><?= e($active ? __t('status.active') : __t('status.inactive')) ?></td>
                 <td class="acts">
-                  <a class="ib sq" href="<?= APP_URL ?>/assets?action=form&id=<?= $aid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $ast['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
+                  <a class="ib sq" href="<?= APP_URL ?>/holdings?action=form&id=<?= $aid ?>" aria-label="<?= e(__t('btn.edit') . ': ' . $ast['name']) ?>" title="<?= e(__t('btn.edit')) ?>"><?= icon('edit', 16) ?></a>
                   <?php if ($active): ?>
-                    <form method="post" action="<?= APP_URL ?>/assets" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $ast['name']])) ?>">
+                    <form method="post" action="<?= APP_URL ?>/holdings" data-confirm="<?= e(__t('confirm.deactivate', ['name' => $ast['name']])) ?>">
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="deactivate">
                       <input type="hidden" name="id" value="<?= $aid ?>">
                       <button type="submit" class="bs bsm"><?= e(__t('btn.deactivate')) ?></button>
                     </form>
                   <?php else: ?>
-                    <form method="post" action="<?= APP_URL ?>/assets">
+                    <form method="post" action="<?= APP_URL ?>/holdings">
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="reactivate">
                       <input type="hidden" name="id" value="<?= $aid ?>">
                       <button type="submit" class="bs bsm"><?= e(__t('btn.reactivate')) ?></button>
                     </form>
                   <?php endif; ?>
-                  <form method="post" action="<?= APP_URL ?>/assets" data-confirm="<?= e(__t('confirm.delete_asset', ['name' => $ast['name']])) ?>">
+                  <form method="post" action="<?= APP_URL ?>/holdings" data-confirm="<?= e(__t('confirm.delete_asset', ['name' => $ast['name']])) ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="id" value="<?= $aid ?>">

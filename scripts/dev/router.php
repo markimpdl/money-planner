@@ -11,6 +11,12 @@ $path  = rawurldecode(parse_url($uri, PHP_URL_PATH) ?? '/');
 $query = parse_url($uri, PHP_URL_QUERY);
 $qs    = $query !== null ? '?' . $query : '';
 
+// /assets é a pasta de CSS/JS; a tela de Bens mora em /holdings.
+if (preg_match('#^/assets(?:/|\.php)?$#', $path)) {
+    header('Location: /holdings' . $qs, true, 301);
+    return true;
+}
+
 // Endereço antigo com .php → endereço limpo (só GET/HEAD, como no Apache).
 if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)
     && preg_match('#^/((?:admin/)?)([a-z_]+)\.php$#', $path, $m)) {
