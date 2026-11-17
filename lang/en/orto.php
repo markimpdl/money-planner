@@ -55,4 +55,6 @@ return [
     'orto.queue_sent'      => 'Back online: I sent what was waiting.',
     'orto.undo_until'      => 'Undo (:s s)',
     'orto.back'            => 'Back to overview',
+    'consultant.action.parse_failed' => 'I could not understand that entry and nothing was saved. Try again with the amount, currency, date and description, e.g. "Amazon expense of 16 AED today".',
+    'consultant.action.not_done'     => 'Nothing has been saved yet. To add or remove something, ask directly, e.g. "Amazon expense of 16 AED today". I\'ll show a card for you to confirm before saving.',
 ];

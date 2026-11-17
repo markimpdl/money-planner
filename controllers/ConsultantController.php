@@ -109,6 +109,13 @@ class ConsultantController
         $userContext = $userId ? (new ConsultantDataService($userId))->buildContext() : '';
         $reply       = (new OpenRouterService())->chat($history, $lang, $userContext);
 
+        // Só a camada 2 grava. Modelos free às vezes respondem "pronto,
+        // cadastrei" mesmo assim; nesse caso a resposta é trocada.
+        if (self::claimsSavedAction($reply)) {
+            error_log('[Consultant] chat livre afirmou ter gravado; resposta substituída. Msg: ' . mb_substr($message, 0, 120));
+            $reply = __t('consultant.action.not_done');
+        }
+
         $this->remember($message, $reply);
         $this->jsonResponse(['reply' => $reply, 'csrf' => csrf_token()]);
     }
@@ -464,6 +471,17 @@ class ConsultantController
      * então a blocklist é mais estreita que antes.
      * Regra: só bloquear o óbvio; deixar o LLM recusar o resto via system prompt.
      */
+    /** A resposta do chat livre diz que cadastrou/removeu algo? (o chat livre não grava nada) */
+    public static function claimsSavedAction(string $reply): bool
+    {
+        return (bool)preg_match(
+            '/\b(cadastrei|registrei|adicionei|incluí|lancei|anotei|removi|excluí|apaguei|salvei|'
+            . '(foi|est[aá]|ficou|j[aá] est[aá]) (devidamente )?(cadastrad|registrad|adicionad|inclu[ií]d|lan[cç]ad|anotad|removid|exclu[ií]d|apagad|salv)\w*|'
+            . "i(\'ve| have)? (added|recorded|registered|saved|removed|deleted)|(has been|was) (added|recorded|registered|saved|removed|deleted))\\b/iu",
+            $reply
+        );
+    }
+
     private function isOffTopic(string $msg): bool
     {
         $patterns = [
