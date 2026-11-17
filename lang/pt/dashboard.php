@@ -75,8 +75,8 @@ return [
     'dash.orto_chip3'    => 'Quais contas vencem esta semana?',
     'dash.orto_premium'  => 'O Orto registra gastos e responde perguntas sobre o seu mês. Recurso Premium.',
 
-    'dash.proj_title'    => 'Projeção da reserva',
-    'dash.proj_text'     => 'Veja mês a mês quando a reserva de emergência cobre seis meses de despesas, com aportes e rendimento em cada moeda.',
+    'dash.proj_title'    => 'Projeções de 24 e 36 meses',
+    'dash.proj_text'     => 'Os 12 meses já estão em Projeções. No Premium você vê até 36 meses à frente.',
     'dash.per_month'     => 'por mês',
     'dash.subscribe'     => 'Assinar o Premium',
 
@@ -95,4 +95,5 @@ return [
 
     'dash.rate_note'     => 'Cotação de :date: 1 AED = :brl (ExchangeRate-API)',
     'dash.rates_link'    => 'Ver cotações',
+    'dash.people_locked' => 'Quanto cada pessoa da família recebeu e gastou no mês fica no Premium.',
 ];

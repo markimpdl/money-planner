@@ -40,7 +40,7 @@ return [
     'prof.sec_plan'           => 'Plano',
     'prof.sec_plan_sub'       => 'O que está liberado na sua conta.',
     'prof.plan_free_txt'      => 'Você está no plano :plan: Orto, receitas, despesas, orçamentos e reservas.',
-    'prof.plan_premium_pitch' => 'O Premium abre cripto, projeções de 12 meses, extrato em PDF e as análises do Orto sobre o patrimônio.',
+    'prof.plan_premium_pitch' => 'O Premium abre a família toda com relatório por pessoa, controle de dívidas, projeções de 24 e 36 meses, cripto e exportação em PDF e CSV.',
     'prof.plan_premium_txt'   => 'Você está no plano :plan, com todos os recursos liberados.',
     'prof.plan_renews'        => 'Válido até :date.',
     'prof.plan_subscribe'     => 'Assinar o Premium',

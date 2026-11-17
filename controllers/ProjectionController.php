@@ -1,8 +1,8 @@
 <?php
 // =============================================================
 // OrtoFin — ProjectionController
-// Premium (advanced_projections): 12/24/36 meses + gráfico.
-// Sem o recurso: prévia de 3 meses com dados reais + convite.
+// Todos os planos: 12 meses com gráfico.
+// Premium (advanced_projections): também 24 e 36 meses.
 // =============================================================
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
@@ -12,8 +12,6 @@ require_once ROOT_PATH . '/models/Plan.php';
 
 class ProjectionController
 {
-    private const PREVIEW_MONTHS = 3;
-
     private ProjectionService $projService;
 
     public function __construct()
@@ -25,9 +23,7 @@ class ProjectionController
     {
         $isPremium = can_use('advanced_projections');
 
-        if (!$isPremium) {
-            $months = self::PREVIEW_MONTHS;
-        } elseif (!in_array($months, [12, 24, 36], true)) {
+        if (!in_array($months, $isPremium ? [12, 24, 36] : [12], true)) {
             $months = 12;
         }
 
@@ -77,21 +73,16 @@ class ProjectionController
         $wBtc      = $lastRow ? $lastRow['btc']      : 0.0;
         $wAssets   = $lastRow ? $lastRow['assets']   : 0.0;
 
-        // Dados do gráfico (só Premium)
+        // Dados do gráfico
         $chartLabels      = array_column($projection, 'label');
         $chartIncomes     = array_column($projection, 'income');
         $chartExpenses    = array_column($projection, 'expense');
         $chartAccumulated = array_column($projection, 'accumulated');
         $chartTotal       = array_column($projection, 'total');
 
-        $hasYieldReserves = false;
-        $premiumPlan      = null;
-        if ($isPremium) {
-            $activeReserves   = (new Reserve())->active($userId);
-            $hasYieldReserves = !empty(array_filter($activeReserves, fn($r) => !empty($r['yield_enabled'])));
-        } else {
-            $premiumPlan = $this->premiumPlan();
-        }
+        $activeReserves   = (new Reserve())->active($userId);
+        $hasYieldReserves = !empty(array_filter($activeReserves, fn($r) => !empty($r['yield_enabled'])));
+        $premiumPlan      = $isPremium ? null : $this->premiumPlan();
 
         $inviteTitle = __t('projection.inv_title');
         $inviteText  = __t('projection.inv_text');

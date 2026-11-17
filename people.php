@@ -13,6 +13,9 @@ switch ($action) {
     case 'form':
         $controller->form($id ?: null);
         break;
+    case 'report':
+        $controller->report($id);
+        break;
     case 'deactivate':
         $controller->deactivate($id);
         break;

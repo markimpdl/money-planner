@@ -41,5 +41,5 @@ return [
     'premium.per_month'     => 'per month, cancel anytime',
     'premium.per_year'      => 'per year, cancel anytime',
     'premium.cta'           => 'Get Premium',
-    'premium.pay_methods'   => 'Pix or card. In the UAE, international card.',
+    'premium.pay_methods'   => 'Pix Automático or card. Outside Brazil, international card.',
 ];

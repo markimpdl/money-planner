@@ -30,6 +30,6 @@ return [
     'projection.w_crypto'      => 'Crypto',
     'projection.w_assets'      => 'Property and assets',
     'projection.rate_of'       => 'Rate of :date',
-    'projection.inv_title'     => 'See all 12 months with Premium',
-    'projection.inv_text'      => 'The full projection shows 12, 24 or 36 months, the balance chart, your combined net worth and the month when money gets tight.',
+    'projection.inv_title'     => 'See 24 and 36 months with Premium',
+    'projection.inv_text'      => 'Premium extends the projection to 36 months, so you can see your reserve, financing or trip far ahead.',
 ];

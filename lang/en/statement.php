@@ -21,4 +21,11 @@ return [
     'stm.closing_on'   => 'Closing balance on :date',
     'stm.times'        => ':n× this month',
     'stm.rate_note'    => 'Amounts in :currency converted at the :date rate. Original amounts are kept in each entry\'s currency.',
+    'csv.type.income' => 'Income',
+    'csv.type.expense' => 'Expense',
+    'csv.category' => 'Category',
+    'csv.person' => 'Person',
+    'csv.original' => 'Original amount',
+    'csv.amount' => 'Amount (:cur)',
+    'csv.balance' => 'Balance (:cur)',
 ];

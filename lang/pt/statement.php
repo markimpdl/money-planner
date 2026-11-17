@@ -21,4 +21,11 @@ return [
     'stm.closing_on'   => 'Saldo final em :date',
     'stm.times'        => ':n× no mês',
     'stm.rate_note'    => 'Valores em :currency convertidos pela cotação de :date. Os valores originais ficam guardados na moeda de cada lançamento.',
+    'csv.type.income' => 'Receita',
+    'csv.type.expense' => 'Despesa',
+    'csv.category' => 'Categoria',
+    'csv.person' => 'Pessoa',
+    'csv.original' => 'Valor original',
+    'csv.amount' => 'Valor (:cur)',
+    'csv.balance' => 'Saldo (:cur)',
 ];

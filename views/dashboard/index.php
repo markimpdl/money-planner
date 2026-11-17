@@ -5,7 +5,7 @@
 // $monthOptions, $selYear, $selMonth, $isCurrentMonth, $todayMode, $month,
 // $prev, $prevMonth, $series, $charts, $accumulatedAed, $reservesAed,
 // $cryptoLocked, $cryptoAed, $assetsAed, $patrimonyAed, $houses, $upcoming,
-// $upcomingDays, $attention, $showProjInvite, $premiumPrice, $canOrto,
+// $upcomingDays, $attention, $showProjInvite, $premiumPrice, $canOrto, $canPeople,
 // $rateDate, $rateBrl, $rateDisp, $rateList, $byCurrency, $accumulatedByCurrency,
 // $reservesByCurrency, $categories, $budgets, $people, $wealthParts, $wealthItems.
 // =============================================================
@@ -247,7 +247,10 @@ $housesTotal = array_sum(array_column($houses, 'aed'));
       <h2 id="pp-h" style="margin:0"><?= e(__t('dash.people_title', ['month' => $monthName])) ?></h2>
       <a class="small" href="<?= APP_URL ?>/people"><?= e(__t('nav.people')) ?></a>
     </div>
-    <?php if (!$people): ?>
+    <?php if (!$canPeople): ?>
+      <p class="muted"><?= e(__t('dash.people_locked')) ?></p>
+      <p><a class="bs bsm" href="<?= APP_URL ?>/plans"><?= e(__t('dash.subscribe')) ?> <span class="prem" style="margin-left:6px"><?= e(__t('plan.premium_name')) ?></span></a></p>
+    <?php elseif (!$people): ?>
       <p class="empty"><?= e(__t('dashboard.persons_empty')) ?></p>
     <?php else: ?>
       <table class="tbl num">

@@ -30,6 +30,6 @@ return [
     'projection.w_crypto'      => 'Cripto',
     'projection.w_assets'      => 'Imóveis e bens',
     'projection.rate_of'       => 'Cotação de :date',
-    'projection.inv_title'     => 'Veja os 12 meses com o Premium',
-    'projection.inv_text'      => 'A projeção completa mostra 12, 24 ou 36 meses, o gráfico do saldo, o patrimônio somado e o mês em que o saldo aperta.',
+    'projection.inv_title'     => 'Veja 24 e 36 meses com o Premium',
+    'projection.inv_text'      => 'No Premium a projeção vai até 36 meses, para enxergar a reserva, o financiamento ou a viagem lá na frente.',
 ];
