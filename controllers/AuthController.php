@@ -252,8 +252,7 @@ class AuthController
             }
 
             $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
-            $this->userModel->updatePassword((int)$reset['user_id'], $hash);
-            $this->userModel->markResetTokenUsed((int)$reset['id']);
+            $this->userModel->completePasswordReset((int)$reset['user_id'], (int)$reset['id'], $hash);
 
             flash('success', __t('msg.password_reset_ok'));
             redirect('/login');

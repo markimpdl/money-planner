@@ -150,7 +150,7 @@ return [
     // =========================================================
     'msg.registered'          => 'Account created successfully! Please sign in.',
     'msg.password_reset_sent' => 'If the email is registered, you will receive a link shortly.',
-    'msg.password_reset_ok'   => 'Password reset successfully! Please sign in.',
+    'msg.password_reset_ok'   => 'Password reset. Sign in with your new password. For security, Google, Apple or Microsoft sign-ins linked to the account were disconnected; you can link them again in your profile.',
     'msg.logged_out'          => 'You have been signed out.',
     'msg.lang_changed'        => 'Language changed successfully.',
 
