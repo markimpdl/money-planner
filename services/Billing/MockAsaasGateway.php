@@ -96,4 +96,50 @@ class MockAsaasGateway implements PaymentGateway
     {
         // Nada a fazer: a assinatura simulada só existe no nosso banco.
     }
+
+    public function createPixAutomaticAuthorization(array $authorization): array
+    {
+        $id = 'pixauth_mock_' . bin2hex(random_bytes(6));
+        return [
+            'id'                  => $id,
+            'status'              => 'CREATED',
+            'frequency'           => $authorization['frequency'] ?? 'MONTHLY',
+            'value'               => $authorization['value'] ?? null,
+            'startDate'           => $authorization['startDate'] ?? null,
+            'contractId'          => $authorization['contractId'] ?? null,
+            'customerId'          => $authorization['customerId'] ?? null,
+            'paymentCreationMode' => $authorization['paymentCreationMode'] ?? 'MANUAL',
+            'subscriptionId'      => 'sub_mock_' . bin2hex(random_bytes(6)),
+            'encodedImage'        => null,
+            'payload'             => '00020101021226860014br.gov.bcb.pix2564pix.asaas.mock/rec/' . $id . '5204000053039865802BR5907ORTOFIN6009SAO PAULO6304MOCK',
+            'immediateQrCode'     => [
+                'conciliationIdentifier' => 'mock' . bin2hex(random_bytes(4)),
+                'expirationDate'         => date('Y-m-d H:i:s', time() + (int)($authorization['immediateQrCode']['expirationSeconds'] ?? 3600)),
+            ],
+        ];
+    }
+
+    public function pixAutomaticAuthorization(string $id): array
+    {
+        return ['id' => $id, 'status' => 'CREATED', 'subscriptionId' => null, 'payload' => null, 'encodedImage' => null];
+    }
+
+    public function cancelPixAutomaticAuthorization(string $id): void
+    {
+    }
+
+    public function webhooks(): array
+    {
+        return [];
+    }
+
+    public function createWebhook(array $webhook): array
+    {
+        return ['id' => 'wh_mock'] + $webhook;
+    }
+
+    public function updateWebhook(string $id, array $webhook): array
+    {
+        return ['id' => $id] + $webhook;
+    }
 }

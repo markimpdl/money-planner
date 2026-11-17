@@ -2,7 +2,7 @@
 // =============================================================
 // OrtoFin — Admin: planos e pagamentos (protótipo AdminPlanos)
 // Variáveis: $features, $plan, $env, $keys, $webhook, $payments,
-// $summary, $hasWebhookToken.
+// $summary, $hasWebhookToken, $tokenLen, $pixMode, $whStatus, $failedEvents.
 // =============================================================
 require ROOT_PATH . '/views/layouts/admin_header.php';
 
@@ -99,8 +99,72 @@ $keyTail    = fn(string $k): string => $k === '' ? __t('admin.billing.key_missin
       <div class="kv"><span><?= e(__t('admin.billing.recurrence')) ?></span><span><?= e(__t('admin.billing.recurrence_rule')) ?></span></div>
     </div>
     <?php if ($env === 'mock'): ?><p class="notice mt16"><?= e(__t('admin.billing.mock_note')) ?></p><?php endif; ?>
+
+    <form method="post" action="<?= APP_URL ?>/admin/billing" class="mt16">
+      <?= csrf_field() ?>
+      <input type="hidden" name="do" value="pix_mode">
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend class="lbl"><?= e(__t('admin.billing.pix_mode')) ?></legend>
+        <?php foreach (['automatic', 'charge'] as $opt): ?>
+          <label class="chk"><input type="radio" name="pix_mode" value="<?= $opt ?>" <?= $pixMode === $opt ? 'checked' : '' ?>> <?= e(__t('admin.billing.pix_mode.' . $opt)) ?></label>
+        <?php endforeach; ?>
+      </fieldset>
+      <p class="hint"><?= e(__t('admin.billing.pix_mode_hint')) ?></p>
+      <button class="bs bsm" type="submit"><?= e(__t('btn.save')) ?></button>
+    </form>
+
+    <h3 class="mt16" style="font-size:15px;margin-bottom:6px"><?= e(__t('admin.billing.wh_title')) ?></h3>
+    <?php if ($hasWebhookToken && ($tokenLen < 32 || $tokenLen > 255)): ?>
+      <p class="neg small"><?= e(__t('admin.billing.wh_token_short')) ?></p>
+    <?php endif; ?>
+    <?php if ($whStatus && ($whStatus['env'] ?? '') === $env): ?>
+      <p class="small <?= !empty($whStatus['missing']) || !empty($whStatus['interrupted']) || empty($whStatus['enabled']) ? 'neg' : 'pos' ?>">
+        <?= e(!empty($whStatus['missing']) ? __t('admin.billing.wh_missing')
+            : (!empty($whStatus['interrupted']) ? __t('admin.billing.wh_interrupted')
+            : __t('admin.billing.wh_ok', ['queue' => strtolower((string)$whStatus['sendType'])]))) ?>
+        <span class="muted"> · <?= e(__t('admin.billing.wh_checked_at', ['when' => date_fmt($whStatus['checked_at'], true)])) ?></span>
+      </p>
+    <?php endif; ?>
+    <div class="row" style="gap:8px">
+      <form method="post" action="<?= APP_URL ?>/admin/billing">
+        <?= csrf_field() ?><input type="hidden" name="do" value="webhook_check">
+        <button class="bs bsm" type="submit" <?= $env === 'mock' ? 'disabled' : '' ?>><?= e(__t('admin.billing.wh_check')) ?></button>
+      </form>
+      <form method="post" action="<?= APP_URL ?>/admin/billing">
+        <?= csrf_field() ?><input type="hidden" name="do" value="webhook_setup">
+        <button class="bp bsm" type="submit" <?= $env === 'mock' || !$hasWebhookToken ? 'disabled' : '' ?>><?= e(__t('admin.billing.wh_setup')) ?></button>
+      </form>
+    </div>
   </section>
 </div>
+
+<section class="card list" aria-labelledby="fe-h">
+  <h2 id="fe-h"><?= e(__t('admin.billing.failed_events')) ?></h2>
+  <?php if (empty($failedEvents)): ?>
+    <p class="empty"><?= e(__t('admin.billing.failed_none')) ?></p>
+  <?php else: ?>
+    <div class="scroll">
+      <table class="tbl">
+        <tbody>
+          <?php foreach ($failedEvents as $ev): ?>
+            <tr>
+              <td class="c-main"><?= e($ev['event']) ?><span class="sub"><?= e((string)$ev['error']) ?></span></td>
+              <td class="c-meta muted"><?= e(date_fmt($ev['received_at'], true)) ?> · <?= (int)$ev['attempts'] ?>×</td>
+              <td class="acts">
+                <form method="post" action="<?= APP_URL ?>/admin/billing">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="do" value="reprocess">
+                  <input type="hidden" name="event_id" value="<?= (int)$ev['id'] ?>">
+                  <button class="bs bsm" type="submit"><?= e(__t('admin.billing.reprocess')) ?></button>
+                </form>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+</section>
 
 <section class="card list" aria-labelledby="cb-h">
   <h2 id="cb-h"><?= e(__t('admin.billing.recent')) ?></h2>

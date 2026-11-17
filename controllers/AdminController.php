@@ -346,6 +346,10 @@ class AdminController
         $payments = $this->report->recentPayments(20);
         $summary  = $this->report->paymentsSummary();
         $hasWebhookToken = ASAAS_WEBHOOK_TOKEN !== '';
+        $tokenLen        = strlen(ASAAS_WEBHOOK_TOKEN);
+        $pixMode         = SubscriptionService::pixMode();
+        $whStatus        = json_decode((string)app_setting('asaas.webhook.status', ''), true) ?: null;
+        $failedEvents    = (new WebhookEvent())->failed(20);
 
         $activeAdmin = 'billing';
         $pageTitle   = __t('admin.billing.title');
@@ -375,6 +379,22 @@ class AdminController
                 flash('success', __t('admin.billing.saved'));
                 break;
 
+            case 'pix_mode':
+                $mode = ($_POST['pix_mode'] ?? '') === 'charge' ? 'charge' : 'automatic';
+                $this->settings->set('asaas.pix_mode', $mode, $me);
+                flash('success', __t('admin.billing.pix_mode_saved'));
+                break;
+
+            case 'webhook_setup':
+            case 'webhook_check':
+                $this->asaasWebhook(($_POST['do'] ?? '') === 'webhook_setup', $me);
+                break;
+
+            case 'reprocess':
+                $result = (new WebhookProcessor())->reprocess((int)($_POST['event_id'] ?? 0));
+                flash($result === 'failed' ? 'danger' : 'success', __t('admin.billing.reprocessed', ['result' => $result]));
+                break;
+
             case 'environment':
                 $env = (string)($_POST['environment'] ?? 'mock');
                 $key = ['sandbox' => ASAAS_API_KEY_SANDBOX, 'production' => ASAAS_API_KEY_PRODUCTION][$env] ?? null;
@@ -387,5 +407,65 @@ class AdminController
                 break;
         }
         redirect('/admin/billing');
+    }
+
+    /**
+     * Confere (e, com $setup, cria ou atualiza) o webhook do OrtoFin no Asaas
+     * do ambiente vigente. Chamadas só quando o admin clica: nada de consulta
+     * a cada abertura do painel.
+     */
+    private function asaasWebhook(bool $setup, int $me): void
+    {
+        $env = BillingFactory::environment();
+        if ($env === 'mock') {
+            flash('warning', __t('admin.billing.wh_mock'));
+            return;
+        }
+        $len = strlen(ASAAS_WEBHOOK_TOKEN);
+        if ($setup && ($len < 32 || $len > 255)) {
+            flash('danger', __t('admin.billing.wh_token_short'));
+            return;
+        }
+
+        $url = APP_URL . '/asaas_webhook';
+        try {
+            $gw    = BillingFactory::gatewayFor($env);
+            $found = null;
+            foreach ($gw->webhooks() as $wh) {
+                if (rtrim((string)($wh['url'] ?? ''), '/') === $url) {
+                    $found = $wh;
+                    break;
+                }
+            }
+            if ($setup) {
+                $body = [
+                    'name'        => 'OrtoFin',
+                    'url'         => $url,
+                    'email'       => (string)(auth()['email'] ?? ''),
+                    'enabled'     => true,
+                    'interrupted' => false,
+                    'apiVersion'  => 3,
+                    'authToken'   => ASAAS_WEBHOOK_TOKEN,
+                    'sendType'    => 'SEQUENTIALLY',
+                    'events'      => WebhookProcessor::EVENTS,
+                ];
+                $found = $found ? $gw->updateWebhook((string)$found['id'], $body) : $gw->createWebhook($body);
+            }
+        } catch (GatewayException $e) {
+            error_log('[admin] webhook Asaas: ' . $e->getMessage());
+            flash('danger', __t('admin.billing.wh_failed'));
+            return;
+        }
+
+        $status = $found ? [
+            'id'          => (string)($found['id'] ?? ''),
+            'enabled'     => (bool)($found['enabled'] ?? false),
+            'interrupted' => (bool)($found['interrupted'] ?? false),
+            'sendType'    => (string)($found['sendType'] ?? ''),
+            'env'         => $env,
+            'checked_at'  => date('Y-m-d H:i:s'),
+        ] : ['missing' => true, 'env' => $env, 'checked_at' => date('Y-m-d H:i:s')];
+        $this->settings->set('asaas.webhook.status', json_encode($status), $me);
+        flash('success', __t($setup ? 'admin.billing.wh_saved' : 'admin.billing.wh_checked'));
     }
 }

@@ -16,6 +16,9 @@ $expiresTs = $pix['pix_expires_at'] ? strtotime($pix['pix_expires_at']) : null;
   <p class="mt16" style="font-size:17px" id="pixExpiry" data-expires="<?= $expiresTs ? $expiresTs * 1000 : '' ?>">
     <?= e(__t('checkout.pix_auto')) ?>
   </p>
+  <?php if (Payment::isPlaceholder($pix)): ?>
+    <p class="notice mt16"><?= e(__t('checkout.pix_auto_consent')) ?></p>
+  <?php endif; ?>
 
   <div class="pix-box mt24">
     <div class="pix-qr">

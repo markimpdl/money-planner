@@ -55,6 +55,30 @@ class WebhookEvent
         $this->pdo->prepare('UPDATE asaas_webhook_events SET processed_at = NOW(), error = ? WHERE id = ?')->execute([$error, $id]);
     }
 
+    /** Eventos com erro ainda não resolvidos (painel administrativo). */
+    public function failed(int $limit = 20): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, event_id, event, attempts, error, received_at FROM asaas_webhook_events
+             WHERE processed_at IS NULL AND error IS NOT NULL ORDER BY id DESC LIMIT ?'
+        );
+        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function find(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM asaas_webhook_events WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function bumpAttempts(int $id): void
+    {
+        $this->pdo->prepare('UPDATE asaas_webhook_events SET attempts = attempts + 1 WHERE id = ?')->execute([$id]);
+    }
+
     /** Último evento recebido (saúde do webhook no painel administrativo). */
     public function latest(): ?array
     {
