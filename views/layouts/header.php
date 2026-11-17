@@ -20,6 +20,7 @@ $navGroups = [
         ['incomes',    '/incomes',    'in',    'nav.incomes',    null],
         ['expenses',   '/expenses',   'out',   'nav.expenses',   null],
         ['budgets',    '/budgets',    'pie',   'nav.budgets',    null],
+        ['debts',      '/debts',      'card',  'nav.debts',      'debt_tracking'],
     ],
     'nav.group_wealth' => [
         ['reserves',    '/reserves',    'safe',  'nav.reserves',    null],
