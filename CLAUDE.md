@@ -11,7 +11,7 @@
 - **Autenticação:** sessão PHP nativa + Remember Me (split-token SHA-256)
 - **E-mail:** PHPMailer (`composer require phpmailer/phpmailer`)
 - **LLM (Consultor IA):** OpenRouter
-- **Cotações:** exchangerate.host, CoinGecko, Banco Central BR
+- **Cotações:** ExchangeRate-API (open.er-api.com), CoinGecko, Banco Central BR (CDI, SELIC, IPCA)
 - **Dependências externas:** `.env` (nunca commitado) carregado pelo `bootstrap.php`
 
 ---
@@ -47,11 +47,11 @@ money-planner/
 ### 1. Antes de começar qualquer desenvolvimento
 
 ```bash
-git fetch main
-git checkout -b feat/<nome> main/develop
+git fetch origin
+git checkout -b feat/<nome> origin/develop
 ```
 
-> O remote neste projeto se chama `main` (não `origin`). A branch base das features é **`develop`**, seguindo gitflow — não `main`.
+> A branch base das features é **`develop`**, seguindo gitflow — não `main`.
 
 ### 2. Story Breakdown (opcional em demandas grandes)
 
@@ -107,7 +107,7 @@ hotfix/<nome>                ← correção urgente em produção (sai de main)
 **Regras:**
 
 - Nunca commitar direto em `main` ou `develop`
-- Features e fixes não urgentes saem de `develop`: `git fetch main && git checkout -b feat/<nome> main/develop`
+- Features e fixes não urgentes saem de `develop`: `git fetch origin && git checkout -b feat/<nome> origin/develop`
 - PRs de `feat/*` e `fix/*` apontam para **`develop`**
 - Release: `release/vX.Y.Z` sai de `develop`, merge em `main` (com tag `vX.Y.Z`) **e** de volta em `develop`
 - Hotfix: `hotfix/<nome>` sai de `main`, merge em `main` (com tag `vX.Y.Z+1`) **e** em `develop`
@@ -144,7 +144,7 @@ feat(crypto)!: remove suporte a BTC-only (BREAKING CHANGE)
 
 ### Desenvolvimento
 
-- `/php-panel-page-generator` — Gera entry-point + controller + view seguindo bootstrap, CSRF, `require_auth`, DataTables e padrão MVC caseiro
+- `/php-panel-page-generator` — Gera entry-point + controller + view seguindo bootstrap, CSRF, `require_auth` e padrão MVC caseiro
 - `/php-panel-schema` — Gera migrations MySQL idempotentes (InnoDB + utf8mb4), com FKs e índices corretos
 - `/php-mysql-model` — Gera model PDO com CRUD + prepared statements + isolamento por `user_id`
 - `/php-openrouter-client` — Gera chamada à OpenRouter para o Consultor IA com injeção de contexto financeiro
@@ -215,7 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 ### SQL & migrations
 
-- Todo `CREATE TABLE` com `IF NOT EXISTS`.
+- Todo `CREATE TABLE` com `IF NOT EXISTS`. `ADD COLUMN`/`ADD INDEX` usam `information_schema` + `PREPARE` (a produção é MySQL 8 e não aceita `ADD COLUMN IF NOT EXISTS`; ver `018_user_theme.sql`).
 - Todas as colunas em `snake_case`.
 - FKs com `ON DELETE` explícito (`CASCADE` quando o dado não faz sentido sem o pai, `SET NULL` quando é opcional).
 - Timestamps `DATETIME` (nunca `TIMESTAMP`).
@@ -271,7 +271,7 @@ No cPanel: renomear `vendor/` → `vendor_old/`, enviar e extrair o zip na raiz,
 - [ ] Filtro `user_id = :auth_id` em todas as queries do usuário
 - [ ] Strings visíveis usam `__t()` (chaves em `lang/{pt,en}.php` ou no arquivo do módulo em `lang/{pt,en}/`)
 - [ ] Se adicionou feature gateada: entrada em `features` + `plan_features`
-- [ ] Migration numerada + idempotente (`CREATE TABLE IF NOT EXISTS`, `ALTER ... IF NOT EXISTS`)
+- [ ] Migration numerada + idempotente (`CREATE TABLE IF NOT EXISTS`; colunas e índices via `information_schema` + `PREPARE`)
 - [ ] Commit segue Conventional Commits
 - [ ] `composer check` passando (PHPStan sem erros + testes verdes)
 - [ ] `/php-panel-review` rodado e findings 🔴 Críticos corrigidos

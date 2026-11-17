@@ -73,10 +73,14 @@ CREATE TABLE IF NOT EXISTS `goals` (
 ### Adicionar coluna em tabela existente
 
 ```sql
--- MySQL 8.0.29+ suporta IF NOT EXISTS em ADD COLUMN.
--- Em versões antigas, rodar após verificar que a coluna não existe.
-ALTER TABLE `users`
-    ADD COLUMN IF NOT EXISTS `notifications_enabled` TINYINT(1) NOT NULL DEFAULT 1;
+-- A produção é MySQL 8, que não aceita ADD COLUMN IF NOT EXISTS (#1064).
+-- Idempotência via information_schema + PREPARE (padrão de 018_user_theme.sql):
+SET @ddl = IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'notifications_enabled') = 0,
+  'ALTER TABLE users ADD COLUMN notifications_enabled TINYINT(1) NOT NULL DEFAULT 1',
+  'DO 0');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 ```
 
 ### Adicionar valor em ENUM

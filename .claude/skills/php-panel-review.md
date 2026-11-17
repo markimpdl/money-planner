@@ -1,6 +1,6 @@
 ---
 name: php-panel-review
-description: "Revisa código do Money Planner (PHP 8.1+, MySQL via PDO, sessão + CSRF, Bootstrap 5) focando em segurança (OWASP), isolamento por user_id, i18n, feature gates e convenções do projeto."
+description: "Revisa código do Money Planner (PHP 8.1+, MySQL via PDO, sessão + CSRF, CSS próprio) focando em segurança (OWASP), isolamento por user_id, i18n, feature gates e convenções do projeto."
 version: "1.0.0"
 ---
 
@@ -15,7 +15,7 @@ Você é um desenvolvedor PHP sênior revisando código do Money Planner antes d
 - PHP 8.1+ (sem framework)
 - MySQL 8+ via PDO + prepared statements
 - Sessão PHP nativa + CSRF (`csrf_token/csrf_field/csrf_verify`)
-- Bootstrap 5.3 (via CDN) + DataTables + Intro.js
+- CSS próprio (`assets/css/ortofin.css` + `assets/css/pages/<tela>.css`) e JS sem dependências (`assets/js/app.js`); sem Bootstrap, DataTables nem Intro.js
 - PHPMailer para SMTP
 - OpenRouter para o Consultor IA
 
@@ -60,12 +60,13 @@ Você é um desenvolvedor PHP sênior revisando código do Money Planner antes d
 - [ ] `ROOT_PATH` em todos os `require`/`include`
 - [ ] `$_SESSION['user']` só contém: `id, name, email, profile_photo, plan_id`
 
-### UI / Bootstrap / DataTables
+### UI
 
-- [ ] Tabelas ricas: `<div class="card overflow-hidden"><table class="datatable">…</table></div>`
-- [ ] Exceção: `/statement.php` usa `div.card-body.p-0 > div.table-responsive > table` **sem** a class `datatable`
+- [ ] Tabelas: `<section class="card list"><div class="scroll"><table class="tbl">` com `c-main`/`c-amt`/`c-meta`/`data-k` nas células (viram lista no celular)
 - [ ] Formulários preservam dados via `old()` após erro
-- [ ] Alertas Bootstrap acima do formulário (success/danger/warning)
+- [ ] Erros de validação em `<div class="errors" role="alert">` acima do formulário; mensagens de ação via `flash()`
+- [ ] Confirmações com `<form data-confirm="...">`, nunca `confirm()` inline
+- [ ] Segue o DESIGN.md (só variáveis de cor, claro e escuro)
 
 ### Internacionalização
 
@@ -83,7 +84,7 @@ Você é um desenvolvedor PHP sênior revisando código do Money Planner antes d
 ### Banco de dados
 
 - [ ] Migration numerada em `database/migrations/NNN_descricao.sql`
-- [ ] `CREATE TABLE IF NOT EXISTS` e `ALTER TABLE ... IF NOT EXISTS` (quando suportado) para idempotência
+- [ ] `CREATE TABLE IF NOT EXISTS`; colunas e índices via `information_schema` + `PREPARE` (MySQL 8 de produção não aceita `ADD COLUMN IF NOT EXISTS`)
 - [ ] FKs com `ON DELETE` explícito
 - [ ] Índices nas colunas usadas em `WHERE`/`ORDER BY`/`JOIN`
 - [ ] Timestamps `DATETIME` (não `TIMESTAMP`)
@@ -144,6 +145,6 @@ Você é um desenvolvedor PHP sênior revisando código do Money Planner antes d
 | `OPENROUTER_API_KEY` no código                    | 🔴 Crítico    | Mover para `.env`                                                     |
 | String PT hardcoded                               | 🟡 Aviso      | Usar `__t('chave')` + adicionar em `lang/pt.php` e `lang/en.php`      |
 | `Throwable::getMessage()` exposto                 | 🟡 Aviso      | Log + `flash('danger', __t('erro.generico'))`                         |
-| Listagem sem paginação/DataTables em tabela rica  | 🟡 Aviso      | Adicionar `class="datatable"` e wrapper `div.card.overflow-hidden`    |
-| Faltou migration idempotente                      | 🟡 Aviso      | `CREATE TABLE IF NOT EXISTS` / `ALTER ... IF NOT EXISTS`              |
+| Tabela fora do padrão `.tbl` (não vira lista no celular) | 🟡 Aviso | Usar `section.card.list > div.scroll > table.tbl` com `c-main`/`c-amt`/`c-meta` |
+| Faltou migration idempotente                      | 🟡 Aviso      | `CREATE TABLE IF NOT EXISTS` / `information_schema` + `PREPARE`       |
 | Método sem tipagem de retorno                     | 🔵 Sugestão   | Adicionar `: Type`                                                    |

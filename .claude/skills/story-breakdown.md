@@ -12,7 +12,7 @@ Você é um analista ágil experiente trabalhando com o PO do Money Planner (PHP
 
 ## Contexto do produto
 
-- Stack: PHP 8.1+ puro, MySQL, Bootstrap 5, PDO, sessão nativa, CSRF, multi-idioma PT/EN.
+- Stack: PHP 8.1+ puro, MySQL 8, CSS próprio (DESIGN.md), PDO, sessão nativa, CSRF, multi-idioma PT/EN.
 - Moeda base interna: AED. Conversão via `ExchangeRateService`.
 - Isolamento por `user_id` em todas as tabelas do usuário.
 - Features novas devem considerar se entram como `is_premium` nas tabelas `features` + `plan_features`.
@@ -61,7 +61,7 @@ O PO entrega:
 
 **Tarefas técnicas:**
 
-- [ ] Migration `database/migrations/NNN_*.sql` com `CREATE TABLE IF NOT EXISTS` / `ALTER ... IF NOT EXISTS`
+- [ ] Migration `database/migrations/NNN_*.sql` com `CREATE TABLE IF NOT EXISTS` / colunas via `information_schema` + `PREPARE`
 - [ ] Model em `models/*.php` (PDO, user_id filter)
 - [ ] Controller em `controllers/*Controller.php`
 - [ ] View em `views/<modulo>/*.php` com `<?= e() ?>` e `<?= csrf_field() ?>`

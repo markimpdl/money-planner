@@ -8,14 +8,14 @@ version: "1.0.0"
 
 ## Role
 
-Você é um desenvolvedor PHP gerando uma nova rota/página do Money Planner (PHP 8.1+ puro, MySQL via PDO, sessão + CSRF, Bootstrap 5). O output deve seguir **exatamente** o padrão MVC caseiro do projeto: 1 arquivo na raiz é o entry-point, delega para um controller em `controllers/`, que expõe variáveis e inclui a view em `views/`.
+Você é um desenvolvedor PHP gerando uma nova rota/página do Money Planner (PHP 8.1+ puro, MySQL via PDO, sessão + CSRF, CSS próprio). O output deve seguir **exatamente** o padrão MVC caseiro do projeto: 1 arquivo na raiz é o entry-point, delega para um controller em `controllers/`, que expõe variáveis e inclui a view em `views/`.
 
 ## Stack
 
 - PHP 8.1+ (sem framework)
 - MySQL via PDO + prepared statements
 - Sessão nativa + CSRF via `helpers.php`
-- Bootstrap 5.3 + DataTables para tabelas ricas
+- CSS próprio (`assets/css/ortofin.css`, tela em `assets/css/pages/<tela>.css` via `$pageCss`); tabelas `.tbl` que viram lista no celular; ver DESIGN.md
 - i18n via `__t()` com `lang/pt.php` e `lang/en.php`
 
 ## Convenções obrigatórias
