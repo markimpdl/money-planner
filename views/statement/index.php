@@ -1,7 +1,7 @@
 <?php
 // =============================================================
 // OrtoFin — Extrato do mês
-// Variáveis: $statement, $year, $month, $canPdf, $printMode, $prevUrl,
+// Variáveis: $statement, $year, $month, $canPdf, $printMode, $prevUrl, $csvUrl,
 // $nextUrl, $printUrl, $selfPath, $openingOn, $years, $currencies.
 // Tabela simples (sem datatable), otimizada para window.print().
 // =============================================================
@@ -35,6 +35,7 @@ $bal = fn(float $v): string => ($v < 0 ? '−' : '') . num_fmt(abs($v));
     <?php if ($nextUrl): ?><a class="bs" href="<?= e($nextUrl) ?>"><?= e(__t('stm.next_month')) ?></a><?php endif; ?>
     <?php if ($canPdf): ?>
       <a class="bs" href="<?= e($printUrl) ?>" data-print><?= icon('download', 16) ?><?= e(__t('stm.download_pdf')) ?></a>
+      <a class="bs" href="<?= e($csvUrl) ?>"><?= icon('download', 16) ?>CSV</a>
     <?php else: ?>
       <a class="bs" href="<?= APP_URL ?>/plans"><?= e(__t('stm.download_pdf')) ?> <span class="prem" style="margin-left:8px"><?= e(__t('plan.premium_name')) ?></span></a>
     <?php endif; ?>

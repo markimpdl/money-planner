@@ -2,7 +2,7 @@
 // =============================================================
 // OrtoFin — Pessoas
 // Variáveis: $people (ativas, com month_in, month_out, month_count,
-// total_count), $inactive (idem), $monthLabel.
+// total_count), $inactive (idem), $monthLabel, $canAdd, $canReport.
 // =============================================================
 $pageCss = ['people'];
 require ROOT_PATH . '/views/layouts/header.php';
@@ -17,14 +17,19 @@ $initial = static fn(string $name): string => mb_strtoupper(mb_substr(trim($name
   </div>
   <div class="acts">
     <?= theme_toggle() ?>
-    <a class="bp" href="<?= APP_URL ?>/people?action=form"><?= e(__t('ppl.new')) ?></a>
+    <?php if ($canAdd): ?>
+      <a class="bp" href="<?= APP_URL ?>/people?action=form"><?= e(__t('ppl.new')) ?></a>
+    <?php else: ?>
+      <a class="bs" href="<?= APP_URL ?>/plans"><?= e(__t('ppl.new')) ?> <span class="prem" style="margin-left:6px"><?= e(__t('plan.premium_name')) ?></span></a>
+    <?php endif; ?>
   </div>
 </header>
 
 <?php if (empty($people) && empty($inactive)): ?>
   <section class="card pad">
     <p class="empty"><?= e(__t('ppl.empty')) ?>
-      <a href="<?= APP_URL ?>/people?action=form"><?= e(__t('ppl.empty_cta')) ?></a></p>
+      <?php if ($canAdd): ?><a href="<?= APP_URL ?>/people?action=form"><?= e(__t('ppl.empty_cta')) ?></a>
+      <?php else: ?><a href="<?= APP_URL ?>/plans"><?= e(__t('ppl.add_premium')) ?></a><?php endif; ?></p>
   </section>
 <?php else: ?>
 
@@ -60,6 +65,10 @@ $initial = static fn(string $name): string => mb_strtoupper(mb_substr(trim($name
               <div><dt><?= e(__t('ppl.out')) ?></dt><dd><?= e(money($p['month_out'], 'AED')) ?></dd></div>
               <div><dt><?= e(__t('ppl.entries')) ?></dt><dd><?= (int)$p['month_count'] ?></dd></div>
             </dl>
+            <p class="small" style="margin:8px 0 0">
+              <?php if ($canReport): ?><a href="<?= APP_URL ?>/people?action=report&id=<?= $pid ?>"><?= e(__t('ppl.report_link')) ?></a>
+              <?php else: ?><a href="<?= APP_URL ?>/plans"><?= e(__t('ppl.report_link')) ?></a> <span class="prem"><?= e(__t('plan.premium_name')) ?></span><?php endif; ?>
+            </p>
           </div>
         </section>
       <?php endforeach; ?>

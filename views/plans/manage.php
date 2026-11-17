@@ -112,6 +112,9 @@ $statusKey = [
     <div class="kv"><span><?= e(__t('feature.crypto_module')) ?></span><span><?= icon('check', 16) ?></span></div>
     <div class="kv"><span><?= e(__t('feature.advanced_projections')) ?></span><span><?= icon('check', 16) ?></span></div>
     <div class="kv"><span><?= e(__t('feature.statement_pdf')) ?></span><span><?= icon('check', 16) ?></span></div>
+    <div class="kv"><span><?= e(__t('feature.family_members')) ?></span><span><?= icon('check', 16) ?></span></div>
+    <div class="kv"><span><?= e(__t('feature.member_reports')) ?></span><span><?= icon('check', 16) ?></span></div>
+    <div class="kv"><span><?= e(__t('feature.debt_tracking')) ?></span><span><?= icon('check', 16) ?></span></div>
     <div class="kv"><span><?= e(__t('feature.ai_consultor')) ?></span><span><?= icon('check', 16) ?></span></div>
   </section>
 </div>

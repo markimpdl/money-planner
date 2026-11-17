@@ -125,7 +125,8 @@ class DashboardController
 
         $categories = $this->buildCategories($userId, $selYear, $selMonth, (float)$month['expense']);
         $budgets    = $this->buildBudgets($userId, $selYear, $selMonth);
-        $people     = $this->buildPeople($userId, $selYear, $selMonth);
+        $canPeople  = can_use('member_reports');
+        $people     = $canPeople ? $this->buildPeople($userId, $selYear, $selMonth) : [];
 
         // ── Composição do patrimônio e maiores itens
         $wealthParts = [

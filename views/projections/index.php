@@ -6,6 +6,7 @@
 // $finalAccumulated, $patrimonioFinal, $lowRow, $wReserves, $wBtc,
 // $wAssets, $chartLabels, $chartAccumulated, $hasYieldReserves,
 // $premiumPlan, $inviteTitle, $inviteText.
+// Grátis: 12 meses completos; 24 e 36 meses são Premium (advanced_projections).
 // =============================================================
 require ROOT_PATH . '/views/layouts/header.php';
 
@@ -13,16 +14,13 @@ $cur     = $displayCurrency;
 $signed  = fn(float $v): string => ($v > 0 ? '+' : '') . money($v, $cur);
 $negCls  = fn(float $v): string => $v < 0 ? ' neg' : '';
 $curUrl  = fn(string $c): string => APP_URL . '/currency?currency=' . $c . '&redirect='
-    . rawurlencode('/projections' . ($isPremium && $months !== 12 ? '?months=' . $months : ''));
+    . rawurlencode('/projections' . ($months !== 12 ? '?months=' . $months : ''));
 ?>
 
 <header class="ph">
   <div>
     <h1><?= e(__t('projection.page_title')) ?></h1>
     <p class="lead">
-      <?php if (!$isPremium): ?>
-        <?= e(__t('projection.lead_free')) ?>
-      <?php else: ?>
         <?= __t('projection.lead', [
             'months' => $months,
             'amount' => '<strong class="num' . $negCls($finalAccumulated) . '">' . e(money($finalAccumulated, $cur)) . '</strong>',
@@ -33,62 +31,22 @@ $curUrl  = fn(string $c): string => APP_URL . '/currency?currency=' . $c . '&red
               'amount' => '<span class="num' . $negCls($lowRow['accumulated']) . '">' . e(money($lowRow['accumulated'], $cur)) . '</span>',
           ]) ?>
         <?php endif; ?>
-      <?php endif; ?>
     </p>
   </div>
   <div class="acts">
-    <?php if (!$isPremium): ?>
-      <nav class="seg" aria-label="<?= e(__t('display.currency')) ?>">
-      <?php foreach (['AED', 'BRL', 'USD', 'INR', 'EUR', 'GBP'] as $c): ?>
-        <a class="bs bsm<?= $cur === $c ? ' bsel' : '' ?>" href="<?= e($curUrl($c)) ?>"<?= $cur === $c ? ' aria-current="true"' : '' ?>><?= $c ?></a>
-      <?php endforeach; ?>
-    </nav>
-    <?php endif; ?>
     <?= theme_toggle() ?>
   </div>
 </header>
 
-<?php if (!$isPremium): ?>
-
-
-  <section class="card pad" aria-labelledby="pv-h">
-    <h2 id="pv-h"><?= e(__t('projection.preview_title')) ?></h2>
-    <p class="sub"><?= e(__t('projection.basis')) ?></p>
-    <div class="scroll">
-      <table class="tbl num">
-        <thead>
-          <tr>
-            <th scope="col"><?= e(__t('projection.col_month')) ?></th>
-            <th scope="col" class="r"><?= e(__t('projection.col_in')) ?></th>
-            <th scope="col" class="r"><?= e(__t('projection.col_out')) ?></th>
-            <th scope="col" class="r"><?= e(__t('projection.col_net')) ?></th>
-            <th scope="col" class="r"><?= e(__t('projection.col_acc')) ?></th>
-          </tr>
-        </thead>
-        <tbody>
-          <?php foreach ($projection as $row): ?>
-            <tr>
-              <td class="c-main"><?= e($row['label']) ?></td>
-              <td class="r c-meta" data-k="<?= e(__t('projection.col_in')) ?>"><?= e(money($row['income'], $cur)) ?></td>
-              <td class="r c-meta" data-k="<?= e(__t('projection.col_out')) ?>"><?= e(money($row['expense'], $cur)) ?></td>
-              <td class="r c-meta<?= $negCls($row['saldo']) ?>" data-k="<?= e(__t('projection.col_net')) ?>"><?= e($signed($row['saldo'])) ?></td>
-              <td class="r c-amt strong<?= $negCls($row['accumulated']) ?>"><?= e(money($row['accumulated'], $cur)) ?></td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted small" style="margin-top:12px"><?= e(__t('projection.start_point', ['amount' => money($openingBalance, $cur)])) ?></p>
-  </section>
-
-  <?php require ROOT_PATH . '/views/partials/premium_invite.php'; ?>
-
-<?php else: ?>
 
   <div class="between">
     <nav class="seg" aria-label="<?= e(__t('projection.period_label')) ?>">
       <?php foreach ([12, 24, 36] as $p): ?>
-        <a class="bs bsm<?= $months === $p ? ' bsel' : '' ?>" href="<?= APP_URL ?>/projections?months=<?= $p ?>"<?= $months === $p ? ' aria-current="true"' : '' ?>><?= e(__t('projection.period', ['months' => $p])) ?></a>
+        <?php if (!$isPremium && $p > 12): ?>
+          <a class="bs bsm" href="<?= APP_URL ?>/plans" title="<?= e(__t('feature.upgrade_required')) ?>"><?= e(__t('projection.period', ['months' => $p])) ?> <span class="prem" style="margin-left:6px"><?= e(__t('plan.premium_name')) ?></span></a>
+        <?php else: ?>
+          <a class="bs bsm<?= $months === $p ? ' bsel' : '' ?>" href="<?= APP_URL ?>/projections?months=<?= $p ?>"<?= $months === $p ? ' aria-current="true"' : '' ?>><?= e(__t('projection.period', ['months' => $p])) ?></a>
+        <?php endif; ?>
       <?php endforeach; ?>
     </nav>
       <nav class="seg" aria-label="<?= e(__t('display.currency')) ?>">
@@ -257,6 +215,6 @@ $curUrl  = fn(string $c): string => APP_URL . '/currency?currency=' . $c . '&red
   })();
   </script>
 
-<?php endif; ?>
+<?php if (!$isPremium) { require ROOT_PATH . '/views/partials/premium_invite.php'; } ?>
 
 <?php require ROOT_PATH . '/views/layouts/footer.php'; ?>

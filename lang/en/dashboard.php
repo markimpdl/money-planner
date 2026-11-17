@@ -75,8 +75,8 @@ return [
     'dash.orto_chip3'    => 'Which bills are due this week?',
     'dash.orto_premium'  => 'Orto records expenses and answers questions about your month. Premium feature.',
 
-    'dash.proj_title'    => 'Reserve projection',
-    'dash.proj_text'     => 'See month by month when your emergency reserve covers six months of expenses, with contributions and yield in each currency.',
+    'dash.proj_title'    => '24 and 36-month projections',
+    'dash.proj_text'     => 'Twelve months are already in Projections. Premium shows up to 36 months ahead.',
     'dash.per_month'     => 'per month',
     'dash.subscribe'     => 'Subscribe to Premium',
 
@@ -95,4 +95,5 @@ return [
 
     'dash.rate_note'     => 'Rate on :date: 1 AED = :brl (ExchangeRate-API)',
     'dash.rates_link'    => 'See rates',
+    'dash.people_locked' => 'How much each family member earned and spent this month is a Premium feature.',
 ];

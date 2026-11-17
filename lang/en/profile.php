@@ -40,7 +40,7 @@ return [
     'prof.sec_plan'           => 'Plan',
     'prof.sec_plan_sub'       => 'What is unlocked on your account.',
     'prof.plan_free_txt'      => 'You are on the :plan plan: Orto, income, expenses, budgets and reserves.',
-    'prof.plan_premium_pitch' => 'Premium unlocks crypto, 12-month projections, PDF statements and Orto’s analysis of your net worth.',
+    'prof.plan_premium_pitch' => 'Premium unlocks the whole family with reports per person, debt tracking, 24 and 36-month projections, crypto and PDF/CSV export.',
     'prof.plan_premium_txt'   => 'You are on the :plan plan, with every feature unlocked.',
     'prof.plan_renews'        => 'Valid until :date.',
     'prof.plan_subscribe'     => 'Get Premium',
