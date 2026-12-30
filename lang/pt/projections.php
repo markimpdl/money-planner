@@ -6,7 +6,7 @@ return [
     'projection.lead'          => 'Em :months meses, o saldo acumulado chega a :amount.',
     'projection.lead_low'      => 'O mês mais apertado é :month, com :amount.',
     'projection.preview_title' => 'Os próximos 3 meses',
-    'projection.basis'         => 'Receitas e despesas cadastradas; nas categorias sem despesa no mês, entra o orçamento.',
+    'projection.basis'         => 'Só receitas e despesas cadastradas. Orçamentos não entram.',
     'projection.start_point'   => 'Ponto de partida: saldo acumulado até o fim do mês passado, :amount.',
     'projection.col_in'        => 'Entradas',
     'projection.col_out'       => 'Saídas',

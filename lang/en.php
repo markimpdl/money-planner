@@ -352,8 +352,7 @@ return [
     'budget.category_label'  => 'Category',
     'budget.category_fixed'  => 'cannot be changed',
     'budget.amount_label'    => 'Planned monthly amount',
-    'budget.projection_note' => 'Budgets are used in projections as a baseline for variable categories with no recurring expense. They do not represent real expenses.',
-    'budget.form_hint'       => 'The budget substitutes the variable recurring expense in projections when no expense is registered for the category in a given month.',
+    'budget.projection_note' => 'A budget is a spending limit. It does not count as an expense or appear in projections.',
 
     'flash.budget.created'   => 'Budget registered.',
     'flash.budget.updated'   => 'Budget updated.',
