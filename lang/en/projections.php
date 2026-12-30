@@ -6,7 +6,7 @@ return [
     'projection.lead'          => 'In :months months, your accumulated balance reaches :amount.',
     'projection.lead_low'      => 'The tightest month is :month, at :amount.',
     'projection.preview_title' => 'The next 3 months',
-    'projection.basis'         => 'Your recorded income and expenses; for categories with no expense in a month, the budget is used.',
+    'projection.basis'         => 'Only your recorded income and expenses. Budgets are not included.',
     'projection.start_point'   => 'Starting point: accumulated balance up to the end of last month, :amount.',
     'projection.col_in'        => 'Income',
     'projection.col_out'       => 'Expenses',

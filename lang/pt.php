@@ -352,8 +352,7 @@ return [
     'budget.category_label'  => 'Categoria',
     'budget.category_fixed'  => 'não pode ser alterada',
     'budget.amount_label'    => 'Valor mensal planejado',
-    'budget.projection_note' => 'Orçamentos são usados nas projeções como baseline para categorias variáveis sem despesa recorrente cadastrada. Não representam gastos reais.',
-    'budget.form_hint'       => 'O orçamento substitui a despesa recorrente variável na projeção quando não há nenhuma despesa cadastrada para a categoria no mês.',
+    'budget.projection_note' => 'Orçamento é um limite de gasto. Não conta como despesa nem entra nas projeções.',
 
     'flash.budget.created'   => 'Orçamento cadastrado.',
     'flash.budget.updated'   => 'Orçamento atualizado.',

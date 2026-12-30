@@ -2,7 +2,7 @@
 // =============================================================
 // Money Planner v2 — Model: Budget
 // One standing monthly budget per user per expense category.
-// Used only for projection — never represents a real expense.
+// Spending cap only: never a real expense, never in projections.
 // =============================================================
 
 require_once ROOT_PATH . '/models/Expense.php'; // categories()
@@ -28,16 +28,6 @@ class Budget
         );
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
-    }
-
-    /** Orçamentos indexados por categoria ['food' => [...], ...]. */
-    public function indexedByCategory(int $userId): array
-    {
-        $indexed = [];
-        foreach ($this->allByUser($userId) as $row) {
-            $indexed[$row['category']] = $row;
-        }
-        return $indexed;
     }
 
     /** Busca orçamento por ID validando que pertence ao usuário. */

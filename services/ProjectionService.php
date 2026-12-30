@@ -14,17 +14,14 @@
 //      → conta quantas ocorrências semanais caem dentro do mês (0–5)
 //      → o valor é multiplicado pelo número de ocorrências
 //
-//  - budgets (planejamento variável)
-//      → entram na projeção de um mês SE não houver nenhuma despesa
-//        real/recorrente já cobrindo aquela categoria naquele mês
-//      → isso evita dupla contagem em qualquer cenário
+//  - budgets não entram: a projeção usa só lançamentos registrados,
+//    então o mês corrente bate com a Visão geral e o extrato
 //
 // Patrimônio total = saldo acumulado + reservas + BTC + ativos
 // =============================================================
 
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
-require_once ROOT_PATH . '/models/Budget.php';
 require_once ROOT_PATH . '/models/Reserve.php';
 require_once ROOT_PATH . '/models/BtcHolding.php';
 require_once ROOT_PATH . '/models/Asset.php';
@@ -35,7 +32,6 @@ class ProjectionService
 {
     private Income              $incomeModel;
     private Expense             $expenseModel;
-    private Budget              $budgetModel;
     private Reserve             $reserveModel;
     private BtcHolding          $btcModel;
     private Asset               $assetModel;
@@ -47,7 +43,6 @@ class ProjectionService
     {
         $this->incomeModel  = new Income();
         $this->expenseModel = new Expense();
-        $this->budgetModel  = new Budget();
         $this->reserveModel = new Reserve();
         $this->btcModel     = new BtcHolding();
         $this->assetModel   = new Asset();
@@ -527,7 +522,7 @@ class ProjectionService
      *   month       : 'YYYY-MM'
      *   label       : 'Jan/2025'   (traduzido via __t)
      *   income      : receitas do mês em AED
-     *   expense     : despesas do mês em AED (real + budget sem cobertura)
+     *   expense     : despesas do mês em AED
      *   saldo       : receitas - despesas
      *   accumulated : $openingBalance + saldo cumulativo desde o primeiro mês
      *   reserves    : reservas ativas em AED (fixo, saldo atual)
@@ -535,11 +530,7 @@ class ProjectionService
      *   assets      : ativos patrimoniais em AED (fixo, valor atual)
      *   total       : accumulated + reserves + btc + assets
      *
-     * Regra de budget:
-     *   Para cada categoria com budget cadastrado, se nenhuma despesa
-     *   (real, única ou recorrente) cobrir aquela categoria no mês,
-     *   o valor do budget é adicionado à projeção de despesas.
-     *   Isso evita dupla contagem e mantém projeções realistas.
+     * Só entram lançamentos registrados; orçamentos não contam.
      *
      * @param float $openingBalance Saldo anterior (AED) acumulado antes do
      *                              primeiro mês projetado; ponto de partida
@@ -549,7 +540,6 @@ class ProjectionService
     {
         $incomes  = $this->incomeModel->forProjection($userId);
         $expenses = $this->expenseModel->forProjection($userId);
-        $budgets  = $this->budgetModel->indexedByCategory($userId);
 
         $reservesAed = $this->reservesAed($userId);
         $btcAed      = $this->btcAed($userId);
@@ -577,24 +567,11 @@ class ProjectionService
             }
 
             // ── Despesas reais/recorrentes ───────────────────────────
-            // Acumula e registra quais categorias já estão cobertas
-            $coveredCategories = [];
             foreach ($expenses as $exp) {
                 $occ = $this->occurrencesInMonth($exp, $monthStart, $monthEnd);
                 if ($occ > 0) {
                     $monthExpense += $occ * $this->rateService->toAed(
                         (float)$exp['amount'], $exp['currency'], $this->rate
-                    );
-                    $coveredCategories[$exp['category']] = true;
-                }
-            }
-
-            // ── Budget como baseline para categorias descobertas ─────
-            // Só entra se nenhuma despesa real cobre a categoria no mês
-            foreach ($budgets as $category => $budget) {
-                if (!isset($coveredCategories[$category])) {
-                    $monthExpense += $this->rateService->toAed(
-                        (float)$budget['amount'], $budget['currency'], $this->rate
                     );
                 }
             }

@@ -269,7 +269,7 @@ INCOMES: one-time or recurring monthly. Fields: person, description, amount, cur
 
 EXPENSES: one-time or recurring. Nature: Fixed (stable) or Variable (fluctuates). Recurrence: every N months or N weeks (1–52). Categories: Housing, Food, Transport, Health, Education, Leisure, Clothing, Utilities, Insurance, Credit Card, Family Support, Other.
 
-BUDGETS: monthly spending cap per category. Used in Projections as baseline for variable categories with no recurring expense. One budget per category.
+BUDGETS: monthly spending cap per category. Never included in Projections. One budget per category.
 
 RESERVES: Emergency/Savings/Investment/Travel/Other. Movements: Deposit (extra or from balance), Withdraw to balance (auto-income), Pay with reserve (auto-expense).
 
@@ -283,7 +283,7 @@ ASSETS: properties, vehicles, other items at estimated market value. Included in
 
 EXCHANGE RATES: USD/BRL/INR/EUR/GBP→AED and BTC→USD/AED. Fetched from open.er-api.com and CoinGecko. Refreshed manually or auto on first access of the day.
 
-PROJECTIONS: 12-month cash flow forecast (24 and 36 months on Premium) from recurring incomes/expenses. Budget fills gaps for variable categories. Shows accumulated balance and final net worth.
+PROJECTIONS: 12-month cash flow forecast (24 and 36 months on Premium) from recurring incomes/expenses. Only recorded entries count; budgets are not included. Shows accumulated balance and final net worth.
 
 CHAT ACTIONS: this chat can add or remove expenses, incomes and assets when the user asks in plain words (e.g. "adiciona um gasto de 20 reais no mercado dia 20", "remove a despesa do Netflix"). The app asks for missing data and shows a confirmation card before saving. If the user asks how to do it, explain this; never claim you saved or removed anything yourself.
 

@@ -2,6 +2,7 @@
 use PHPUnit\Framework\TestCase;
 
 require_once ROOT_PATH . '/services/ProjectionService.php';
+require_once ROOT_PATH . '/services/AccumulatedBalanceService.php';
 require_once ROOT_PATH . '/services/EntryValidator.php';
 require_once ROOT_PATH . '/models/Income.php';
 require_once ROOT_PATH . '/models/Expense.php';
@@ -95,12 +96,26 @@ final class ProjectionServiceTest extends TestCase
         self::assertSame([50.0, 0.0, 50.0, 0.0, 50.0, 0.0, 0.0, 0.0], $expenses);
     }
 
-    public function testBudgetFillsOnlyMonthsWithoutExpenseInTheCategory(): void
+    public function testBudgetsNeverEnterTheProjection(): void
     {
         (new Budget())->create($this->uid, ['category' => 'leisure', 'amount' => 200, 'currency' => 'AED']);
         $this->expense(80, 'leisure', 'unique', 1);
         $expenses = array_column($this->generate(3), 'expense');
-        self::assertSame([200.0, 80.0, 200.0], $expenses, 'com despesa real no mês, o orçamento não entra');
+        self::assertSame([0.0, 80.0, 0.0], $expenses, 'só lançamentos registrados');
+    }
+
+    public function testCurrentMonthMatchesDashboardDespiteBudgets(): void
+    {
+        (new Budget())->create($this->uid, ['category' => 'leisure', 'amount' => 200, 'currency' => 'AED']);
+        $this->income(1000);
+        $this->expense(400, 'housing');
+
+        $opening = (new StatementService())->openingBalanceAed($this->uid, (int)date('Y'), (int)date('n'));
+        $rows    = $this->generate(2, $opening);
+
+        self::assertSame((new AccumulatedBalanceService())->calculateAed($this->uid), $rows[0]['accumulated']);
+        self::assertSame((new ProjectionService())->currentMonthTotals($this->uid)['expense'], $rows[0]['expense']);
+        self::assertSame(400.0, $rows[1]['expense']);
     }
 
     public function testAccumulatedStartsFromOpeningBalance(): void
