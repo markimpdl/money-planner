@@ -112,4 +112,61 @@ final class ProjectionServiceTest extends TestCase
         self::assertSame([1100.0, 1700.0, 2300.0], array_column($rows, 'accumulated'));
         self::assertSame(2300.0, $rows[2]['total'], 'sem reservas, cripto ou bens, total = acumulado');
     }
+
+    // ── Histórico mês a mês ─────────────────────────────────────
+
+    private function entry(string $kind, float $amount, string $type, string $start): void
+    {
+        $data = ['description' => 'H', 'amount' => $amount, 'currency' => 'AED', 'entry_type' => $type, 'start_date' => $start, 'end_date' => ''];
+        if ($kind === 'income') {
+            (new Income())->create($this->uid, EntryValidator::normalizeIncome($data));
+            return;
+        }
+        (new Expense())->create($this->uid, EntryValidator::normalizeExpense($data + [
+            'category' => 'housing', 'expense_nature' => 'fixed', 'recurrence_unit' => 'month', 'recurrence_interval' => 1,
+        ]));
+    }
+
+    private function history(string $today): array
+    {
+        return (new ProjectionService())->history($this->uid, $today);
+    }
+
+    public function testHistoryIsEmptyWithoutPastEntries(): void
+    {
+        self::assertSame([], $this->history('2026-03-15'));
+        $this->entry('income', 100, 'unique', '2026-03-20');
+        self::assertSame([], $this->history('2026-03-15'), 'só lançamento futuro não abre histórico');
+    }
+
+    public function testHistoryRunsFromFirstEntryToTodayAcrossYearsWithEmptyMonths(): void
+    {
+        $this->entry('expense', 40, 'unique', '2025-11-30');
+        $this->entry('income', 100, 'unique', '2026-01-31');
+        $rows = $this->history('2026-02-10');
+        self::assertSame(['2025-11', '2025-12', '2026-01', '2026-02'], array_column($rows, 'month'));
+        self::assertSame([0.0, 0.0, 100.0, 0.0], array_column($rows, 'income'));
+        self::assertSame([40.0, 0.0, 0.0, 0.0], array_column($rows, 'expense'));
+        self::assertSame([-40.0, 0.0, 100.0, 0.0], array_column($rows, 'saldo'));
+        self::assertSame([-40.0, -40.0, 60.0, 60.0], array_column($rows, 'accumulated'));
+    }
+
+    public function testHistoryCountsCurrentMonthOnlyUntilToday(): void
+    {
+        $this->entry('income', 1000, 'recurring', '2026-01-05');
+        $this->entry('expense', 300, 'recurring', '2026-01-20');
+        $rows = $this->history('2026-03-15');
+        self::assertSame([1000.0, 1000.0, 1000.0], array_column($rows, 'income'));
+        self::assertSame([300.0, 300.0, 0.0], array_column($rows, 'expense'));
+        self::assertSame(2400.0, $rows[2]['accumulated']);
+        self::assertSame(300.0, $this->history('2026-03-20')[2]['expense'], 'o próprio dia de hoje conta');
+    }
+
+    public function testHistoryIgnoresBudgetsAndOtherUsers(): void
+    {
+        (new Budget())->create($this->uid, ['category' => 'leisure', 'amount' => 200, 'currency' => 'AED']);
+        $this->entry('income', 500, 'unique', '2026-01-10');
+        self::assertSame([0.0, 0.0], array_column($this->history('2026-02-10'), 'expense'));
+        self::assertSame([], (new ProjectionService())->history(0, '2026-02-10'));
+    }
 }

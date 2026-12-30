@@ -1,9 +1,9 @@
 <?php
 // =============================================================
-// OrtoFin — Histórico (audit.php)
+// OrtoFin — Alterações (audit.php)
 // =============================================================
 return [
-    'hist.title'            => 'Histórico',
+    'hist.title'            => 'Alterações',
     'hist.lead'             => ':n alterações nos últimos :days dias: o que foi criado, mudado ou removido, e de onde veio.',
     'hist.list_label'       => 'Histórico de alterações',
     'hist.tab_all'          => 'Tudo',

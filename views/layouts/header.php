@@ -17,6 +17,7 @@ $navGroups = [
         ['dashboard',  '/dashboard',  'home',  'nav.dashboard',  null],
         ['consultant', '/consultant', 'chat',  'nav.consultant', null],
         ['statement',  '/statement',  'doc',   'nav.statement',  null],
+        ['history',    '/history',    'clock', 'nav.history',    null],
         ['incomes',    '/incomes',    'in',    'nav.incomes',    null],
         ['expenses',   '/expenses',   'out',   'nav.expenses',   null],
         ['budgets',    '/budgets',    'pie',   'nav.budgets',    null],
@@ -30,7 +31,7 @@ $navGroups = [
     ],
     'nav.group_account' => [
         ['people',  '/people',  'people', 'nav.people',  null],
-        ['audit',   '/audit',   'clock',  'nav.audit',   null],
+        ['audit',   '/audit',   'undo',   'nav.audit',   null],
         ['rates',   '/rates',   'swap',   'nav.rates',   null],
         ['profile', '/profile', 'user',   'nav.profile', null],
     ],
