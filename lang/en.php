@@ -23,7 +23,8 @@ return [
     'nav.toggle_lang' => 'Português',
     'nav.tools'       => 'Tools',
     'nav.consultant'  => 'Orto',
-    'nav.audit'       => 'History',
+    'nav.history'     => 'History',
+    'nav.audit'       => 'Changes',
 
     // =========================================================
     // Financial Consultant

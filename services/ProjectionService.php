@@ -622,8 +622,70 @@ class ProjectionService
     }
 
     // ----------------------------------------------------------------
+    // Histórico mensal
+    // ----------------------------------------------------------------
+
+    /**
+     * Uma linha por mês (mais antigo primeiro), do primeiro lançamento até
+     * $today (Y-m-d, padrão hoje), em AED. O mês de $today só conta o que já
+     * venceu. Ao contrário de generate(), não entram orçamentos nem patrimônio.
+     *
+     * Cada linha: month, label, income, expense, saldo, accumulated.
+     */
+    public function history(int $userId, ?string $today = null): array
+    {
+        $today  ??= date('Y-m-d');
+        $incomes  = $this->incomeModel->forProjection($userId);
+        $expenses = $this->expenseModel->forProjection($userId);
+
+        // Lançamentos só futuros não abrem histórico
+        $starts = array_filter(
+            array_column(array_merge($incomes, $expenses), 'start_date'),
+            fn(string $d): bool => $d <= $today
+        );
+        if (!$starts) {
+            return [];
+        }
+
+        $rows        = [];
+        $accumulated = 0.0;
+        $date        = new DateTime(substr(min($starts), 0, 7) . '-01');
+
+        while ($date->format('Y-m-d') <= $today) {
+            $income       = $this->sumMonthAed($incomes, $date, $today);
+            $expense      = $this->sumMonthAed($expenses, $date, $today);
+            $accumulated += $income - $expense;
+
+            $rows[] = [
+                'month'       => $date->format('Y-m'),
+                'label'       => $this->monthLabel($date),
+                'income'      => round($income, 2),
+                'expense'     => round($expense, 2),
+                'saldo'       => round($income - $expense, 2),
+                'accumulated' => round($accumulated, 2),
+            ];
+            $date->modify('+1 month');
+        }
+
+        return $rows;
+    }
+
+    // ----------------------------------------------------------------
     // Helpers privados
     // ----------------------------------------------------------------
+
+    /** Soma em AED dos lançamentos que incidem no mês de $date, até $asOf. */
+    private function sumMonthAed(array $entries, DateTime $date, string $asOf): float
+    {
+        $total = 0.0;
+        foreach ($entries as $entry) {
+            $occ = $this->occurrencesInMonth($entry, $date->format('Y-m-01'), $date->format('Y-m-t'), $asOf);
+            if ($occ > 0) {
+                $total += $occ * $this->rateService->toAed((float)$entry['amount'], $entry['currency'], $this->rate);
+            }
+        }
+        return $total;
+    }
 
     /**
      * Rótulo do mês traduzido: 'Jan/2025', 'Feb/2025', etc.
